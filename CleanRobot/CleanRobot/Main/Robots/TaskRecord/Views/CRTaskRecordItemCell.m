@@ -2,7 +2,7 @@
 //  CRTaskRecordItemCell.m
 //  CleanRobot
 //
-//  Created by YJKJ on 2026/1/30.
+//  Created by weaponChen on 2026/1/30.
 //
 
 #import "CRTaskRecordItemCell.h"
@@ -12,7 +12,6 @@
 @property (nonatomic, strong) UILabel *statusLabel;
 @property (nonatomic, strong) UILabel *descLabel;
 @property (nonatomic, strong) UILabel *timeLabel;
-@property (nonatomic, strong) MASConstraint *bottomConstraint;
 @end
 
 @implementation CRTaskRecordItemCell
@@ -52,10 +51,9 @@ static NSString * const kCellID = @"CRTaskRecordItemCell";
     [self.contentView addSubview:cView];
     
     [cView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(self.contentView);
+        make.top.bottom.equalTo(self.contentView);
         make.left.equalTo(self.contentView).offset(20);
         make.right.equalTo(self.contentView).offset(-20);
-        self.bottomConstraint = make.bottom.equalTo(self.contentView).offset(-12).constraint;
     }];
     
     [cView addSubview:self.modeLabel];
@@ -115,15 +113,7 @@ static NSString * const kCellID = @"CRTaskRecordItemCell";
 
 
 #pragma mark - Setters
-- (void)setIsLastCellInSection:(BOOL)isLastCellInSection
-{
-    _isLastCellInSection = isLastCellInSection;
-    if (isLastCellInSection) {
-        [self.bottomConstraint setOffset:0];
-    } else {
-        [self.bottomConstraint setOffset:-12];
-    }
-}
+
 
 #pragma mark - Getters
 - (UILabel*)modeLabel
