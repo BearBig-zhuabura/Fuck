@@ -7,6 +7,7 @@
 #define APIURLStringConnect(a)  [NSString stringWithFormat:@"%@%@",[[WPApiUtil sharedAppSetting] getDomainName],a]
 #import "WPNetworkUtil.h"
 #import "WPApiUtil.h"
+#import "WPKeyWindowManager.h"
 @interface WPNetworkUtil ()
 @property (nonatomic, strong) AFHTTPSessionManager *sessionManager;
 @property (nonatomic, assign) NSTimeInterval timeoutInterval;
@@ -399,10 +400,16 @@
         errorMessage = error.userInfo[@"Message"]?:@"Request failed";
     }
     
+    if (errorCode == 401) {
+        [[WPKeyWindowManager sharedWindow] showLoginView:self];
+    }
+    
     // 使用延迟确保loading完全隐藏后再显示错误信息
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [MBProgressHUD showTips:errorMessage];
     });
+    
+    
 }
 
 #pragma mark - 辅助方法

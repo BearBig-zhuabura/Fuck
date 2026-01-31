@@ -56,7 +56,7 @@ static WPKeyWindowManager *instance = nil;
     [self showAccountSureView];
 }
 
-//登录界面
+//账户确认界面
 - (void)showAccountSureView
 {
     CRAccountSureVC *accountSureVC = [[CRAccountSureVC alloc] init];
