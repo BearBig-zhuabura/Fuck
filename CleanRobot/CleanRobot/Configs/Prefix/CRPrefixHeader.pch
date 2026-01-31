@@ -1,0 +1,44 @@
+//
+//  CRPrefixHeader.pch
+//  CleanRobot
+//
+//  Created by weaponChen on 2026/1/11.
+//
+
+#ifndef CRPrefixHeader_h
+#define CRPrefixHeader_h
+
+//配置文件
+#import "BaseConfig.h"
+
+//宏
+#import "Macro_UserDefaults.h"
+#import "Macro_Notification.h"
+#import "Macro_Color.h"
+#import "Macro_Font.h"
+#import "Macro_FileName.h"
+#import "Macro_Image.h"
+#import "Macro_APIKey.h"
+#import "Macro_Device.h"
+#import "Macro_ServiceAddress.h"
+
+//category
+#import "UIColor+wp.h"
+#import "NSString+wp.h"
+#import "UILabel+wp.h"
+#import "UIView+wp.h"
+#import "UIButton+wp.h"
+#import "UIImage+wp.h"
+#import "MBProgressHUD+wp.h"
+#import "UIAlertController+wp.h"
+
+//常用三方
+#import "MJRefresh.h"                   //下拉刷新
+#import "MJExtension.h"                 //模型转换
+#import "Masonry.h"                     //代码约束
+#import "IQKeyboardManager.h"           //键盘监听
+
+#import "WPRefreshHeader.h"
+#import "WPRefreshFooter.h"
+
+#endif /* CRPrefixHeader_h */

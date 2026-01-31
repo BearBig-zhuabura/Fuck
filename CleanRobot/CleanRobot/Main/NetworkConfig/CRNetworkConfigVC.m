@@ -1,0 +1,183 @@
+//
+//  CRNetworkConfigVC.m
+//  CleanRobot
+//
+//  Created by weaponChen on 2026/1/18.
+//
+
+#import "CRNetworkConfigVC.h"
+#import "CRCommonViews.h"
+#import "CRTextFiledView.h"
+#import "CRPasswordView.h"
+#import "WPWifiUtil.h"
+@interface CRNetworkConfigVC ()<CRTextFiledViewDelegate, CRPasswordViewDelegate>
+{
+    BOOL _wifiNameIsVaild;
+    BOOL _wifiPwdIsVaild;
+    NSString *_wifiName;
+    NSString *_wifiPwd;
+}
+@property(nonatomic, strong)CRTextFiledView *wifiNameView;
+@property(nonatomic, strong)CRPasswordView *wifiPwdView;
+@property (nonatomic, strong)UIButton *continueBtn;
+@end
+
+@implementation CRNetworkConfigVC
+
+#pragma mark - Life Cycle
+
+- (void)viewDidLoad
+{
+    [super viewDidLoad];
+    self.navigationItem.title = @"Network Configuration";
+    _wifiNameIsVaild = NO;
+    _wifiPwdIsVaild = NO;
+    _wifiName = @"";
+    _wifiPwd = @"";
+    [self setSubView];
+    [self getWiFiName];
+}
+
+
+#pragma mark - Layout SubViews
+- (void)setSubView
+{
+    UIScrollView *scrollView = [[UIScrollView alloc] init];
+    scrollView.showsVerticalScrollIndicator = NO;
+    [self.view addSubview:scrollView];
+    
+    [scrollView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.edges.equalTo(self.view);
+    }];
+    
+    UIView *contentView = [[UIView alloc] init];
+    [scrollView addSubview:contentView];
+    [contentView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.edges.equalTo(scrollView);
+        make.width.equalTo(scrollView);
+    }];
+    UILabel *descLabel1 = [CRCommonViews createDescLabelWithText:@"Enter the new home Wi-Fi information, then taponfirm” to apply the changes " textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize14)];
+    [contentView addSubview:descLabel1];
+    
+    [descLabel1 mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.right.equalTo(contentView).inset(20);
+        make.top.equalTo(contentView).offset(12);
+    }];
+    
+    UILabel *descLabel2 = [CRCommonViews createDescLabelWithText:@"Supports only 2.4GHz Wi-Fi" textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize14)];
+    [contentView addSubview:descLabel2];
+    [descLabel2 mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.right.equalTo(contentView).inset(20);
+        make.top.equalTo(descLabel1.mas_bottom).offset(8);
+    }];
+    
+    [self.view addSubview:self.wifiNameView];
+    [self.wifiNameView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.right.equalTo(self.view).inset(20);
+        make.top.equalTo(descLabel2.mas_bottom).offset(20);
+        make.height.offset(64);
+    }];
+    
+    [self.view addSubview:self.wifiPwdView];
+    [self.wifiPwdView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.right.equalTo(self.view).inset(20);
+        make.top.equalTo(self.wifiNameView.mas_bottom).offset(12);
+        make.height.offset(64);
+    }];
+    
+    self.continueBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"continue", nil) titleColor:Color_Theme_131F27_40 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27_10 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27_10];
+    [self.continueBtn addTarget:self action:@selector(continueClick) forControlEvents:UIControlEventTouchUpInside];
+    self.continueBtn.userInteractionEnabled = NO;
+    [contentView addSubview:self.continueBtn];
+    [self.continueBtn mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.wifiPwdView.mas_bottom).offset(20);
+        make.left.right.equalTo(contentView).inset(20);
+        make.height.offset(68);
+        make.bottom.equalTo(contentView.mas_bottom).offset(-20);
+    }];
+}
+
+#pragma mark - System Delegate
+
+
+#pragma mark - Custom Delegate
+#pragma CRTextFiledViewDelegate
+-(void)crTextFiledViewDelegateWithText:(NSString *)text isValid:(BOOL)isValid
+{
+    _wifiName = text;
+    _wifiNameIsVaild = isValid;
+    [self updateBtnStates];
+}
+
+#pragma CRPasswordViewDelegate
+- (void)crPasswordViewDelegateWithPwd:(NSString *)pwd isValid:(BOOL)isValid type:(NSInteger)type
+{
+    _wifiPwd = pwd;
+    _wifiPwdIsVaild = isValid;
+    [self updateBtnStates];
+}
+
+#pragma mark - Event Response
+- (void)continueClick
+{
+    
+}
+
+#pragma mark - Network Requests
+
+- (void)getWiFiName
+{
+    [WPWifiUtil getCurrentWiFiNameWithCompletion:^(NSString * _Nullable wifiName, NSError * _Nullable error) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (wifiName) {
+                WPLog(@"当前WiFi名称：%@", wifiName);
+                // 业务逻辑：使用WiFi名称
+            } else {
+                WPLog(@"获取WiFi失败：%@", error.localizedDescription);
+                // 提示用户：如开启权限、连接WiFi等
+            }
+        });
+    }];
+}
+
+
+#pragma mark - Public Methods
+
+
+#pragma mark - Private Methods
+- (void)updateBtnStates
+{
+    if (_wifiNameIsVaild && _wifiPwdIsVaild) {
+        self.continueBtn.backgroundColor = Color_Theme_131F27;
+        [self.continueBtn setTitleColor:Color_White forState:UIControlStateNormal];
+        self.continueBtn.userInteractionEnabled = YES;
+        
+    }else{
+        self.continueBtn.backgroundColor = Color_Theme_131F27_10;
+        [self.continueBtn setTitleColor:Color_Theme_131F27_40 forState:UIControlStateNormal];
+        self.continueBtn.userInteractionEnabled = NO;
+    }
+}
+#pragma mark - Setters
+
+
+#pragma mark - Getters
+- (CRTextFiledView*)wifiNameView
+{
+    if (!_wifiNameView) {
+        _wifiNameView = [[CRTextFiledView alloc] initWithFrame:CGRectZero];
+        _wifiNameView.delegate = self;
+    }
+    return _wifiNameView;
+}
+
+- (CRPasswordView*)wifiPwdView
+{
+    if (!_wifiPwdView) {
+        _wifiPwdView = [[CRPasswordView alloc] initWithFrame:CGRectZero isShowLeftIcon:YES type:2];
+        _wifiPwdView.delegate = self;
+    }
+    return _wifiPwdView;
+}
+
+@end

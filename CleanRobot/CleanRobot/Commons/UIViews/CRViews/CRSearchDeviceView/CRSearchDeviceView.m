@@ -1,0 +1,125 @@
+//
+//  CRSearchDeviceView.m
+//  CleanRobot
+//
+//  Created by weaponChen on 2026/1/17.
+//
+
+#import "CRSearchDeviceView.h"
+#import "CRCommonViews.h"
+@interface CRSearchDeviceView()
+@property(nonatomic, strong)UIView *animationView;
+@property(nonatomic, strong)UILabel *titleLabel;
+@property(nonatomic, strong)UILabel *descLabel;
+@property(nonatomic, strong)UIButton *tryAgainBtn;
+@end
+
+@implementation CRSearchDeviceView
+
+#pragma mark - Life Cycle
+
+- (instancetype)initWithFrame:(CGRect)frame
+{
+    if (self = [super initWithFrame:frame]) {
+        [self layoutCustomViews];
+    }
+    return self;
+}
+
+
+#pragma mark - Layout SubViews
+- (void)layoutCustomViews
+{
+    [self addSubview:self.animationView];
+    [self.animationView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.width.offset(220);
+        make.height.offset(134);
+        make.top.equalTo(self).offset(40 + NavigationBar_H);
+        make.centerX.equalTo(self.mas_centerX);
+    }];
+    
+    [self addSubview:self.titleLabel];
+    [self.titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.animationView.mas_bottom).offset(40);
+        make.width.offset(220);
+        make.centerX.equalTo(self.mas_centerX);
+    }];
+    
+    [self addSubview:self.descLabel];
+    [self.descLabel mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.titleLabel.mas_bottom).offset(20);
+        make.width.offset(240);
+        make.centerX.equalTo(self.mas_centerX);
+    }];
+    
+    [self addSubview:self.tryAgainBtn];
+    [self.tryAgainBtn mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.height.offset(68);
+        make.left.right.equalTo(self).inset(20);
+        make.bottom.equalTo(self);
+    }];
+}
+
+
+#pragma mark - System Delegate
+
+
+#pragma mark - Custom Delegate
+
+
+#pragma mark - Event Response
+
+
+#pragma mark - Network Requests
+
+
+#pragma mark - Public Methods
+- (void)configView
+{
+    
+}
+
+#pragma mark - Private Methods
+
+
+#pragma mark - Setters
+
+
+#pragma mark - Getters
+
+- (UIView*)animationView
+{
+    if (!_animationView) {
+        _animationView = [[UIView alloc] initWithFrame:CGRectZero];
+        _animationView.backgroundColor = Color_White;
+    }
+    return _animationView;
+}
+
+- (UILabel*)titleLabel
+{
+    if (!_titleLabel) {
+        _titleLabel = [CRCommonViews createTitleLabelWithText:@"Searching..." textColor:Color_Theme_EB813B textFont:PoppinsFontRegular(FontSize16)];
+        _titleLabel.textAlignment = NSTextAlignmentCenter;
+    }
+    return _titleLabel;
+}
+
+- (UILabel*)descLabel
+{
+    if (!_descLabel) {
+        _descLabel = [CRCommonViews createDescLabelWithText:@"Keep your device powered on\nPhone Bluetooth is enabled\nPlace your phone near the device" textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize14)];
+        _descLabel.textAlignment = NSTextAlignmentCenter;
+    }
+    return _descLabel;
+}
+
+- (UIButton*)tryAgainBtn
+{
+    if (!_tryAgainBtn) {
+        _tryAgainBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"tryAgain", nil) titleColor:Color_White titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27];
+    }
+    return _tryAgainBtn;
+}
+
+@end

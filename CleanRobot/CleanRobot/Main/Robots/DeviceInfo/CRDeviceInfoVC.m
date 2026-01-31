@@ -1,0 +1,227 @@
+//
+//  CRDeviceInfoVC.m
+//  CleanRobot
+//
+//  Created by weaponChen on 2026/1/19.
+//
+
+#import "CRDeviceInfoVC.h"
+#import "CRModeChoseVC.h"
+#import "CRDeviceMoreVC.h"
+#import "CRDeviceStatesView.h"
+#import "CRCommonViews.h"
+#import "CRNoDeviceView.h"
+#import "CRDeviceModeView.h"
+
+#import "WPSegmentedControl.h"
+#import "WPDynamicDrawView.h"
+#import "WPRippleView.h"
+@interface CRDeviceInfoVC ()
+@property(nonatomic, strong)CRDeviceStatesView *statesView;
+@property(nonatomic, strong)CRNoDeviceView *noDeviceView;
+@property(nonatomic, strong)CRDeviceModeView *modeView;
+@property(nonatomic, strong)WPDynamicDrawView *dynamicDrawView;
+@end
+
+@implementation CRDeviceInfoVC
+
+#pragma mark - Life Cycle
+
+- (void)viewDidLoad
+{
+    [super viewDidLoad];
+    self.navigationItem.title = @"Product Name";
+    [self setNav];
+    [self setSubView];
+}
+
+
+#pragma mark - Layout SubViews
+- (void)setNav
+{
+    UIButton *alarmBtn = [UIButton buttonWithType:UIButtonTypeCustom];
+    [alarmBtn addTarget:self action:@selector(alarmClick) forControlEvents:UIControlEventTouchUpInside];
+    [alarmBtn setImage:Image(@"alarm_normal") forState:UIControlStateNormal];
+    [alarmBtn sizeToFit];
+    UIBarButtonItem *alarmBar = [[UIBarButtonItem alloc] initWithCustomView:alarmBtn];
+
+    UIBarButtonItem *space = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFixedSpace target:nil action:nil];
+    space.width = 16;
+
+    UIButton *moreBtn = [UIButton buttonWithType:UIButtonTypeCustom];
+    [moreBtn addTarget:self action:@selector(moreClick) forControlEvents:UIControlEventTouchUpInside];
+    [moreBtn setImage:Image(@"more") forState:UIControlStateNormal];
+    [moreBtn sizeToFit];
+    UIBarButtonItem *moreBar = [[UIBarButtonItem alloc] initWithCustomView:moreBtn];
+    self.navigationItem.rightBarButtonItems = @[moreBar,space,alarmBar];
+}
+
+- (void)setSubView
+{
+    UIScrollView *scrollView = [[UIScrollView alloc] init];
+    scrollView.showsVerticalScrollIndicator = NO;
+    [self.view addSubview:scrollView];
+    
+    [scrollView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.edges.equalTo(self.view);
+    }];
+    
+    UIView *contentView = [[UIView alloc] init];
+    [scrollView addSubview:contentView];
+    [contentView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.edges.equalTo(scrollView);
+        make.width.equalTo(scrollView);
+    }];
+    
+    [contentView addSubview:self.statesView];
+    [self.statesView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.equalTo(contentView).offset(20);
+        make.top.equalTo(contentView).offset(10);
+    }];
+    
+    UIView *btnView = [[UIView alloc] initWithFrame:CGRectZero];
+    [contentView addSubview:btnView];
+    [btnView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.height.offset(48);
+        make.top.equalTo(contentView).offset(10);
+        make.right.equalTo(contentView).inset(20);
+    }];
+    UIButton *blthBtn = [CRCommonViews createCircleBtnWithIcon:@"bluetooth" bgColor:Color_Theme_131F27_10 radius:24.f];
+    UIButton *wifiBtn = [CRCommonViews createCircleBtnWithIcon:@"wifi" bgColor:Color_Theme_131F27_10 radius:24.f];
+    UIButton *addBtn = [CRCommonViews createCircleBtnWithIcon:@"icon1" bgColor:Color_Theme_131F27_10 radius:24.f];
+    [btnView addSubview:blthBtn];
+    [btnView addSubview:wifiBtn];
+    [btnView addSubview:addBtn];
+    
+    [addBtn mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.right.equalTo(btnView);
+        make.width.height.offset(48);
+        make.centerY.equalTo(btnView.mas_centerY);
+    }];
+    
+    [wifiBtn mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.right.equalTo(addBtn.mas_left).offset(-12);
+        make.width.height.offset(48);
+        make.centerY.equalTo(btnView.mas_centerY);
+    }];
+    
+    [blthBtn mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.width.height.offset(48);
+        make.centerY.equalTo(btnView.mas_centerY);
+        make.right.equalTo(wifiBtn.mas_left).offset(-12);
+    }];
+    
+    //无设备view
+    self.noDeviceView = [[CRNoDeviceView alloc] initWithFrame:CGRectZero];
+    [contentView addSubview:self.noDeviceView];
+    [self.noDeviceView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.right.equalTo(contentView).inset(20);
+        make.top.equalTo(self.statesView.mas_bottom).offset(20);
+        make.height.offset(400);
+        make.bottom.equalTo(contentView).offset(-20);
+    }];
+    
+    
+    [self.view addSubview:self.modeView];
+    [self.modeView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.right.equalTo(self.view).inset(20);
+        make.height.offset(80);
+        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom).offset(-66);
+    }];
+    
+    WPSegmentedControl *segmentedControl = [[WPSegmentedControl alloc] initWithFrame:CGRectZero radios:12.f selectedBgColor:Color_Theme_131F27 selectedColor:Color_White];
+    segmentedControl.segmentTitles = @[@{@"title":@"Map",@"icon":@"map"}, @{@"title":@"Area",@"icon":@"area"}];
+    [segmentedControl addTarget:self action:@selector(segmentValueChanged:) forControlEvents:UIControlEventValueChanged];
+    [self.view addSubview:segmentedControl];
+    [segmentedControl mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.height.offset(56);
+        make.left.right.equalTo(self.view).inset(20);
+        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
+    }];
+}
+
+#pragma mark - System Delegate
+
+
+#pragma mark - Custom Delegate
+
+
+#pragma mark - Event Response
+- (void)alarmClick
+{
+    
+}
+
+- (void)moreClick
+{
+    CRDeviceMoreVC *vc = [CRDeviceMoreVC new];
+    [self.navigationController pushViewController:vc animated:YES];
+}
+
+- (void)modeTap:(UITapGestureRecognizer*)sender
+{
+    CRModeChoseVC *vc = [CRModeChoseVC new];
+    [self.navigationController pushViewController: vc animated:YES];
+}
+
+- (void)segmentValueChanged:(WPSegmentedControl *)sender
+{
+    WPLog(@"选中了第 %ld 个分段", (long)sender.selectedSegmentIndex);
+}
+
+#pragma mark - Network Requests
+
+
+#pragma mark - Public Methods
+
+
+#pragma mark - Private Methods
+- (void)addLine
+{
+    // 随机生成起点和终点
+    CGPoint start = CGPointMake(arc4random() % (NSInteger)(self.dynamicDrawView.bounds.size.width - 40) + 20,
+                                arc4random() % (NSInteger)(self.dynamicDrawView.bounds.size.height - 40) + 20);
+    CGPoint end = CGPointMake(arc4random() % (NSInteger)(self.dynamicDrawView.bounds.size.width - 40) + 20,
+                              arc4random() % (NSInteger)(self.dynamicDrawView.bounds.size.height - 40) + 20);
+    // 添加线（橙色，宽度2）
+    [self.dynamicDrawView addLineFromPoint:start toPoint:end lineColor:[UIColor orangeColor] lineWidth:2.0];
+}
+
+- (void)addPoint
+{
+    CGPoint point = CGPointMake(arc4random() % (NSInteger)(self.dynamicDrawView.bounds.size.width - 20) + 10,
+                                arc4random() % (NSInteger)(self.dynamicDrawView.bounds.size.height - 20) + 10);
+    // 添加点（紫色，半径5）
+    [self.dynamicDrawView addPointAt:point pointColor:[UIColor purpleColor] radius:5.0];
+}
+
+#pragma mark - Setters
+
+
+#pragma mark - Getters
+- (CRDeviceStatesView*)statesView
+{
+    if (!_statesView) {
+        _statesView = [[CRDeviceStatesView alloc] initWithFrame:CGRectZero];
+    }
+    return _statesView;
+}
+
+- (CRNoDeviceView*)noDeviceView
+{
+    if (!_noDeviceView) {
+        _noDeviceView = [[CRNoDeviceView alloc] initWithFrame:CGRectZero];
+    }
+    return _noDeviceView;
+}
+
+- (CRDeviceModeView*)modeView
+{
+    if (!_modeView) {
+        _modeView = [[CRDeviceModeView alloc] initWithFrame:CGRectZero];
+        [_modeView addGestureRecognizer:[[UITapGestureRecognizer alloc]initWithTarget:self action:@selector(modeTap:)]];
+    }
+    return _modeView;
+}
+
+@end

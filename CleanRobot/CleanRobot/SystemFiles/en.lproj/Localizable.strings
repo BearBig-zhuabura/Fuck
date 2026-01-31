@@ -1,0 +1,63 @@
+/* 
+  Localizable.strings
+  CleanRobot
+
+  Created by weaponChen on 2026/1/12.
+  
+*/
+
+//标题
+"createAnAccount" = "Create an Account";
+"login" = "Log in";
+"emailin" = "Email Login";
+"enterEmail" = "Enter Email";
+"setting" = "Setting";
+"setting" = "Setting";
+"modifyProductName" = "Modify Product Name";
+"taskRecord" = "Task Record";
+
+//form表单placeholder
+"selectCountryRegion" = "Select Country/Region";
+"enterYourEmail" = "Enter Your Email";
+"enterPassword" = "Enter Password";
+"confirmPassword" = "Confirm Password";
+"enterWifiName" = "Enter Wi-Fi Name";
+"normalPlaceholder" = "Input Please";
+
+//form表单验证提示
+"invalidEmailFormat" = "Invalid email format";
+"passwordLength" = "Password should be no less than 6 characters";
+"passwordsDonotMatch" = "Passwords do not match";
+"accountNotfound" = "Account not found. Please register first";
+"invalidPassword" = "Invalid password";
+"nickNameLength" = "Input a maximum of 20 characters";
+
+//按钮
+"next" = "Next";
+"save" = "Save";
+"resend" = "Resend";
+"confirm" = "Confirm";
+"cancel" = "Cancel";
+"connect" = "Connect";
+"continue" = "Continue";
+"tryAgain" = "Try Again";
+"emailOTPLogin" = "Email OTP Login";
+"passwordLogin" = "Password Login";
+"logOut" = "Log Out";
+"unbindDevice" = "Unbind Device";
+"clearHistory" = "Clear History";
+
+//其他
+"forgetPassword" = "Forgot Password?";
+"forgetPasswordTitle" = "Forgot Password";
+
+
+//接口请求
+"requestFailed" = "Request failed";
+"networkError" = "Network error. Please check your network connection";
+"serveError" = "Server Error. Please try again later";
+
+"loginSuccess" = "Login successful";
+"codeSendSuccess" = "Successful! Please check for it";
+"registerSuccess" = "Registration successful. Please log in";
+"updateSuccess" = "Update successful. Please log in";

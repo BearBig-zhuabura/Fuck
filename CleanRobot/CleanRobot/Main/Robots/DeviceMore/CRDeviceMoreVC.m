@@ -1,0 +1,163 @@
+//
+//  CRDeviceMoreVC.m
+//  CleanRobot
+//
+//  Created by weaponChen on 2026/1/29.
+//
+
+#import "CRDeviceMoreVC.h"
+#import "CRModifyTextVC.h"
+#import "CRTaskRecordVC.h"
+#import "CRCommonViews.h"
+#import "CRDeviceInfoView.h"
+#import "CRDeviceWorkTimeAndAreaView.h"
+#import "CRDeviceItemsView.h"
+@interface CRDeviceMoreVC ()<CRDeviceInfoViewDelegate,CRDeviceItemsViewDelegate>
+@property(nonatomic, strong)CRDeviceInfoView *deviceInfoView;
+@property(nonatomic, strong)CRDeviceWorkTimeAndAreaView *timeAndAreaView;
+@property(nonatomic, strong)CRDeviceItemsView *deviceItemsView;
+@property(nonatomic, strong)NSArray *mData;
+@end
+
+@implementation CRDeviceMoreVC
+
+#pragma mark - Life Cycle
+
+- (void)viewDidLoad
+{
+    [super viewDidLoad];
+    self.navigationItem.title = @"More";
+    [self setSubView];
+}
+
+
+#pragma mark - Layout SubViews
+- (void)setSubView
+{
+    UIScrollView *scrollView = [[UIScrollView alloc] init];
+    scrollView.showsVerticalScrollIndicator = NO;
+    [self.view addSubview:scrollView];
+    
+    [scrollView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop);
+        make.left.right.equalTo(self.view);
+        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom).offset(-80);
+    }];
+    
+    UIView *contentView = [[UIView alloc] init];
+    [scrollView addSubview:contentView];
+    [contentView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.edges.equalTo(scrollView);
+        make.width.equalTo(scrollView);
+    }];
+    
+    [contentView addSubview:self.deviceInfoView];
+    [self.deviceInfoView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(contentView).offset(12);
+        make.left.right.equalTo(contentView);
+    }];
+    
+    [contentView addSubview:self.timeAndAreaView];
+    [self.timeAndAreaView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.deviceInfoView.mas_bottom).offset(12);
+        make.left.right.equalTo(contentView).inset(20);
+    }];
+    
+    [contentView addSubview:self.deviceItemsView];
+    [self.deviceItemsView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.timeAndAreaView.mas_bottom).offset(12);
+        make.left.right.equalTo(contentView).inset(20);
+        make.bottom.equalTo(contentView).offset(-20);
+        make.height.offset(612);
+    }];
+    
+    
+    UIButton *opBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"unbindDevice", nil) titleColor:Color_Theme_FF4433 titleFont:PoppinsFontRegular(20) bgColor:Color_Clear radius:34.f borderWidth:1.f borderColor:Color_Theme_FF4433];
+    [opBtn addTarget:self action:@selector(opClick) forControlEvents:UIControlEventTouchUpInside];
+    [self.view addSubview:opBtn];
+    [opBtn mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
+        make.left.equalTo(self.view).offset(20);
+        make.right.equalTo(self.view).offset(-20);
+        make.height.offset(68);
+    }];
+}
+
+#pragma mark - System Delegate
+
+
+#pragma mark - Custom Delegate
+
+#pragma CRDeviceInfoViewDelegate
+- (void)crDeviceInfoViewDelegateEditClick
+{
+    CRModifyTextVC *vc = [CRModifyTextVC new];
+    vc.text = @"";
+    vc.textTitle = @"Product Name";
+    vc.textLength = 20;
+    [self.navigationController pushViewController:vc animated:YES];
+}
+
+#pragma CRDeviceItemsViewDelegate
+- (void)crDeviceItemsViewDelegateClick:(NSInteger)tag
+{
+    
+}
+
+
+#pragma mark - Event Response
+
+- (void)taskRecordTap:(UITapGestureRecognizer*)sender
+{
+    CRTaskRecordVC *vc = [CRTaskRecordVC new];
+    [self.navigationController pushViewController:vc animated:YES];
+}
+
+- (void)opClick
+{
+    
+}
+
+#pragma mark - Network Requests
+
+
+#pragma mark - Public Methods
+
+
+#pragma mark - Private Methods
+
+
+#pragma mark - Setters
+
+
+#pragma mark - Getters
+- (CRDeviceInfoView*)deviceInfoView
+{
+    if (!_deviceInfoView) {
+        _deviceInfoView = [[CRDeviceInfoView alloc] initWithFrame:CGRectZero];
+        _deviceInfoView.delegate = self;
+    }
+    return _deviceInfoView;
+}
+
+- (CRDeviceWorkTimeAndAreaView*)timeAndAreaView
+{
+    if (!_timeAndAreaView) {
+        _timeAndAreaView = [[CRDeviceWorkTimeAndAreaView alloc] initWithFrame:CGRectZero bgColor:Color_White isHiddenRight:NO];
+        _timeAndAreaView.userInteractionEnabled = YES;
+        
+        [_timeAndAreaView addGestureRecognizer: [[UITapGestureRecognizer alloc] initWithTarget: self action:@selector(taskRecordTap:)]];
+    }
+    return _timeAndAreaView;
+}
+
+- (CRDeviceItemsView*)deviceItemsView
+{
+    if (!_deviceItemsView) {
+        _deviceItemsView = [[CRDeviceItemsView alloc] initWithFrame:CGRectZero];
+        _deviceItemsView.delegate = self;
+    }
+    return _deviceItemsView;
+}
+
+@end

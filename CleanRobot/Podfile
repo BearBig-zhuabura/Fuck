@@ -1,0 +1,23 @@
+platform :ios,'15.0'
+target "CleanRobot" do
+  
+  inhibit_all_warnings!
+
+  pod 'AFNetworking'
+  pod 'MBProgressHUD'
+  pod 'SDWebImage'
+  pod 'MJRefresh'
+  pod 'MJExtension'
+  pod 'Masonry'
+  pod 'IQKeyboardManager'
+  pod 'ZXingObjC'
+  post_install do |installer|
+    installer.pods_project.targets.each do |target|
+   target.build_configurations.each do |config|
+    if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.0
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+       end
+     end
+    end
+  end
+end
