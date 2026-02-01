@@ -9,7 +9,7 @@
 
 @protocol CRDoubleBtnViewDelegate <NSObject>
 
-- (void)crDoubleBtnViewDelegateClick:(NSInteger)type;
+- (void)crDoubleBtnViewDelegateClick:(NSInteger)tag;
 
 @end
 

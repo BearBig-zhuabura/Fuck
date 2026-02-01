@@ -14,14 +14,16 @@
 #import "CRDoubleBtnView.h"
 
 #import "WPBluetoothUtil.h"
-@interface CRConnectDeviceVC ()<CRConnectTipViewDelegate,CRDoubleBtnViewDelegate,UITableViewDelegate,UITableViewDataSource>
+@interface CRConnectDeviceVC ()<CRConnectTipViewDelegate,CRDoubleBtnViewDelegate,UITableViewDelegate,UITableViewDataSource, WPBluetoothUtilDelegate>
 {
     NSString *_deviceId;
 }
+
+@property(nonatomic, strong)WPBluetoothUtil *bluetoothUtil;
 @property(nonatomic, strong)CRConnectTipView *connectTipView;
 @property(nonatomic, strong)CRSingleDeviceView *singleDeviceView;
-@property (nonatomic, strong)UITableView* tableView;
-@property (nonatomic, strong)NSMutableArray* mData;
+@property(nonatomic, strong)UITableView* tableView;
+@property(nonatomic, strong)NSMutableArray* mData;
 @property(nonatomic, strong)CRDoubleBtnView *btnsView;
 @property(nonatomic, strong)CRSearchDeviceView *searchView;
 @end
@@ -33,10 +35,10 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = @"Connect Devices";
-    [self setNav];
+    self.navigationItem.title = NSLocalizedString(@"connectDevices", nil);
+//    [self setNav];
     [self setSubView];
-    [self scanDevices];
+    [self initWPBluetoothUtil];
 }
 
 
@@ -126,6 +128,14 @@
 }
 
 #pragma mark - Custom Delegate
+
+#pragma WPBluetoothUtilDelegate
+- (void)wpBluetoothUtilDelegateWithScanDeviceRes:(NSArray *)devices
+{
+    
+}
+
+
 #pragma CRConnectTipViewDelegate
 - (void)crConnectTipViewDelegateWithStep:(NSInteger)step
 {
@@ -139,14 +149,17 @@
 }
 
 #pragma CRDoubleBtnViewDelegate
-- (void)crDoubleBtnViewDelegateClick:(NSInteger)type
+- (void)crDoubleBtnViewDelegateClick:(NSInteger)tag
 {
-    self.connectTipView.hidden = YES;
-    self.tableView.hidden = YES;
-    self.singleDeviceView.hidden = YES;
-    self.btnsView.hidden = YES;
-    self.searchView.hidden = NO;
-    [self.navigationController pushViewController:[CRNetworkConfigVC new] animated:YES];
+    if (tag == 1) {
+        self.connectTipView.hidden = YES;
+        self.tableView.hidden = YES;
+        self.singleDeviceView.hidden = YES;
+        self.btnsView.hidden = YES;
+        self.searchView.hidden = NO;
+//        [self.navigationController pushViewController:[CRNetworkConfigVC new] animated:YES];
+    }
+    
 }
 
 #pragma mark - Event Response
@@ -188,10 +201,11 @@
     [self.tableView reloadData];
 }
 
-- (void)scanDevices
+///初始化蓝牙管理器
+- (void)initWPBluetoothUtil
 {
-    WPBluetoothUtil *bleUtil = [WPBluetoothUtil sharedUtil];
-    
+    self.bluetoothUtil = [WPBluetoothUtil sharedUtil];
+    self.bluetoothUtil.delegate = self;
 }
 
 
