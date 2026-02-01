@@ -90,11 +90,11 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = EB349A322F138FFC00316240 /* Build configuration list for PBXNativeTarget "CleanRobot" */;
 			buildPhases = (
-				17845451632A0D5669336154 /* [CP] Check Pods Manifest.lock */,
+				8C49A805BF53CA31F3AAC750 /* [CP] Check Pods Manifest.lock */,
 				EB349A162F138FFB00316240 /* Sources */,
 				EB349A172F138FFB00316240 /* Frameworks */,
 				EB349A182F138FFB00316240 /* Resources */,
-				D1ED9096B6B36D4ED8EB2D86 /* [CP] Copy Pods Resources */,
+				381EF76CE880DA489F528261 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -119,6 +119,7 @@
 				TargetAttributes = {
 					EB349A192F138FFB00316240 = {
 						CreatedOnToolsVersion = 26.2;
+						LastSwiftMigration = 2620;
 					};
 				};
 			};
@@ -151,7 +152,23 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		17845451632A0D5669336154 /* [CP] Check Pods Manifest.lock */ = {
+		381EF76CE880DA489F528261 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-CleanRobot/Pods-CleanRobot-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-CleanRobot/Pods-CleanRobot-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			shellPath = /bin/sh;
+			shellScript = (
+				"\"${PODS_ROOT}/Target Support Files/Pods-CleanRobot/Pods-CleanRobot-resources.sh\"",
+				"",
+			);
+			showEnvVarsInLog = 0;
+		};
+		8C49A805BF53CA31F3AAC750 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			inputPaths = (
 				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
@@ -171,44 +188,6 @@
 				"fi",
 				"# This output is used by Xcode 'outputs' to avoid re-running this script phase.",
 				"echo \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"",
-				"",
-				"",
-				"",
-				"",
-				"",
-				"",
-				"",
-				"",
-				"",
-				"",
-				"",
-				"",
-			);
-			showEnvVarsInLog = 0;
-		};
-		D1ED9096B6B36D4ED8EB2D86 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-CleanRobot/Pods-CleanRobot-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-CleanRobot/Pods-CleanRobot-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			shellPath = /bin/sh;
-			shellScript = (
-				"\"${PODS_ROOT}/Target Support Files/Pods-CleanRobot/Pods-CleanRobot-resources.sh\"",
-				"",
-				"",
-				"",
-				"",
-				"",
-				"",
-				"",
-				"",
-				"",
-				"",
-				"",
 				"",
 			);
 			showEnvVarsInLog = 0;
@@ -230,6 +209,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 100100;
 				DEVELOPMENT_TEAM = G22G5PH7ZY;
@@ -260,6 +240,9 @@
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "CleanRobot/SystemFiles/CleanRobot-Bridging-Header.h";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
@@ -270,6 +253,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 100100;
 				DEVELOPMENT_TEAM = G22G5PH7ZY;
@@ -300,6 +284,8 @@
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "CleanRobot/SystemFiles/CleanRobot-Bridging-Header.h";
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
