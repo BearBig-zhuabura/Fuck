@@ -12,6 +12,8 @@
 #import "CRSearchDeviceView.h"
 #import "CRDeviceItemCell.h"
 #import "CRDoubleBtnView.h"
+
+#import "WPBluetoothUtil.h"
 @interface CRConnectDeviceVC ()<CRConnectTipViewDelegate,CRDoubleBtnViewDelegate,UITableViewDelegate,UITableViewDataSource>
 {
     NSString *_deviceId;
@@ -34,6 +36,7 @@
     self.navigationItem.title = @"Connect Devices";
     [self setNav];
     [self setSubView];
+    [self scanDevices];
 }
 
 
@@ -183,6 +186,12 @@
     ]];
     
     [self.tableView reloadData];
+}
+
+- (void)scanDevices
+{
+    WPBluetoothUtil *bleUtil = [WPBluetoothUtil sharedUtil];
+    
 }
 
 

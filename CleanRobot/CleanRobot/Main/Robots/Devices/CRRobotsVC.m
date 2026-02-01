@@ -10,6 +10,8 @@
 #import "CRDeviceInfoVC.h"
 #import "CRCommonViews.h"
 #import "CRDevicesView.h"
+
+#import "WPBluetoothUtil.h"
 @interface CRRobotsVC ()<CRDevicesViewDelegate>
 @property(nonatomic, strong)CRDevicesView *devicesView;
 @end
