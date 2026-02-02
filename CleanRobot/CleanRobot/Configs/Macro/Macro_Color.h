@@ -39,6 +39,8 @@
 #define Color_Theme_EB813B          [UIColor colorWithHexString:@"#EB813B"]
 #define Color_Theme_CFE9EF          [UIColor colorWithHexString:@"#CFE9EF"]
 
+#define Color_Theme_3C411A         [UIColor colorWithHexString:@"#3C411A"]
+
 /*********************************************************************************/
 /*            系统基础颜色宏定义              */
 /*********************************************************************************/
