@@ -206,6 +206,7 @@
 {
     self.bluetoothUtil = [WPBluetoothUtil sharedUtil];
     self.bluetoothUtil.delegate = self;
+    [self.bluetoothUtil checkBluetoothWithType:1];
 }
 
 
