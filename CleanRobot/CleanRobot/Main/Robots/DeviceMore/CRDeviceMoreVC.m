@@ -8,6 +8,7 @@
 #import "CRDeviceMoreVC.h"
 #import "CRModifyTextVC.h"
 #import "CRTaskRecordVC.h"
+#import "CRRetrievalSetVC.h"
 #import "CRCommonViews.h"
 #import "CRDeviceInfoView.h"
 #import "CRDeviceWorkTimeAndAreaView.h"
@@ -101,7 +102,10 @@
 #pragma CRDeviceItemsViewDelegate
 - (void)crDeviceItemsViewDelegateClick:(NSInteger)tag
 {
-    
+    if (tag == 1000) {
+        CRRetrievalSetVC *vc = [CRRetrievalSetVC new];
+        [self.navigationController pushViewController:vc animated:YES];
+    }
 }
 
 

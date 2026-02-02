@@ -6,6 +6,7 @@
 //
 
 #import "CRTaskRecordVC.h"
+#import "CRTaskRecordDetailVC.h"
 #import "CRDeviceWorkTimeAndAreaView.h"
 #import "CRCommonViews.h"
 #import "CRTaskRecordItemCell.h"
@@ -84,17 +85,23 @@
     return [CRTaskRecordItemCell cellHeight];
 }
 
+- (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
+{
+    CRTaskRecordDetailVC *vc = [CRTaskRecordDetailVC new];
+    [self.navigationController pushViewController:vc animated:YES];
+}
+
 - (UIView*)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section
 {
-    UIView *view = [[UIView alloc] initWithFrame:CGRectMake(0, 0, Screen_W, 20)];
+    UIView *view = [[UIView alloc] init];
+    view.backgroundColor = Color_MainBg;
     UILabel *label = [[UILabel alloc] initWithFrame:CGRectZero];
     label.textColor = Color_Theme_131F27;
     label.font = PoppinsFontRegular(FontSize16);
     [view addSubview:label];
     [label mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.equalTo(view).offset(20);
-        make.top.bottom.equalTo(view);
-        make.right.equalTo(view).offset(-20);
+        make.left.right.equalTo(view).inset(20);
+        make.centerY.equalTo(view);
     }];
     if (section == 0) {
         label.text = @"Task Unfinished";
@@ -106,7 +113,7 @@
 
 - (CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section
 {
-    return 20;
+    return 30;
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForFooterInSection:(NSInteger)section
@@ -120,7 +127,13 @@
 #pragma mark - Event Response
 - (void)opClick
 {
-    
+    [UIAlertController wp_alertAviewWithTarget:self andAlertTitle:@"Confirm Clear History ?" andMessage:@"This action will permanently delete all historical data (including task records, time/area statistics). The data cannot be recovered after deletion. Are you sure you want to proceed?" andDefaultActionTitle:@"Confirm" dHandler:^(UIAlertAction * _Nonnull action) {
+        
+    } andCancelActionTitle:@"Cancel" cHandler:^(UIAlertAction * _Nonnull action) {
+        
+    } completion:^{
+        
+    }];
 }
 
 #pragma mark - Network Requests

@@ -8,6 +8,8 @@
 #import "CRDeviceInfoVC.h"
 #import "CRModeChoseVC.h"
 #import "CRDeviceMoreVC.h"
+#import "CRRetrievalSetVC.h"
+
 #import "CRDeviceStatesView.h"
 #import "CRCommonViews.h"
 #import "CRNoDeviceView.h"
@@ -77,12 +79,14 @@
     [self.statesView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.equalTo(contentView).offset(20);
         make.top.equalTo(contentView).offset(10);
+        make.width.offset(Screen_W - 188);
     }];
     
     UIView *btnView = [[UIView alloc] initWithFrame:CGRectZero];
     [contentView addSubview:btnView];
     [btnView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.height.offset(48);
+        make.width.offset(168);
         make.top.equalTo(contentView).offset(10);
         make.right.equalTo(contentView).inset(20);
     }];
@@ -112,7 +116,6 @@
     }];
     
     //无设备view
-    self.noDeviceView = [[CRNoDeviceView alloc] initWithFrame:CGRectZero];
     [contentView addSubview:self.noDeviceView];
     [self.noDeviceView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.right.equalTo(contentView).inset(20);
@@ -157,6 +160,13 @@
     CRDeviceMoreVC *vc = [CRDeviceMoreVC new];
     [self.navigationController pushViewController:vc animated:YES];
 }
+
+- (void)retrievalSetTap:(UITapGestureRecognizer*)sender
+{
+    CRRetrievalSetVC *vc = [CRRetrievalSetVC new];
+    [self.navigationController pushViewController:vc animated:YES];
+}
+
 
 - (void)modeTap:(UITapGestureRecognizer*)sender
 {
@@ -211,6 +221,7 @@
 {
     if (!_noDeviceView) {
         _noDeviceView = [[CRNoDeviceView alloc] initWithFrame:CGRectZero];
+        [_noDeviceView addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(retrievalSetTap:)]];
     }
     return _noDeviceView;
 }

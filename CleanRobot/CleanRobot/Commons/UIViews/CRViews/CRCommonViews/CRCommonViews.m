@@ -100,35 +100,35 @@
     return view;
 }
 
-+ (UILabel*)createTimeLabelWithHour:(NSString*)hour mins:(NSString*)mins textColor:(UIColor*)textColor unitColor:(UIColor*)unitColor textFont:(UIFont*)textFont unitFont:(UIFont*)unitFont
++ (UILabel*)createLabelWithVal1:(NSString *)val1 val2:(NSString *)val2 val1Unit:(NSString *)valUnit1 val2Unit:(NSString *)valUnit2 textColor:(UIColor *)textColor unitColor:(UIColor *)unitColor textFont:(UIFont *)textFont unitFont:(UIFont *)unitFont
 {
     UILabel *label = [[UILabel alloc] initWithFrame:CGRectZero];
     NSMutableAttributedString *attributedText = [[NSMutableAttributedString alloc] init];
         
-        [attributedText appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@", hour]
+        [attributedText appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@", val1]
                                                                                attributes:@{NSFontAttributeName: textFont,                          NSForegroundColorAttributeName: textColor}]];
-        [attributedText appendAttributedString:[[NSAttributedString alloc] initWithString:@" h "
+        [attributedText appendAttributedString:[[NSAttributedString alloc] initWithString:valUnit1
                                                                                attributes:@{NSFontAttributeName: unitFont,
                                                                                             NSForegroundColorAttributeName: unitColor}]];
         
-        [attributedText appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@", mins]
+        [attributedText appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@", val2]
                                                                                attributes:@{NSFontAttributeName: textFont,
                                                                                             NSForegroundColorAttributeName: textColor}]];
-        [attributedText appendAttributedString:[[NSAttributedString alloc] initWithString:@" mins"
+        [attributedText appendAttributedString:[[NSAttributedString alloc] initWithString:valUnit2
                                                                                attributes:@{NSFontAttributeName: unitFont,
                                                                                             NSForegroundColorAttributeName: unitColor}]];
     label.attributedText = attributedText;
     return label;
 }
 
-+ (UILabel*)createTimeLabelWithArea:(NSString*)area textColor:(UIColor*)textColor unitColor:(UIColor*)unitColor textFont:(UIFont*)textFont unitFont:(UIFont*)unitFont
++ (UILabel*)createLabelWithVal:(NSString *)val valUnit:(NSString *)valUnit textColor:(UIColor *)textColor unitColor:(UIColor *)unitColor textFont:(UIFont *)textFont unitFont:(UIFont *)unitFont
 {
     UILabel *label = [[UILabel alloc] initWithFrame:CGRectZero];
     NSMutableAttributedString *attributedText = [[NSMutableAttributedString alloc] init];
         
-        [attributedText appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@", area]
+        [attributedText appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@", val]
                                                                                attributes:@{NSFontAttributeName: textFont,                          NSForegroundColorAttributeName: textColor}]];
-        [attributedText appendAttributedString:[[NSAttributedString alloc] initWithString:@" kft²"
+        [attributedText appendAttributedString:[[NSAttributedString alloc] initWithString:valUnit
                                                                                attributes:@{NSFontAttributeName: unitFont,
                                                                                             NSForegroundColorAttributeName: unitColor}]];
         

@@ -37,10 +37,13 @@ NS_ASSUME_NONNULL_BEGIN
 
 
 ///创建一个 80h39mins label
-+ (UILabel*)createTimeLabelWithHour:(NSString*)hour mins:(NSString*)mins textColor:(UIColor*)textColor unitColor:(UIColor*)unitColor textFont:(UIFont*)textFont unitFont:(UIFont*)unitFont;
++ (UILabel*)createLabelWithVal1:(NSString*)val1 val2:(NSString*)val2
+                            val1Unit:(NSString*)valUnit1
+                           val2Unit:(NSString*)valUnit2
+                          textColor:(UIColor*)textColor unitColor:(UIColor*)unitColor textFont:(UIFont*)textFont unitFont:(UIFont*)unitFont;
 
 ///创建一个 400 kft² label
-+ (UILabel*)createTimeLabelWithArea:(NSString*)area textColor:(UIColor*)textColor unitColor:(UIColor*)unitColor textFont:(UIFont*)textFont unitFont:(UIFont*)unitFont;
++ (UILabel*)createLabelWithVal:(NSString*)val valUnit:(NSString*)valUnit textColor:(UIColor*)textColor unitColor:(UIColor*)unitColor textFont:(UIFont*)textFont unitFont:(UIFont*)unitFont;
 
 
 @end

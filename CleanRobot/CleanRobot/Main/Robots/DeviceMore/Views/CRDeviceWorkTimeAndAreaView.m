@@ -123,7 +123,7 @@
 - (UILabel*)timeLabel
 {
     if (!_timeLabel) {
-        _timeLabel = [CRCommonViews createTimeLabelWithHour:@"80" mins:@"40" textColor:Color_Theme_131F27 unitColor:Color_Theme_131F27 textFont:PoppinsFontRegular(28) unitFont:PoppinsFontMedium(FontSize12)];
+        _timeLabel = [CRCommonViews createLabelWithVal1:@"80" val2:@"40" val1Unit:@" h " val2Unit:@" mins" textColor:Color_Theme_131F27 unitColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize28) unitFont:PoppinsFontMedium(FontSize12)];
     }
     return _timeLabel;
 }
@@ -131,7 +131,7 @@
 - (UILabel*)areaLabel
 {
     if (!_areaLabel) {
-        _areaLabel = [CRCommonViews createTimeLabelWithArea:@"400" textColor:Color_Theme_131F27 unitColor:Color_Theme_131F27 textFont:PoppinsFontRegular(28) unitFont:PoppinsFontMedium(FontSize12)];
+        _areaLabel = [CRCommonViews createLabelWithVal:@"400" valUnit:@" ft²" textColor:Color_Theme_131F27 unitColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize28) unitFont:PoppinsFontMedium(FontSize12)];
     }
     return _areaLabel;
 }
