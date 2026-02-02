@@ -32,6 +32,9 @@ NS_ASSUME_NONNULL_BEGIN
 ///创建一个带icon的圆形按钮
 + (UIButton*)createCircleBtnWithIcon:(NSString*)icon bgColor:(UIColor*)bgColor radius:(CGFloat)radius;
 
+///创建一个带icon的按钮
++ (UIButton*)createBtnWithIcon:(NSString*)icon;
+
 ///创建线view
 + (UIView*)createLineViewWithBgColor:(UIColor*)bgColor;
 

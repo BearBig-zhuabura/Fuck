@@ -93,6 +93,13 @@
     return btn;
 }
 
++ (UIButton*)createBtnWithIcon:(NSString*)icon
+{
+    UIButton *btn = [[UIButton alloc] initWithFrame:CGRectZero];
+    [btn setImage:Image(icon) forState:UIControlStateNormal];
+    return btn;
+}
+
 + (UIView*)createLineViewWithBgColor:(UIColor*)bgColor
 {
     UIView *view = [[UIView alloc] initWithFrame:CGRectZero];

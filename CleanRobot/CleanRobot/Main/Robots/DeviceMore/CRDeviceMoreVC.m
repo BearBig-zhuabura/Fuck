@@ -9,6 +9,7 @@
 #import "CRModifyTextVC.h"
 #import "CRTaskRecordVC.h"
 #import "CRRetrievalSetVC.h"
+#import "CRDeviceBaseInfoVC.h"
 #import "CRFirmwareUpdateVC.h"
 #import "CRCommonViews.h"
 #import "CRDeviceInfoView.h"
@@ -105,6 +106,14 @@
 {
     if (tag == 1000) {
         CRRetrievalSetVC *vc = [CRRetrievalSetVC new];
+        [self.navigationController pushViewController:vc animated:YES];
+    }else if(tag == 1001) {
+        [MBProgressHUD showTips:@"开发中..."];
+    }else if(tag == 1002) {
+        CRDeviceBaseInfoVC *vc = [CRDeviceBaseInfoVC new];
+        [self.navigationController pushViewController:vc animated:YES];
+    }else if(tag == 1003) {
+        CRDeviceBaseInfoVC *vc = [CRDeviceBaseInfoVC new];
         [self.navigationController pushViewController:vc animated:YES];
     }else if(tag == 1007) {
         CRFirmwareUpdateVC *vc = [CRFirmwareUpdateVC new];

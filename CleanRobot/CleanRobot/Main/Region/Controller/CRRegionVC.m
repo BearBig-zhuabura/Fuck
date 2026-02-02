@@ -6,6 +6,7 @@
 //
 
 #import "CRRegionVC.h"
+#import "CRCommonViews.h"
 #import "CRRegionItemCell.h"
 #import "CRRegionItemModel.h"
 #import "CRCommonApiManager.h"
@@ -37,12 +38,7 @@
 #pragma mark - Layout SubViews
 - (void)setSubView
 {
-    UIButton *saveBtn = [[UIButton alloc] init];
-    saveBtn.layer.cornerRadius = 34.f;
-    [saveBtn setBackgroundColor:Color_Theme_131F27];
-    [saveBtn setTitle:NSLocalizedString(@"save", nil) forState:UIControlStateNormal];
-    [saveBtn setTitleColor:Color_White forState:UIControlStateNormal];
-    saveBtn.titleLabel.font = PoppinsFontRegular(20);
+    UIButton *saveBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"save", nil) titleColor:Color_White titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27 radius:34.f borderWidth:0 borderColor:Color_Clear];
     [saveBtn addTarget:self action:@selector(saveClick) forControlEvents:UIControlEventTouchUpInside];
     [self.view addSubview:saveBtn];
     [saveBtn mas_makeConstraints:^(MASConstraintMaker *make) {
