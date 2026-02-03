@@ -16,6 +16,7 @@
 "setting" = "Setting";
 "modifyProductName" = "Modify Product Name";
 "taskRecord" = "Task Record";
+"connectToWifi" = "Connect to Wi-Fi";
 
 //form表单placeholder
 "selectCountryRegion" = "Select Country/Region";
@@ -51,6 +52,11 @@
 //其他
 "forgetPassword" = "Forgot Password?";
 "forgetPasswordTitle" = "Forgot Password";
+
+"searching" = "Searching";
+"searchingDesc" = "Keep your device powered on Phone Bluetooth is enabled Place your phone near the device";
+"connectionFailed" = "Connection failed";
+"connectionFailedDesc" = "Please verify that you have entered the correct Wi-Fi password";
 
 
 //接口请求
