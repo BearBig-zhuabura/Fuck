@@ -20,6 +20,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// 单例实例
 + (instancetype)sharedUtil;
+///检测蓝牙的状态
+///type  1表示握手/配网模式  2表示普通模式
 - (void)checkBluetoothWithType:(NSInteger)type;
 - (void)stopScan;
 
