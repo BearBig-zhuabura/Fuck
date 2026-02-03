@@ -9,5 +9,5 @@
 
 @interface CRSingleDeviceView : UIView
 
-- (void)configView;
+- (void)configViewWithText:(NSString*)text;
 @end

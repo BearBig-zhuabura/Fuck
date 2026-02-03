@@ -68,15 +68,22 @@
 
 
 #pragma mark - Event Response
-
+- (void)tryAgainClick
+{
+    if ([self.delegate respondsToSelector:@selector(crSearchDeviceViewDelegateWithTryAgainClick)]) {
+        [self.delegate crSearchDeviceViewDelegateWithTryAgainClick];
+    }
+}
 
 #pragma mark - Network Requests
 
 
 #pragma mark - Public Methods
-- (void)configView
+- (void)configViewWithText:(NSString *)title desc:(NSString *)desc isHiddenBtn:(BOOL)isHiddenBtn
 {
-    
+    self.titleLabel.text = title;
+    self.descLabel.text = desc;
+    self.tryAgainBtn.hidden = isHiddenBtn;
 }
 
 #pragma mark - Private Methods
@@ -99,7 +106,7 @@
 - (UILabel*)titleLabel
 {
     if (!_titleLabel) {
-        _titleLabel = [CRCommonViews createTitleLabelWithText:@"Searching..." textColor:Color_Theme_EB813B textFont:PoppinsFontRegular(FontSize16)];
+        _titleLabel = [CRCommonViews createTitleLabelWithText:NSLocalizedString(@"searching", nil) textColor:Color_Theme_EB813B textFont:PoppinsFontRegular(FontSize16)];
         _titleLabel.textAlignment = NSTextAlignmentCenter;
     }
     return _titleLabel;
@@ -108,7 +115,7 @@
 - (UILabel*)descLabel
 {
     if (!_descLabel) {
-        _descLabel = [CRCommonViews createDescLabelWithText:@"Keep your device powered on\nPhone Bluetooth is enabled\nPlace your phone near the device" textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize14)];
+        _descLabel = [CRCommonViews createDescLabelWithText:NSLocalizedString(@"searchingDesc", nil) textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize14)];
         _descLabel.textAlignment = NSTextAlignmentCenter;
     }
     return _descLabel;
@@ -118,6 +125,7 @@
 {
     if (!_tryAgainBtn) {
         _tryAgainBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"tryAgain", nil) titleColor:Color_White titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27];
+        [_tryAgainBtn addTarget:self action:@selector(tryAgainClick) forControlEvents:UIControlEventTouchUpInside];
     }
     return _tryAgainBtn;
 }

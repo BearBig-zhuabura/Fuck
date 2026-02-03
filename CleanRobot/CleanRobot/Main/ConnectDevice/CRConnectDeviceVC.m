@@ -14,18 +14,20 @@
 #import "CRDoubleBtnView.h"
 
 #import "WPBluetoothUtil.h"
-@interface CRConnectDeviceVC ()<CRConnectTipViewDelegate,CRDoubleBtnViewDelegate,UITableViewDelegate,UITableViewDataSource, WPBluetoothUtilDelegate>
+@interface CRConnectDeviceVC ()<CRConnectTipViewDelegate,CRSearchDeviceViewDelegate,CRDoubleBtnViewDelegate,UITableViewDelegate,UITableViewDataSource, WPBluetoothUtilDelegate>
 {
-    NSString *_deviceId;
+    NSString *_selectDeviceName;
+    NSDictionary *_selectDevice;
 }
 
 @property(nonatomic, strong)WPBluetoothUtil *bluetoothUtil;
-@property(nonatomic, strong)CRConnectTipView *connectTipView;
-@property(nonatomic, strong)CRSingleDeviceView *singleDeviceView;
-@property(nonatomic, strong)UITableView* tableView;
+@property(nonatomic, strong)CRConnectTipView *connectTipView; //打开设备蓝牙提示
+@property(nonatomic, strong)CRSearchDeviceView *searchView; //扫描设备
+@property(nonatomic, strong)CRSingleDeviceView *singleDeviceView; //单设备页面显示
+@property(nonatomic, strong)UITableView* tableView; //多设备时页面显示
 @property(nonatomic, strong)NSMutableArray* mData;
-@property(nonatomic, strong)CRDoubleBtnView *btnsView;
-@property(nonatomic, strong)CRSearchDeviceView *searchView;
+@property(nonatomic, strong)CRDoubleBtnView *btnsView; //连接按钮
+
 @end
 
 @implementation CRConnectDeviceVC
@@ -43,24 +45,24 @@
 
 
 #pragma mark - Layout SubViews
-- (void)setNav
-{
-    UIButton *scanBtn = [UIButton buttonWithType:UIButtonTypeCustom];
-    [scanBtn addTarget:self action:@selector(scanClick) forControlEvents:UIControlEventTouchUpInside];
-    [scanBtn setImage:Image(@"scan") forState:UIControlStateNormal];
-    [scanBtn sizeToFit];
-    UIBarButtonItem *scanBar = [[UIBarButtonItem alloc] initWithCustomView:scanBtn];
-
-    UIBarButtonItem *space = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFixedSpace target:nil action:nil];
-    space.width = 16;
-
-    UIButton *listBtn = [UIButton buttonWithType:UIButtonTypeCustom];
-    [listBtn addTarget:self action:@selector(listClick) forControlEvents:UIControlEventTouchUpInside];
-    [listBtn setImage:Image(@"list") forState:UIControlStateNormal];
-    [listBtn sizeToFit];
-    UIBarButtonItem *listBar = [[UIBarButtonItem alloc] initWithCustomView:listBtn];
-    self.navigationItem.rightBarButtonItems = @[listBar,space,scanBar];
-}
+//- (void)setNav
+//{
+//    UIButton *scanBtn = [UIButton buttonWithType:UIButtonTypeCustom];
+//    [scanBtn addTarget:self action:@selector(scanClick) forControlEvents:UIControlEventTouchUpInside];
+//    [scanBtn setImage:Image(@"scan") forState:UIControlStateNormal];
+//    [scanBtn sizeToFit];
+//    UIBarButtonItem *scanBar = [[UIBarButtonItem alloc] initWithCustomView:scanBtn];
+//
+//    UIBarButtonItem *space = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFixedSpace target:nil action:nil];
+//    space.width = 16;
+//
+//    UIButton *listBtn = [UIButton buttonWithType:UIButtonTypeCustom];
+//    [listBtn addTarget:self action:@selector(listClick) forControlEvents:UIControlEventTouchUpInside];
+//    [listBtn setImage:Image(@"list") forState:UIControlStateNormal];
+//    [listBtn sizeToFit];
+//    UIBarButtonItem *listBar = [[UIBarButtonItem alloc] initWithCustomView:listBtn];
+//    self.navigationItem.rightBarButtonItems = @[listBar,space,scanBar];
+//}
 
 - (void)setSubView
 {
@@ -109,14 +111,15 @@
 {
     CRDeviceItemCell *cell = [CRDeviceItemCell cellWithTableView:tableView];
     NSDictionary *item = self.mData[indexPath.row];
-    [cell configCellWithIndexPath:indexPath title:item[@"title"] selDeviceId:_deviceId ids:item[@"id"]];
+    [cell configCellWithIndexPath:indexPath title:item[@"deviceName"] selDeviceName:_selectDeviceName];
     return cell;
 }
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
     NSDictionary *item = self.mData[indexPath.row];
-    _deviceId = item[@"id"];
+    _selectDeviceName = item[@"deviceName"];
+    _selectDevice = item;
     [self.tableView reloadData];
 }
 
@@ -130,8 +133,32 @@
 #pragma mark - Custom Delegate
 
 #pragma WPBluetoothUtilDelegate
-- (void)wpBluetoothUtilDelegateWithScanDeviceRes:(NSArray *)devices
+- (void)wpBluetoothUtilDelegateWithScanDevices:(NSArray *)devices
 {
+    if (devices.count > 0) {
+        self.connectTipView.hidden = YES;
+        self.searchView.hidden = YES;
+        self.btnsView.hidden = NO;
+        [self.mData removeAllObjects];
+        [self.mData addObjectsFromArray:devices];
+        if (self.mData.count == 1) {
+            self.tableView.hidden = YES;
+            self.singleDeviceView.hidden = NO;
+            _selectDevice = self.mData.firstObject;
+            [self.singleDeviceView configViewWithText:_selectDevice[@"deviceName"]];
+        }else{
+            self.tableView.hidden = NO;
+            self.singleDeviceView.hidden = YES;
+            [self.tableView reloadData];
+        }
+    }else{
+        self.connectTipView.hidden = YES;
+        self.tableView.hidden = YES;
+        self.searchView.hidden = NO;
+        self.singleDeviceView.hidden = YES;
+        self.btnsView.hidden = YES;
+        [self.searchView configViewWithText:NSLocalizedString(@"connectionFailed", nil) desc:NSLocalizedString(@"connectionFailedDesc", nil) isHiddenBtn:NO];
+    }
     
 }
 
@@ -142,62 +169,77 @@
     if (step == 2) {
         self.connectTipView.hidden = YES;
         self.tableView.hidden = YES;
-        self.searchView.hidden = YES;
-        self.singleDeviceView.hidden = NO;
-        self.btnsView.hidden = NO;
+        self.searchView.hidden = NO;
+        [self.searchView configViewWithText:NSLocalizedString(@"searching", nil) desc:NSLocalizedString(@"searchingDesc", nil) isHiddenBtn:YES];
+        self.singleDeviceView.hidden = YES;
+        self.btnsView.hidden = YES;
+        [self.mData removeAllObjects];
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            [self.bluetoothUtil checkBluetoothWithType:1];
+        });
     }
+}
+
+#pragma CRSearchDeviceViewDelegate
+- (void)crSearchDeviceViewDelegateWithTryAgainClick
+{
+    self.connectTipView.hidden = NO;
+    self.tableView.hidden = YES;
+    self.searchView.hidden = YES;
+    self.singleDeviceView.hidden = YES;
+    self.btnsView.hidden = YES;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        [self.bluetoothUtil checkBluetoothWithType:1];
+    });
 }
 
 #pragma CRDoubleBtnViewDelegate
 - (void)crDoubleBtnViewDelegateClick:(NSInteger)tag
 {
     if (tag == 1) {
+        CRNetworkConfigVC *vc = [CRNetworkConfigVC new];
+        vc.device = _selectDevice;
+        vc.bluetoothUtil = self.bluetoothUtil;
+        [self.navigationController pushViewController:vc animated:YES];
+    }else{
         self.connectTipView.hidden = YES;
         self.tableView.hidden = YES;
+        self.searchView.hidden = NO;
+        [self.searchView configViewWithText:NSLocalizedString(@"searching", nil) desc:NSLocalizedString(@"searchingDesc", nil) isHiddenBtn:YES];
         self.singleDeviceView.hidden = YES;
         self.btnsView.hidden = YES;
-        self.searchView.hidden = NO;
-//        [self.navigationController pushViewController:[CRNetworkConfigVC new] animated:YES];
+        
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            [self.bluetoothUtil checkBluetoothWithType:1];
+        });
     }
     
 }
 
 #pragma mark - Event Response
-- (void)scanClick
-{
-    self.connectTipView.hidden = YES;
-    self.searchView.hidden = YES;
-    self.tableView.hidden = YES;
-    self.singleDeviceView.hidden = NO;
-    self.btnsView.hidden = NO;
-}
-
-- (void)listClick
-{
-    self.connectTipView.hidden = YES;
-    self.singleDeviceView.hidden = YES;
-    self.searchView.hidden = YES;
-    self.tableView.hidden = NO;
-    self.btnsView.hidden = NO;
-    [self getData];
-}
+//- (void)scanClick
+//{
+//    self.connectTipView.hidden = YES;
+//    self.searchView.hidden = YES;
+//    self.tableView.hidden = YES;
+//    self.singleDeviceView.hidden = NO;
+//    self.btnsView.hidden = NO;
+//}
+//
+//- (void)listClick
+//{
+//    self.connectTipView.hidden = YES;
+//    self.singleDeviceView.hidden = YES;
+//    self.searchView.hidden = YES;
+//    self.tableView.hidden = NO;
+//    self.btnsView.hidden = NO;
+//    [self getData];
+//}
 
 #pragma mark - Network Requests
 - (void)getData
 {
-    [self.mData addObjectsFromArray:@[
-        @{
-        @"title": @"BluetaniX HydriX 2S",
-        @"id": @"1"
-    },@{
-        @"title": @"BluetaniX HydriX 2S1",
-        @"id": @"2"
-    },@{
-        @"title": @"BluetaniX HydriX 2S3",
-        @"id": @"3"
-    }
-    ]];
-    
+    [self.mData removeAllObjects];
     [self.tableView reloadData];
 }
 
@@ -206,7 +248,6 @@
 {
     self.bluetoothUtil = [WPBluetoothUtil sharedUtil];
     self.bluetoothUtil.delegate = self;
-    [self.bluetoothUtil checkBluetoothWithType:1];
 }
 
 
@@ -227,6 +268,16 @@
         _connectTipView.delegate = self;
     }
     return _connectTipView;
+}
+
+- (CRSearchDeviceView*)searchView
+{
+    if (!_searchView) {
+        _searchView = [[CRSearchDeviceView alloc] initWithFrame:CGRectZero];
+        _searchView.delegate = self;
+        _searchView.hidden = YES;
+    }
+    return _searchView;
 }
 
 - (CRSingleDeviceView*)singleDeviceView
@@ -270,13 +321,6 @@
     return _btnsView;
 }
 
-- (CRSearchDeviceView*)searchView
-{
-    if (!_searchView) {
-        _searchView = [[CRSearchDeviceView alloc] initWithFrame:CGRectZero];
-        _searchView.hidden = YES;
-    }
-    return _searchView;
-}
+
 
 @end

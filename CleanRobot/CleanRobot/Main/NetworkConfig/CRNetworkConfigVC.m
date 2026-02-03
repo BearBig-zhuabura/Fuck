@@ -127,16 +127,8 @@
 
 - (void)getWiFiName
 {
-    [WPWifiUtil getCurrentWiFiNameWithCompletion:^(NSString * _Nullable wifiName, NSError * _Nullable error) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            if (wifiName) {
-                WPLog(@"当前WiFi名称：%@", wifiName);
-                // 业务逻辑：使用WiFi名称
-            } else {
-                WPLog(@"获取WiFi失败：%@", error.localizedDescription);
-                // 提示用户：如开启权限、连接WiFi等
-            }
-        });
+    [[WPWifiUtil sharedUtil] getCurrentWiFiNameWithCompletion:^(NSString * _Nullable wifiName, NSError * _Nullable error) {
+        
     }];
 }
 

@@ -55,9 +55,9 @@
 
 
 #pragma mark - Public Methods
-- (void)configView
+- (void)configViewWithText:(NSString *)text
 {
-    
+    self.titleLabel.text = text;
 }
 
 #pragma mark - Private Methods

@@ -98,10 +98,10 @@ static NSString * const kCellID = @"CRDeviceItemCell";
     return 170 + 12;
 }
 
-- (void)configCellWithIndexPath:(NSIndexPath*)indexPath title:(NSString*)title selDeviceId:(NSString*)selDeviceId ids:(NSString*)ids
+- (void)configCellWithIndexPath:(NSIndexPath*)indexPath title:(NSString*)title selDeviceName:(NSString *)selDeviceName
 {
     self.titleLabel.text = title;
-    self.selectedImgv.hidden = ![selDeviceId isEqualToString:ids];
+    self.selectedImgv.hidden = ![selDeviceName isEqualToString:title];
 }
 #pragma mark - Private Methods
 

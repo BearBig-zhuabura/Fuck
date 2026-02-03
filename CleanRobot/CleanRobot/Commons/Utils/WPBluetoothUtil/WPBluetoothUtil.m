@@ -75,7 +75,7 @@
     self.readCharacteristic = nil;
     [self.centralManager scanForPeripheralsWithServices:@[[CBUUID UUIDWithString:UUID_NETWORK_SERVICE]] options:nil];
 }
-
+///停止扫描
 - (void)stopScan
 {
     if (self->_isScanning) {
@@ -85,6 +85,16 @@
     }
 }
 
+///连接设备
+- (void)connectDeviceWithPeripheral:(CBPeripheral *)peripheral
+{
+    [self.centralManager stopScan];
+    self.connectedPeripheral = peripheral;
+    self.connectedPeripheral.delegate = self;
+    [self.centralManager connectPeripheral:peripheral options:nil];
+}
+
+///写入数据给外设
 - (void)writeData:(NSData *)data toCharacteristic:(CBCharacteristic *)characteristic
 {
     [self.connectedPeripheral writeValue:data
@@ -134,26 +144,30 @@
 
     WPLog(@"发现设备：%@ - RSSI: %@ - advertisementData: %@", peripheral.name, RSSI, advertisementData);
 
-    NSDictionary<CBUUID *, NSData *> *serviceData = [WPBluetoothUtil parseServiceDataFromAdvertisementData:advertisementData];
-    if (serviceData.count > 0) {
-        NSString *serveDataStr = @"";
-        for (CBUUID *uuid in serviceData) {
-            NSData *data = serviceData[uuid];
+    NSDictionary<CBUUID *, NSData *> *advData = [WPBluetoothUtil parseServiceDataFromAdvertisementData:advertisementData];
+    NSMutableArray *deviceArr = [NSMutableArray array];
+    if (advData.count > 0) {
+        for (CBUUID *uuid in advData) {
+            NSData *data = advData[uuid];
             WPLog(@"UUID: %@, Data: %@", uuid, [self hexStringFromData:data]);
-            serveDataStr = [[NSString alloc] initWithData:data encoding:NSASCIIStringEncoding];
-            WPLog(@"serveDataStr-----%@", serveDataStr);
+            NSString *advDataStr = [[NSString alloc] initWithData:data encoding:NSASCIIStringEncoding];
+            WPLog(@"advDataStr-----%@", advDataStr);
+            if (WPStrIsNotEmpty(advDataStr)) {
+                if ([advDataStr containsString:@"blk"]) {
+                    NSDictionary *device = @{
+                        @"deviceName": advDataStr,
+                        @"peripheral": peripheral
+                    };
+                    [deviceArr addObject:device];
+                }
+            }
         }
-        if (WPStrIsNotEmpty(serveDataStr)) {
-            if ([serveDataStr containsString:@"blk"]) {
-                self.connectedPeripheral = peripheral;
-                self.connectedPeripheral.delegate = self;
-                [self.centralManager stopScan];
-                [self.centralManager connectPeripheral:peripheral options:nil];
+        if (deviceArr.count > 0) {
+            if ([self.delegate respondsToSelector:@selector(wpBluetoothUtilDelegateWithScanDevices:)]) {
+                [self.delegate wpBluetoothUtilDelegateWithScanDevices:deviceArr];
             }
         }
     }
-
-
 }
 
 - (void)centralManager:(CBCentralManager *)central didConnectPeripheral:(CBPeripheral *)peripheral

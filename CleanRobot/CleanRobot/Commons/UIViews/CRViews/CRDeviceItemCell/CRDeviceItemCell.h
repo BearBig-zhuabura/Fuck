@@ -13,5 +13,5 @@
 
 + (CGFloat)cellHeight;
 
-- (void)configCellWithIndexPath:(NSIndexPath*)indexPath title:(NSString*)title selDeviceId:(NSString*)selDeviceId ids:(NSString*)ids;
+- (void)configCellWithIndexPath:(NSIndexPath*)indexPath title:(NSString*)title selDeviceName:(NSString*)selDeviceName;
 @end
