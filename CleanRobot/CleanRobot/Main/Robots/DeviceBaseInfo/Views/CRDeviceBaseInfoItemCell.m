@@ -55,7 +55,7 @@ static NSString * const kCellID = @"CRDeviceBaseInfoItemCell";
         make.bottom.equalTo(self.contentView);
     }];
     
-    UIButton *copyBtn = [CRCommonViews createBtnWithIcon:@"copy"];
+    UIButton *copyBtn = [CRCommonViews createBtnWithIcon:@"copy" selectIcon:@"copy"];
     
     [cView addSubview:self.nameLabel];
     [cView addSubview:self.descLabel];

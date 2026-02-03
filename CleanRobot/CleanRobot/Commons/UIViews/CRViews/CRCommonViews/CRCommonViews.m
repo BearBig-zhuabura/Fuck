@@ -93,10 +93,11 @@
     return btn;
 }
 
-+ (UIButton*)createBtnWithIcon:(NSString*)icon
++ (UIButton*)createBtnWithIcon:(NSString*)icon selectIcon:(NSString*)selectIcon
 {
     UIButton *btn = [[UIButton alloc] initWithFrame:CGRectZero];
     [btn setImage:Image(icon) forState:UIControlStateNormal];
+    [btn setImage:Image(selectIcon) forState:UIControlStateSelected];
     return btn;
 }
 

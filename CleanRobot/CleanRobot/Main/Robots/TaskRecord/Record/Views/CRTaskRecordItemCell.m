@@ -51,9 +51,10 @@ static NSString * const kCellID = @"CRTaskRecordItemCell";
     [self.contentView addSubview:cView];
     
     [cView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.bottom.equalTo(self.contentView);
+        make.top.equalTo(self.contentView);
         make.left.equalTo(self.contentView).offset(20);
         make.right.equalTo(self.contentView).offset(-20);
+        make.bottom.equalTo(self.contentView).offset(-12);
     }];
     
     [cView addSubview:self.modeLabel];
@@ -102,7 +103,7 @@ static NSString * const kCellID = @"CRTaskRecordItemCell";
 #pragma mark - Public Methods
 + (CGFloat)cellHeight
 {
-    return 120;
+    return 120 + 12;
 }
 
 - (void)configCellWithIndexPath:(NSIndexPath*)indexPath
