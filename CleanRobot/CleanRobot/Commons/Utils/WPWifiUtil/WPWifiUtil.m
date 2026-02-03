@@ -9,13 +9,27 @@
 #import <SystemConfiguration/CaptiveNetwork.h>
 #import <CoreLocation/CoreLocation.h>
 
-@interface WPWifiUtil () <CLLocationManagerDelegate>
+@interface WPWifiUtil ()<CLLocationManagerDelegate>
 @property (nonatomic, strong)CLLocationManager *locationManager;
 @property (nonatomic, copy)void(^completion)(NSString * _Nullable wifiName, NSError * _Nullable error);
+
 @end
 
 @implementation WPWifiUtil
-+ (void)getCurrentWiFiNameWithCompletion:(void(^)(NSString * _Nullable wifiName, NSError * _Nullable error))completion
+
+#pragma mark - 单例
+
++ (instancetype)sharedUtil {
+    static WPWifiUtil *sharedInstance = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        sharedInstance = [[self alloc] init];
+    });
+    return sharedInstance;
+}
+
+#pragma mark - 公开方法
+- (void)getCurrentWiFiNameWithCompletion:(void(^)(NSString * _Nullable wifiName, NSError * _Nullable error))completion
 {
     if (!completion) return;
     
