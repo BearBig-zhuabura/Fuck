@@ -110,6 +110,7 @@
     [CRUserApiManager doGetMartUserInfoWithResult:^(NSDictionary * _Nonnull data, NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"]) {
             self.userInfoModel = [CRUserInfoModel mj_objectWithKeyValues:data];
+            WPSetUserDefaults(self.userInfoModel.UserCode, WP_UserCode);
             [self.headerView configViewWithModel:self.userInfoModel];
         }
     }];

@@ -34,7 +34,7 @@
     [self.animationView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.width.offset(220);
         make.height.offset(134);
-        make.top.equalTo(self).offset(40 + NavigationBar_H);
+        make.top.equalTo(self).offset(40);
         make.centerX.equalTo(self.mas_centerX);
     }];
     

@@ -44,6 +44,7 @@ NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];       \
 #define WP_Account                   @"WP_Account"                    //登录账号
 #define WP_UserPwd                   @"WP_UserPwd"                    //密码
 #define WP_UserId                    @"WP_UserId"                     //当前登录账号id
+#define WP_UserCode                  @"WP_UserCode"                   //当前登录账号code
 #define WP_LoginType                 @"WP_LoginType"                  //登录类型
 #define WP_RealName                  @"WP_RealName"                   //真实姓名
 #define WP_UserHeadImg               @"WP_UserHeadImg"                //用户头像

@@ -12,7 +12,7 @@
 
 //加密与解密的秘钥 偏移量
 static NSString *key = @"qhboc.tc.farmer#";
-static NSString *iv = @"2022073023000001";
+static NSString *iv = @"1111111111111111";
 
 @implementation WPAESUtil
 
@@ -94,21 +94,6 @@ static NSString *iv = @"2022073023000001";
     newPlainText = [newPlainText stringByReplacingOccurrencesOfString:@"\n" withString:@""];
     
     NSString *keys = @"";
-//    if ([keyStr isEqualToString:@""]) {
-//        //取用户id的前16位，后16位
-//        NSString *userId = LhkhGetUserDefaults(Lhkh_UserId);
-//        if (LhkhStrIsNotEmpty(userId)) {
-//            NSString *keys0 = [userId substringToIndex:16];
-//            NSString *keys1 = [userId substringFromIndex:userId.length - 16];
-//            keys = StringConnect(keys0, keys1);
-//        }else{
-//            return plainText;
-//        }
-//    }else{
-//        NSString *keys0 = [keyStr substringToIndex:16];
-//        NSString *keys1 = [keyStr substringFromIndex:keyStr.length - 16];
-//        keys = StringConnect(keys0, keys1);
-//    }
     NSData *plainTextData = [newPlainText dataUsingEncoding:NSUTF8StringEncoding];
     NSUInteger dataLength = plainTextData.length;
     // 为结束符'\\0' +1
@@ -153,24 +138,6 @@ static NSString *iv = @"2022073023000001";
         return @"";
     }
     NSString *keys = @"";
-//    if ([keyStr isEqualToString:@""]) {
-//        //取用户id的前16位，后16位
-//        NSString *userId = LhkhGetUserDefaults(Lhkh_UserId);
-//        if (LhkhStrIsNotEmpty(userId) && userId.length >= 16) {
-//            NSString *keys0 = [userId substringToIndex:16];
-//            NSString *keys1 = [userId substringFromIndex:userId.length - 16];
-//            keys = StringConnect(keys0, keys1);
-//        }else{
-//            return plainText;
-//        }
-//    }else{
-//        if (LhkhStrIsNotEmpty(keyStr) && keyStr.length >= 16) {
-//            NSString *keys0 = [keyStr substringToIndex:16];
-//            NSString *keys1 = [keyStr substringFromIndex:keyStr.length - 16];
-//            keys = StringConnect(keys0, keys1);
-//        }
-//        
-//    }
     // 设置秘钥
     NSData *keyData = [keys dataUsingEncoding:NSUTF8StringEncoding];
     uint8_t cKey[kCCKeySizeAES256];

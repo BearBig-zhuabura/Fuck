@@ -48,6 +48,7 @@
 "logOut" = "Log Out";
 "unbindDevice" = "Unbind Device";
 "clearHistory" = "Clear History";
+"start" = "Start";
 
 //其他
 "forgetPassword" = "Forgot Password?";
@@ -57,6 +58,7 @@
 "searchingDesc" = "Keep your device powered on Phone Bluetooth is enabled Place your phone near the device";
 "connectionFailed" = "Connection failed";
 "connectionFailedDesc" = "Please verify that you have entered the correct Wi-Fi password";
+"bound" = "The device has been bound. Please confirm";
 
 
 //接口请求

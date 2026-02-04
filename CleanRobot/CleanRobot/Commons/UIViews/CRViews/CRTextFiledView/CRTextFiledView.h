@@ -11,6 +11,6 @@
 @end
 @interface CRTextFiledView : UIView
 
-- (void)configView;
+- (void)configViewWithText:(NSString *)text;
 @property(weak,nonatomic)id<CRTextFiledViewDelegate> delegate;
 @end

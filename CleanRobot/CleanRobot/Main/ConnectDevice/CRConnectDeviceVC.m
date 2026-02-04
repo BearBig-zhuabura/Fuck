@@ -14,6 +14,9 @@
 #import "CRDoubleBtnView.h"
 
 #import "WPBluetoothUtil.h"
+#import "WPWifiUtil.h"
+
+
 @interface CRConnectDeviceVC ()<CRConnectTipViewDelegate,CRSearchDeviceViewDelegate,CRDoubleBtnViewDelegate,UITableViewDelegate,UITableViewDataSource, WPBluetoothUtilDelegate>
 {
     NSString *_selectDeviceName;
@@ -68,7 +71,9 @@
 {
     [self.view addSubview:self.connectTipView];
     [self.connectTipView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.right.top.bottom.equalTo(self.view);
+        make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop);
+        make.left.right.equalTo(self.view);
+        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
     }];
     
     [self.view addSubview:self.singleDeviceView];
@@ -88,13 +93,15 @@
     
     [self.view addSubview:self.tableView];
     [self.tableView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.left.right.equalTo(self.view);
+        make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop).offset(12);
+        make.left.right.equalTo(self.view);
         make.bottom.equalTo(self.btnsView.mas_top).offset(-10);
     }];
     
     [self.view addSubview:self.searchView];
     [self.searchView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.right.top.equalTo(self.view);
+        make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop);
+        make.left.right.equalTo(self.view);
         make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
     }];
 }
@@ -199,7 +206,6 @@
     if (tag == 1) {
         CRNetworkConfigVC *vc = [CRNetworkConfigVC new];
         vc.device = _selectDevice;
-        vc.bluetoothUtil = self.bluetoothUtil;
         [self.navigationController pushViewController:vc animated:YES];
     }else{
         self.connectTipView.hidden = YES;

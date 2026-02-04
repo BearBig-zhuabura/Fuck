@@ -19,6 +19,7 @@
 @interface WPBluetoothUtil ()<CBCentralManagerDelegate, CBPeripheralDelegate>
 {
     CBManagerState _managerState;
+    NSInteger _type; //1 配网模式  2 普通模式
     BOOL _isScanning;
 }
 @property (nonatomic, strong) CBCentralManager *centralManager;
@@ -60,6 +61,7 @@
 /// 检测蓝牙状态
 - (void)checkBluetoothWithType:(NSInteger)type
 {
+    _type = type;
     if (_managerState != CBManagerStatePoweredOn) {
         [self showBluetoothSettingTip];
     }else{
@@ -73,18 +75,21 @@
     self.connectedPeripheral = nil;
     self.writeCharacteristic = nil;
     self.readCharacteristic = nil;
-    [self.centralManager scanForPeripheralsWithServices:@[[CBUUID UUIDWithString:UUID_NETWORK_SERVICE]] options:nil];
+    self->_isScanning = YES;
+    if (type == 1) {
+        [self.centralManager scanForPeripheralsWithServices:@[[CBUUID UUIDWithString:UUID_NETWORK_SERVICE]] options:nil];
+    }else{
+        [self.centralManager scanForPeripheralsWithServices:@[[CBUUID UUIDWithString:UUID_COMMUNICATION_SERVICE]] options:nil];
+    }
+    
 }
 ///停止扫描
 - (void)stopScan
 {
-    if (self->_isScanning) {
-        [self.centralManager stopScan];
-        self->_isScanning = NO;
-        WPLog(@"蓝牙扫描已停止");
-    }
+    [self.centralManager stopScan];
+    self->_isScanning = NO;
+    WPLog(@"蓝牙扫描已停止");
 }
-
 ///连接设备
 - (void)connectDeviceWithPeripheral:(CBPeripheral *)peripheral
 {
@@ -93,6 +98,13 @@
     self.connectedPeripheral.delegate = self;
     [self.centralManager connectPeripheral:peripheral options:nil];
 }
+
+///设置wifi
+- (void)setDeviceWifiWithPeripheral:(CBPeripheral *)peripheral wifiSSId:(NSString*)wifiSSId wifiPwd:(NSString*)wifiPwd
+{
+    
+}
+
 
 ///写入数据给外设
 - (void)writeData:(NSData *)data toCharacteristic:(CBCharacteristic *)characteristic
@@ -173,7 +185,17 @@
 - (void)centralManager:(CBCentralManager *)central didConnectPeripheral:(CBPeripheral *)peripheral
 {
     WPLog(@"已连接设备：%@", peripheral.name);
-    [peripheral discoverServices: @[[CBUUID UUIDWithString:UUID_NETWORK_SERVICE]]];
+    if ([self.delegate respondsToSelector:@selector(wpBluetoothUtilDelegateWithConnectDeviceSuccess:)]) {
+        [self.delegate wpBluetoothUtilDelegateWithConnectDeviceSuccess:YES];
+    }
+    if (_type == 1) {
+        ///配网服务
+        [peripheral discoverServices: @[[CBUUID UUIDWithString:UUID_NETWORK_SERVICE]]];
+    }else{
+        ///普通服务
+        [peripheral discoverServices: @[[CBUUID UUIDWithString:UUID_COMMUNICATION_SERVICE]]];
+    }
+    
 }
 
 #pragma mark - CBPeripheralDelegate
@@ -181,12 +203,17 @@
 {
     for (CBService *service in peripheral.services) {
         WPLog(@"发现服务：%@", service.UUID);
+        ///配网服务
         if ([service.UUID isEqual:[CBUUID UUIDWithString:UUID_NETWORK_SERVICE]]) {
             NSArray *targetChars = @[
                 [CBUUID UUIDWithString:UUID_NETWORK_READ_CHAR],
                 [CBUUID UUIDWithString:UUID_NETWORK_WRITE_CHAR]
             ];
             [peripheral discoverCharacteristics:targetChars forService:service];
+            break;
+        }
+        ///普通服务
+        else if ([service.UUID isEqual:[CBUUID UUIDWithString:UUID_COMMUNICATION_SERVICE]]) {
             break;
         }
     }
@@ -196,16 +223,20 @@
 didDiscoverCharacteristicsForService:(CBService *)service
              error:(NSError *)error
 {
-
     for (CBCharacteristic *characteristic in service.characteristics) {
         WPLog(@"发现特征：%@", characteristic.UUID);
-
-        if ([characteristic.UUID isEqual:[CBUUID UUIDWithString:UUID_NETWORK_WRITE_CHAR]]) {
-            self.writeCharacteristic = characteristic;
-
-            [self sendHandshakeData];
-        }else if([characteristic.UUID isEqual:[CBUUID UUIDWithString:UUID_NETWORK_READ_CHAR]]) {
-            self.readCharacteristic = characteristic;
+        ///配网服务
+        if ([service.UUID isEqual:[CBUUID UUIDWithString:UUID_NETWORK_SERVICE]]) {
+            if ([characteristic.UUID isEqual:[CBUUID UUIDWithString:UUID_NETWORK_WRITE_CHAR]]) {
+                self.writeCharacteristic = characteristic;
+                [self sendHandshakeData];
+            }else if([characteristic.UUID isEqual:[CBUUID UUIDWithString:UUID_NETWORK_READ_CHAR]]) {
+                self.readCharacteristic = characteristic;
+            }
+        }
+        ///普通服务
+        else if ([service.UUID isEqual:[CBUUID UUIDWithString:UUID_COMMUNICATION_SERVICE]]){
+            
         }
     }
 }
@@ -366,6 +397,38 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     WPLog(@"✅ 握手数据已发送，长度：%lu字节", (unsigned long)networkPduData.length);
 }
 
+/// 发送设置wifi数据
+- (void)sendSetWiFiData
+{
+    if (!self.writeCharacteristic) {
+        WPLog(@"❌ 写入特征值未初始化，无法发送数据");
+        return;
+    }
+
+    NSDictionary *params = @{
+        @"method": @"config_router",
+        @"value": @"",
+        @"length": @(0)
+    };
+
+    NSJSONWritingOptions options = NSJSONWritingWithoutEscapingSlashes;
+    NSError *error = nil;
+    NSData *paramsData = [NSJSONSerialization dataWithJSONObject:params
+                                                           options:options
+                                                             error:&error];
+    if (error) {
+        WPLog(@"❌ 构造握手数据失败：%@", error.localizedDescription);
+        return;
+    }
+
+    NSData *networkPduData = [WPParseDataUtil packNetworkPduWithJson:[[NSString alloc] initWithData:paramsData encoding:NSUTF8StringEncoding]
+                                                              opcode:0x84
+                                                     identification:0x01];
+
+    [self writeData:networkPduData toCharacteristic:self.writeCharacteristic];
+    WPLog(@"✅ 握手数据已发送，长度：%lu字节", (unsigned long)networkPduData.length);
+}
+
 ///处理外设返回的数据
 - (void)handlePeripheralResponse:(NSDictionary *)responseDict
 {
@@ -381,10 +444,17 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     WPLog(@"   数据值：%@", value ?: @"无");
 
     if ([method isEqualToString:@"response_connection"]) {
+        BOOL isSuccess = NO;
         if ([code isEqualToString:@"0"]) {
             WPLog(@"✅ 握手成功！外设did：%@", did);
+            isSuccess = YES;
         } else {
             WPLog(@"❌ 握手失败，错误码：%@", code);
+            isSuccess = NO;
+        }
+        
+        if ([self.delegate respondsToSelector:@selector(wpBluetoothUtilDelegateWithSendHandDataSuccess:did:)]) {
+            [self.delegate wpBluetoothUtilDelegateWithSendHandDataSuccess:isSuccess did:did];
         }
     }
 }

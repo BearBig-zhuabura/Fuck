@@ -6,6 +6,7 @@
 //
 
 #import "CRNetworkConfigVC.h"
+#import "CRConnectProgressVC.h"
 #import "CRCommonViews.h"
 #import "CRTextFiledView.h"
 #import "CRPasswordView.h"
@@ -16,6 +17,7 @@
     BOOL _wifiPwdIsVaild;
     NSString *_wifiName;
     NSString *_wifiPwd;
+    NSString *_wifiMac;
 }
 @property(nonatomic, strong)CRTextFiledView *wifiNameView;
 @property(nonatomic, strong)CRPasswordView *wifiPwdView;
@@ -34,6 +36,7 @@
     _wifiPwdIsVaild = NO;
     _wifiName = @"";
     _wifiPwd = @"";
+    _wifiMac = @"";
     [self setSubView];
     [self getWiFiName];
 }
@@ -120,15 +123,22 @@
 #pragma mark - Event Response
 - (void)continueClick
 {
-    
+    CRConnectProgressVC *vc = [CRConnectProgressVC new];
+    vc.device = self.device;
+    vc.wifiSSID = _wifiName;
+    vc.wifiBSSID = _wifiMac;
+    [self.navigationController pushViewController:vc animated:YES];
 }
 
 #pragma mark - Network Requests
 
 - (void)getWiFiName
 {
-    [[WPWifiUtil sharedUtil] getCurrentWiFiNameWithCompletion:^(NSString * _Nullable wifiName, NSError * _Nullable error) {
-        
+    [[WPWifiUtil sharedUtil] getCurrentWiFiInfoWithCompletion:^(NSString * _Nullable ssid, NSString * _Nullable bssid, NSError * _Nullable error) {
+        self->_wifiName = ssid;
+        self->_wifiNameIsVaild = YES;
+        self->_wifiMac = bssid;
+        [self.wifiNameView configViewWithText:ssid];
     }];
 }
 

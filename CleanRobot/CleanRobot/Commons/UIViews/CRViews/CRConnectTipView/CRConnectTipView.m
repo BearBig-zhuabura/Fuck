@@ -38,7 +38,7 @@
     [self addSubview:self.tipv];
     
     [self.tipv mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(self).offset(40 + NavigationBar_H);
+        make.top.equalTo(self).offset(40);
         make.width.offset(235);
         make.height.offset(134);
         make.centerX.equalTo(self.mas_centerX);
@@ -47,7 +47,7 @@
     [self addSubview:self.onImgv];
     self.onImgv.hidden = YES;
     [self.onImgv mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(self).offset(40 + NavigationBar_H);
+        make.top.equalTo(self).offset(40);
         make.width.offset(335);
         make.height.offset(200);
         make.centerX.equalTo(self.mas_centerX);

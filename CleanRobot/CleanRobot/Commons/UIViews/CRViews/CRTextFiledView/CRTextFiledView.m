@@ -69,9 +69,9 @@
 
 
 #pragma mark - Public Methods
-- (void)configView
+- (void)configViewWithText:(NSString *)text
 {
-    
+    self.textField.text = text;
 }
 
 #pragma mark - Private Methods
