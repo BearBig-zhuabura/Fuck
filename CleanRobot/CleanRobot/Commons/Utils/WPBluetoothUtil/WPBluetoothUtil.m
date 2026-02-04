@@ -9,7 +9,7 @@
 #import <CoreBluetooth/CoreBluetooth.h>
 #import "WPParseDataUtil.h"
 #import "WPCryptoUtil.h"
-
+#import "WPAESUtil.h"
 
 #define UUID_COMMUNICATION_SERVICE  @"00000004-164C-4b74-bd43-4372ea5dba32"
 #define UUID_NETWORK_SERVICE        @"0000fd32-0000-1000-8000-00805f9b34fb"
@@ -100,9 +100,11 @@
 }
 
 ///设置wifi
-- (void)setDeviceWifiWithPeripheral:(CBPeripheral *)peripheral wifiSSId:(NSString*)wifiSSId wifiPwd:(NSString*)wifiPwd
+- (void)setDeviceWifiWithPeripheral:(CBPeripheral *)peripheral wifiSSId:(NSString*)wifiSSId wifiPwd:(NSString*)wifiPwd uid:(NSString*)uid
 {
-    
+    self.connectedPeripheral = peripheral;
+    self.connectedPeripheral.delegate = self;
+    [self sendSetWiFiDataWithSSID:wifiSSId pwd:wifiPwd uid: uid];
 }
 
 
@@ -398,26 +400,52 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
 }
 
 /// 发送设置wifi数据
-- (void)sendSetWiFiData
+- (void)sendSetWiFiDataWithSSID:(NSString*)ssid pwd:(NSString*)pwd uid:(NSString*)uid
 {
     if (!self.writeCharacteristic) {
         WPLog(@"❌ 写入特征值未初始化，无法发送数据");
         return;
     }
+    
+    WPCryptoKeyPair *keyPair = [WPCryptoUtil generateKeyPair];
+    if (!keyPair) {
+        WPLog(@"❌ 生成密钥对失败");
+        return;
+    }
+    
+    NSData *shareKey = [WPCryptoUtil computeSharedSecretWithPrivateKey:keyPair.privateKey publicKey:keyPair.publicKey];
+    WPLog(@"✅ shareKey--%@", shareKey);
+    NSDictionary *valueParams = @{
+        @"ssid": ssid,
+        @"passwd": pwd,
+        @"uid":uid,
+        @"region": @"cn",
+        @"domain":@"ssl://122.51.43.50:8883",
+        @"key": @"Pool2025001",
+        @"model": @"jk.POOL.G2635",
+        @"timestamp": @([[NSDate date] timeIntervalSince1970] * 1000)
+    };
+    NSJSONWritingOptions options = NSJSONWritingWithoutEscapingSlashes;
+    NSError *error = nil;
+    NSData *jsonData = [NSJSONSerialization dataWithJSONObject:valueParams
+                                                       options:options
+                                                         error:&error];
+    
+    NSString *jsonString = [[NSString alloc] initWithData:jsonData encoding:NSUTF8StringEncoding];
+    
+    NSString *valueDataStr = [WPAESUtil encryptString:jsonString withKey:shareKey withIV:[WPAESUtil generateIVWithDeviceId:@"10000054" ivs:@"1111111111111111"]];
 
     NSDictionary *params = @{
         @"method": @"config_router",
-        @"value": @"",
-        @"length": @(0)
+        @"value": valueDataStr,
+        @"length": @(valueDataStr.length)
     };
 
-    NSJSONWritingOptions options = NSJSONWritingWithoutEscapingSlashes;
-    NSError *error = nil;
     NSData *paramsData = [NSJSONSerialization dataWithJSONObject:params
                                                            options:options
                                                              error:&error];
     if (error) {
-        WPLog(@"❌ 构造握手数据失败：%@", error.localizedDescription);
+        WPLog(@"❌ 构造配网数据失败：%@", error.localizedDescription);
         return;
     }
 
@@ -426,7 +454,7 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
                                                      identification:0x01];
 
     [self writeData:networkPduData toCharacteristic:self.writeCharacteristic];
-    WPLog(@"✅ 握手数据已发送，长度：%lu字节", (unsigned long)networkPduData.length);
+    WPLog(@"✅ 配网数据已发送，长度：%lu字节", (unsigned long)networkPduData.length);
 }
 
 ///处理外设返回的数据
@@ -455,6 +483,18 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
         
         if ([self.delegate respondsToSelector:@selector(wpBluetoothUtilDelegateWithSendHandDataSuccess:did:)]) {
             [self.delegate wpBluetoothUtilDelegateWithSendHandDataSuccess:isSuccess did:did];
+        }
+    }else if([method isEqualToString:@"response_router"]) {
+        BOOL isSuccess = NO;
+        if ([code isEqualToString:@"0"]) {
+            WPLog(@"✅ 配网成功！");
+            isSuccess = YES;
+        } else {
+            WPLog(@"❌ 配网失败，错误码：%@", code);
+            isSuccess = NO;
+        }
+        if ([self.delegate respondsToSelector:@selector(wpBluetoothUtilDelegateWithSendSetWifiDataSuccess:)]) {
+            [self.delegate wpBluetoothUtilDelegateWithSendSetWifiDataSuccess:isSuccess];
         }
     }
 }

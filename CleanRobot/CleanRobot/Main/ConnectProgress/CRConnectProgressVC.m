@@ -10,6 +10,9 @@
 #import "CRUserApiManager.h"
 #import "WPBluetoothUtil.h"
 @interface CRConnectProgressVC ()<WPBluetoothUtilDelegate,CRConnectDeviceViewDelegate>
+{
+    NSString *_deviceId;
+}
 @property(nonatomic, strong)WPBluetoothUtil *bluetoothUtil;
 @property(nonatomic, strong)CRConnectDeviceView *connectDeviceView;
 @end
@@ -58,7 +61,18 @@
 - (void)wpBluetoothUtilDelegateWithSendHandDataSuccess:(BOOL)isSuccess did:(NSString *)did
 {
     if (isSuccess) {
+        _deviceId = did;
         [self sendHandSuccessDid:did];
+    }else{
+        [self.connectDeviceView configViewWithText:NSLocalizedString(@"connectionFailed", nil) desc:@"" isConnectSuccess:NO isHiddenBtn:NO];
+    }
+}
+
+- (void)wpBluetoothUtilDelegateWithSendSetWifiDataSuccess:(BOOL)isSuccess
+{
+    if (isSuccess) {
+        [self.connectDeviceView configViewWithText:@"90%" desc:@"Bind device..." isConnectSuccess:NO isHiddenBtn:YES];
+        [self bindDevice];
     }else{
         [self.connectDeviceView configViewWithText:NSLocalizedString(@"connectionFailed", nil) desc:@"" isConnectSuccess:NO isHiddenBtn:NO];
     }
@@ -103,6 +117,7 @@
     [CRUserApiManager doGetQueryDeviceBindingStatusWithParameters:params result:^(NSString * _Nonnull resultCode) {
         if ([resultCode isEqual:@0]) {
             [self.connectDeviceView configViewWithText:@"60%" desc:@"Connecting to wifi..." isConnectSuccess:NO isHiddenBtn:YES];
+            [self setDeviceWifi];
         }else{
             [MBProgressHUD showTips:NSLocalizedString(@"bound", nil)];
             [self.connectDeviceView configViewWithText:NSLocalizedString(@"connectionFailed", nil) desc:@"" isConnectSuccess:NO isHiddenBtn:NO];
@@ -113,8 +128,30 @@
 ///给设备配网
 - (void)setDeviceWifi
 {
-    [self.bluetoothUtil setDeviceWifiWithPeripheral:self.device[@"peripheral"] wifiSSId:self.wifiSSID wifiPwd:self.wifiPwd];
+    NSString *userCode = WPGetUserDefaults(WP_UserCode);
+    [self.bluetoothUtil setDeviceWifiWithPeripheral:self.device[@"peripheral"] wifiSSId:self.wifiSSID wifiPwd:self.wifiPwd uid:userCode];
 }
+
+
+///配网成功后绑定设备
+- (void)bindDevice
+{
+    NSDictionary *params = @{
+        @"BluetoothDid": _deviceId,
+        @"MacAddress": self.wifiBSSID,
+        @"DeviceName": self.device[@"title"],
+        @"DeviceType": @(0),
+        @"BluetoothSN": @""
+      };
+    [CRUserApiManager doBindBluetoothDeviceWithParameters:params result:^(NSString * _Nonnull resultCode) {
+        if ([resultCode isEqual:@0]) {
+            [self.connectDeviceView configViewWithText:@"100%" desc:@"Connecting to wifi..." isConnectSuccess:YES isHiddenBtn:NO];
+        }else{
+            [self.connectDeviceView configViewWithText:NSLocalizedString(@"connectionFailed", nil) desc:@"" isConnectSuccess:NO isHiddenBtn:NO];
+        }
+    }];
+}
+
 
 #pragma mark - Public Methods
 

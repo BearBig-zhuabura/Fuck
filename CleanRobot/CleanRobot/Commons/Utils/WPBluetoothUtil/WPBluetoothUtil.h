@@ -22,6 +22,9 @@ NS_ASSUME_NONNULL_BEGIN
 ///发送握手数据是否成功
 - (void)wpBluetoothUtilDelegateWithSendHandDataSuccess:(BOOL)isSuccess did:(NSString*)did;
 
+///发送配网数据是否成功
+- (void)wpBluetoothUtilDelegateWithSendSetWifiDataSuccess:(BOOL)isSuccess;
+
 @end
 
 @interface WPBluetoothUtil : NSObject
@@ -33,7 +36,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)checkBluetoothWithType:(NSInteger)type;
 - (void)stopScan;
 - (void)connectDeviceWithPeripheral:(CBPeripheral *)peripheral;
-- (void)setDeviceWifiWithPeripheral:(CBPeripheral *)peripheral wifiSSId:(NSString*)wifiSSId wifiPwd:(NSString*)wifiPwd;
+- (void)setDeviceWifiWithPeripheral:(CBPeripheral *)peripheral wifiSSId:(NSString*)wifiSSId wifiPwd:(NSString*)wifiPwd uid:(NSString*)uid;
 @property(nonatomic, weak)id<WPBluetoothUtilDelegate>delegate;
 
 @end
