@@ -14,14 +14,18 @@ NS_ASSUME_NONNULL_BEGIN
 + (void)doGetMartUserInfoWithResult:(void(^)(NSDictionary*data, NSString *resultCode))result;
 
 ///重置密码
-+ (void)doResetPasswordWithParameters:(id)parameters result:(void (^)(NSString * _Nonnull))result;
++ (void)doResetPasswordWithParameters:(id)parameters result:(void (^)(NSString *resultCode))result;
 
 
 ///蓝牙设备绑定状态查询
-+ (void)doGetQueryDeviceBindingStatusWithParameters:(id)parameters result:(void (^)(NSString * _Nonnull))result;
++ (void)doGetQueryDeviceBindingStatusWithParameters:(id)parameters result:(void (^)(NSString *resultCode))result;
 
 ///绑定蓝牙设备
-+ (void)doBindBluetoothDeviceWithParameters:(id)parameters result:(void (^)(NSString * _Nonnull))result;
++ (void)doBindBluetoothDeviceWithParameters:(id)parameters result:(void (^)(NSString * resultCode))result;
+
+///查询当前用户已绑定的蓝牙设备
++ (void)doGetGetBindListByMartUserIDResult:(void (^)(NSArray *data, NSString * resultCode))result;
+
 
 @end
 

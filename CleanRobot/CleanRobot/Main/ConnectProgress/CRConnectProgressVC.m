@@ -6,6 +6,7 @@
 //
 
 #import "CRConnectProgressVC.h"
+#import "CRConnectDeviceVC.h"
 #import "CRConnectDeviceView.h"
 #import "CRUserApiManager.h"
 #import "WPBluetoothUtil.h"
@@ -52,7 +53,7 @@
 - (void)wpBluetoothUtilDelegateWithConnectDeviceSuccess:(BOOL)isSuccess
 {
     if (isSuccess) {
-        [self.connectDeviceView configViewWithText:@"30%" desc:@"Connecting to network..." isConnectSuccess:NO isHiddenBtn:YES];
+        [self.connectDeviceView configViewWithText:@"30%" desc:@"Connecting to network..." isConnectSuccess:YES isHiddenBtn:YES];
     }else{
         [self.connectDeviceView configViewWithText:NSLocalizedString(@"connectionFailed", nil) desc:@"" isConnectSuccess:NO isHiddenBtn:NO];
     }
@@ -71,7 +72,7 @@
 - (void)wpBluetoothUtilDelegateWithSendSetWifiDataSuccess:(BOOL)isSuccess
 {
     if (isSuccess) {
-        [self.connectDeviceView configViewWithText:@"90%" desc:@"Bind device..." isConnectSuccess:NO isHiddenBtn:YES];
+        [self.connectDeviceView configViewWithText:@"90%" desc:@"Bind device..." isConnectSuccess:YES isHiddenBtn:YES];
         [self bindDevice];
     }else{
         [self.connectDeviceView configViewWithText:NSLocalizedString(@"connectionFailed", nil) desc:@"" isConnectSuccess:NO isHiddenBtn:NO];
@@ -82,12 +83,13 @@
 #pragma CRConnectDeviceViewDelegate
 - (void)crConnectDeviceViewDelegateWithStartClick
 {
-    
+    [self.navigationController popToRootViewControllerAnimated:YES];
 }
 
 - (void)crConnectDeviceViewDelegateWithTryAgainClick
 {
-    
+    CRConnectDeviceVC *vc = [CRConnectDeviceVC new];
+    [self.navigationController popToViewController:vc animated:YES];
 }
 
 #pragma mark - Event Response
@@ -116,7 +118,7 @@
     };
     [CRUserApiManager doGetQueryDeviceBindingStatusWithParameters:params result:^(NSString * _Nonnull resultCode) {
         if ([resultCode isEqual:@0]) {
-            [self.connectDeviceView configViewWithText:@"60%" desc:@"Connecting to wifi..." isConnectSuccess:NO isHiddenBtn:YES];
+            [self.connectDeviceView configViewWithText:@"60%" desc:@"Connecting to wifi..." isConnectSuccess:YES isHiddenBtn:YES];
             [self setDeviceWifi];
         }else{
             [MBProgressHUD showTips:NSLocalizedString(@"bound", nil)];
@@ -145,7 +147,7 @@
       };
     [CRUserApiManager doBindBluetoothDeviceWithParameters:params result:^(NSString * _Nonnull resultCode) {
         if ([resultCode isEqual:@0]) {
-            [self.connectDeviceView configViewWithText:@"100%" desc:@"Connecting to wifi..." isConnectSuccess:YES isHiddenBtn:NO];
+            [self.connectDeviceView configViewWithText:@"100%" desc:@"Connect success" isConnectSuccess:YES isHiddenBtn:NO];
         }else{
             [self.connectDeviceView configViewWithText:NSLocalizedString(@"connectionFailed", nil) desc:@"" isConnectSuccess:NO isHiddenBtn:NO];
         }
@@ -167,7 +169,7 @@
 {
     if (!_connectDeviceView) {
         _connectDeviceView = [[CRConnectDeviceView alloc] initWithFrame:CGRectZero];
-        [_connectDeviceView configViewWithText:@"0%" desc:@"Connecting to device..." isConnectSuccess:NO isHiddenBtn:YES];
+        [_connectDeviceView configViewWithText:@"0%" desc:@"Connecting to device..." isConnectSuccess:YES isHiddenBtn:YES];
         _connectDeviceView.delegate = self;
     }
     return _connectDeviceView;

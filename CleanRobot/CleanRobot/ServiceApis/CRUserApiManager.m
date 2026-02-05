@@ -62,4 +62,17 @@
     }];
 }
 
++ (void)doGetGetBindListByMartUserIDResult:(void (^)(NSArray * _Nonnull, NSString * _Nonnull))result
+{
+    [[WPNetworkUtil sharedInstance] requestWithMethod:WPNetworkRequestMethodGET url:@"/mart/User/GetBindListByMartUserID" parameters:@{} isNeedToken:YES isNeedLoading:YES success:^(id  _Nonnull responseObject) {
+        if (responseObject[@"Data"]) {
+            result(responseObject[@"Data"], @"1");
+        }else{
+            result(@[], @"9999");
+        }
+    } failure:^(NSError * _Nonnull error) {
+        result(@[], @"9999");
+    }];
+}
+
 @end

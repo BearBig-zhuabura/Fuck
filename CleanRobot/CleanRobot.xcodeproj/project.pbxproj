@@ -18,7 +18,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		EB349A312F138FFC00316240 /* Exceptions for "CleanRobot" folder in "CleanRobot" target */ = {
+		EB5BB1602F34C2A5001BF800 /* Exceptions for "CleanRobot" folder in "CleanRobot" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				SystemFiles/Info.plist,
@@ -31,7 +31,7 @@
 		EB349A1C2F138FFB00316240 /* CleanRobot */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				EB349A312F138FFC00316240 /* Exceptions for "CleanRobot" folder in "CleanRobot" target */,
+				EB5BB1602F34C2A5001BF800 /* Exceptions for "CleanRobot" folder in "CleanRobot" target */,
 			);
 			path = CleanRobot;
 			sourceTree = "<group>";

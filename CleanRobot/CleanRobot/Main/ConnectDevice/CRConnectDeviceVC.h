@@ -8,5 +8,5 @@
 #import "WPBaseViewController.h"
 
 @interface CRConnectDeviceVC : WPBaseViewController
-
+- (void)reSearchDevice;
 @end

@@ -80,6 +80,7 @@
 {
     [self.dataArr removeAllObjects];
     [self.dataArr addObjectsFromArray:data];
+    self.pageControl.hidden = self.dataArr.count == 1;
     [[self.scrollView subviews]makeObjectsPerformSelector:@selector(removeFromSuperview)];
     self.scrollView.contentSize = CGSizeMake((Screen_W-20)*self.dataArr.count, 440);
     self.pageControl.numberOfPages = (int)self.dataArr.count;

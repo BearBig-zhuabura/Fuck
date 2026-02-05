@@ -258,7 +258,19 @@
 
 
 #pragma mark - Public Methods
-
+- (void)reSearchDevice
+{
+    self.connectTipView.hidden = YES;
+    self.tableView.hidden = YES;
+    self.searchView.hidden = NO;
+    [self.searchView configViewWithText:NSLocalizedString(@"searching", nil) desc:NSLocalizedString(@"searchingDesc", nil) isHiddenBtn:YES];
+    self.singleDeviceView.hidden = YES;
+    self.btnsView.hidden = YES;
+    
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        [self.bluetoothUtil checkBluetoothWithType:1];
+    });
+}
 
 #pragma mark - Private Methods
 

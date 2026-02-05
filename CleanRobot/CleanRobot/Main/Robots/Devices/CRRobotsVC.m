@@ -10,9 +10,13 @@
 #import "CRDeviceInfoVC.h"
 #import "CRCommonViews.h"
 #import "CRDevicesView.h"
-
+#import "CRDevicesEmptyView.h"
 #import "WPBluetoothUtil.h"
-@interface CRRobotsVC ()<CRDevicesViewDelegate>
+#import "CRUserApiManager.h"
+
+
+@interface CRRobotsVC ()<CRDevicesEmptyViewDelegate,CRDevicesViewDelegate>
+@property(nonatomic, strong)CRDevicesEmptyView *devicesEmptyView;
 @property(nonatomic, strong)CRDevicesView *devicesView;
 @end
 
@@ -27,6 +31,11 @@
     self.isNavBarHidden = YES;
 }
 
+- (void)viewWillAppear:(BOOL)animated
+{
+    [super viewWillAppear: animated];
+    [self getData];
+}
 
 #pragma mark - Layout SubViews
 - (void)setSubView
@@ -66,9 +75,15 @@
         make.right.equalTo(alarmBtn.mas_left).offset(-20);
     }];
     
+    [self.view addSubview:self.devicesEmptyView];
+    [self.devicesEmptyView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(topView.mas_bottom).offset(64);
+        make.left.right.equalTo(self.view).inset(10);
+        make.height.offset(382);
+    }];
+    
     
     [self.view addSubview:self.devicesView];
-    [self.devicesView configViewWithData:@[@{@"title": @"1"},@{@"title": @"1"}]];
     [self.devicesView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.equalTo(topView.mas_bottom).offset(36);
         make.left.right.equalTo(self.view).inset(10);
@@ -80,6 +95,13 @@
 
 
 #pragma mark - Custom Delegate
+#pragma CRDevicesEmptyViewDelegate
+- (void)crDevicesEmptyViewDelegateAddClick
+{
+    [self.navigationController pushViewController:[CRConnectDeviceVC new] animated:YES];
+}
+
+
 #pragma CRDevicesViewDelegate
 - (void)crDevicesViewDelegateWithDeviceName:(NSString *)deviceName deviceId:(NSString *)deviceId
 {
@@ -101,7 +123,19 @@
 }
 
 #pragma mark - Network Requests
-
+- (void)getData
+{
+    [CRUserApiManager doGetGetBindListByMartUserIDResult:^(NSArray * _Nonnull data, NSString * _Nonnull resultCode) {
+        if ([resultCode isEqual:@(0)] && WPArrIsNotEmpty(data)) {
+            self.devicesEmptyView.hidden = YES;
+            self.devicesView.hidden = NO;
+            [self.devicesView configViewWithData:data];
+        }else{
+            self.devicesEmptyView.hidden = NO;
+            self.devicesView.hidden = YES;
+        }
+    }];
+}
 
 #pragma mark - Public Methods
 
@@ -113,10 +147,21 @@
 
 
 #pragma mark - Getters
+
+- (CRDevicesEmptyView*)devicesEmptyView
+{
+    if (!_devicesEmptyView) {
+        _devicesEmptyView =[[CRDevicesEmptyView alloc] initWithFrame:CGRectZero];
+        _devicesEmptyView.delegate = self;
+    }
+    return _devicesEmptyView;
+}
+
 - (CRDevicesView*)devicesView
 {
     if (!_devicesView) {
         _devicesView = [[CRDevicesView alloc] initWithFrame:CGRectZero];
+        _devicesView.hidden = YES;
         _devicesView.delegate = self;
     }
     return _devicesView;
