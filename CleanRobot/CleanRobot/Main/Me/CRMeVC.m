@@ -71,6 +71,7 @@
 - (void)crMeHeaderViewDelegateWithEditClick
 {
     CRUserInfoVC *vc = [CRUserInfoVC new];
+    vc.model = self.userInfoModel;
     [self.navigationController pushViewController:vc animated:YES];
 }
 

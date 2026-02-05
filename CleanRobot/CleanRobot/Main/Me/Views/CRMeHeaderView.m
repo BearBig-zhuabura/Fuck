@@ -97,6 +97,7 @@
 #pragma mark - Public Methods
 - (void)configViewWithModel:(CRUserInfoModel*)model
 {
+    self.nickLabel.text = WPStrIsNotEmpty(model.NiciName)?model.NiciName:@"NickName";
     self.accountLabel.text = model.Email;
     self.idLabel.text = WPStringConnect(@"ID：",model.UserCode);
 }

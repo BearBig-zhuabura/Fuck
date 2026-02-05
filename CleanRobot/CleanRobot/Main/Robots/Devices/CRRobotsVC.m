@@ -126,7 +126,7 @@
 - (void)getData
 {
     [CRUserApiManager doGetGetBindListByMartUserIDResult:^(NSArray * _Nonnull data, NSString * _Nonnull resultCode) {
-        if ([resultCode isEqual:@(0)] && WPArrIsNotEmpty(data)) {
+        if ([resultCode isEqualToString:@"1"] && WPArrIsNotEmpty(data)) {
             self.devicesEmptyView.hidden = YES;
             self.devicesView.hidden = NO;
             [self.devicesView configViewWithData:data];

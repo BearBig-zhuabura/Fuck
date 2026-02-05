@@ -37,6 +37,7 @@
 #import "MJExtension.h"                 //模型转换
 #import "Masonry.h"                     //代码约束
 #import "IQKeyboardManager.h"           //键盘监听
+#import "SDWebImage/SDWebImage.h"
 
 #import "WPRefreshHeader.h"
 #import "WPRefreshFooter.h"

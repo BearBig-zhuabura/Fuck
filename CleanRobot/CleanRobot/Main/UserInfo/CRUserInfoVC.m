@@ -7,7 +7,12 @@
 
 #import "CRUserInfoVC.h"
 #import "CRCommonViews.h"
+#import "CRUserInfoModel.h"
+#import "CRUserApiManager.h"
 @interface CRUserInfoVC ()<UITextFieldDelegate>
+{
+    NSString *_avatar;
+}
 @property(nonatomic, strong)UIImageView *avatarImgv;
 @property(nonatomic, strong)UITextField *nickNameText;
 @property(nonatomic, strong)UILabel *textCountLabel;
@@ -105,6 +110,7 @@
     }];
     
     UIButton *confirmBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"confirm", nil) titleColor:Color_White titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27 radius:34.f borderWidth:0 borderColor:Color_Clear];
+    [confirmBtn addTarget:self action:@selector(confirmClick) forControlEvents:UIControlEventTouchUpInside];
     [self.view addSubview:confirmBtn];
     [confirmBtn mas_makeConstraints:^(MASConstraintMaker *make) {
         make.height.offset(68);
@@ -123,10 +129,33 @@
 
 
 #pragma mark - Event Response
-
+- (void)confirmClick
+{
+    if (!WPStrIsNotEmpty(self.nickNameText.text)) {
+        [MBProgressHUD showTips: NSLocalizedString(@"enterYourNickName", nil)];
+        return;
+    }
+    
+    [self updateUserInfo];
+}
 
 #pragma mark - Network Requests
-
+- (void)updateUserInfo
+{
+    NSDictionary *params = @{
+        @"Email": self.model.Email,
+        @"Name": self.nickNameText.text,
+        @"CountryID": @(self.model.CountryID),
+        @"HeadImage": _avatar
+      };
+    
+    [CRUserApiManager doUpdateUserInfoWithParameters:params result:^(NSString * _Nonnull resultCode) {
+        if ([resultCode isEqualToString:@"1"]) {
+            [MBProgressHUD showTips:NSLocalizedString(@"update", nil)];
+            [self.navigationController popViewControllerAnimated:YES];
+        }
+    }];
+}
 
 #pragma mark - Public Methods
 
@@ -141,7 +170,14 @@
 - (UIImageView*)avatarImgv
 {
     if (!_avatarImgv) {
-        _avatarImgv = [[UIImageView alloc] initWithImage:Image(@"avatar")];
+        _avatarImgv = [[UIImageView alloc] initWithFrame:CGRectZero];
+        if (WPStrIsNotEmpty(self.model.HeadImage)) {
+            [_avatarImgv sd_setImageWithURL:ImageURL(self.model.HeadImage) placeholderImage:Image(@"avatar")];
+            _avatar = self.model.HeadImage;
+        }else{
+            _avatarImgv.image =Image(@"avatar");
+            _avatar = @"";
+        }
     }
     return _avatarImgv;
 }
@@ -153,8 +189,11 @@
         _nickNameText.delegate = self;
         _nickNameText.textColor = Color_Theme_131F27;
         _nickNameText.font = PoppinsFontRegular(FontSize16);
-        [_nickNameText setAttributedPlaceholder:[[NSAttributedString alloc]initWithString:NSLocalizedString(@"enterYourEmail", nil) attributes:@{NSForegroundColorAttributeName:Color_Theme_131F27_40,NSFontAttributeName:PoppinsFontRegular(FontSize16)}]];
+        [_nickNameText setAttributedPlaceholder:[[NSAttributedString alloc]initWithString:NSLocalizedString(@"enterYourNickName", nil) attributes:@{NSForegroundColorAttributeName:Color_Theme_131F27_40,NSFontAttributeName:PoppinsFontRegular(FontSize16)}]];
         _nickNameText.textAlignment = NSTextAlignmentLeft;
+        if (WPStrIsNotEmpty(self.model.NiciName)) {
+            _nickNameText.text = self.model.NiciName;
+        }
     }
     return _nickNameText;
 }
@@ -166,6 +205,9 @@
         _textCountLabel.text = @"0/30";
         _textCountLabel.textColor = Color_Theme_131F27_40;
         _textCountLabel.font = PoppinsFontRegular(FontSize12);
+        if (WPStrIsNotEmpty(self.model.NiciName)) {
+            _textCountLabel.text = [NSString stringWithFormat:@"%ld/30",self.model.NiciName.length];
+        }
     }
     return _textCountLabel;
 }

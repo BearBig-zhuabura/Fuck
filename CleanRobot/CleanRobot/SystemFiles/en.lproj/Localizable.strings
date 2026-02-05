@@ -25,6 +25,7 @@
 "confirmPassword" = "Confirm Password";
 "enterWifiName" = "Enter Wi-Fi Name";
 "normalPlaceholder" = "Input Please";
+"enterYourNickName" = "Enter Your NickName";
 
 //form表单验证提示
 "invalidEmailFormat" = "Invalid email format";
@@ -70,3 +71,4 @@
 "codeSendSuccess" = "Successful! Please check for it";
 "registerSuccess" = "Registration successful. Please log in";
 "updateSuccess" = "Update successful. Please log in";
+"update" = "Update successful";

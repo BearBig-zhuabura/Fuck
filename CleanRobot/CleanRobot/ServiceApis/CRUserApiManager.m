@@ -36,6 +36,19 @@
     }];
 }
 
++ (void)doUpdateUserInfoWithParameters:(id)parameters result:(void (^)(NSString * _Nonnull))result
+{
+    [[WPNetworkUtil sharedInstance]requestWithMethod:WPNetworkRequestMethodPOST url:@"/mart/User/UpdateUserInfo" parameters:parameters isNeedToken:YES isNeedLoading:YES success:^(id  _Nonnull responseObject) {
+        if (responseObject[@"Data"]) {
+            result(@"1");
+        }else{
+            result(@"9999");
+        }
+    } failure:^(NSError * _Nonnull error) {
+        result(@"9999");
+    }];
+}
+
 + (void)doGetQueryDeviceBindingStatusWithParameters:(id)parameters result:(void (^)(NSString * _Nonnull))result
 {
     [[WPNetworkUtil sharedInstance]requestWithMethod:WPNetworkRequestMethodGET url:@"/mart/User/QueryDeviceBindingStatus" parameters:parameters isNeedToken:YES isNeedLoading:NO success:^(id  _Nonnull responseObject) {
@@ -54,6 +67,19 @@
     [[WPNetworkUtil sharedInstance]requestWithMethod:WPNetworkRequestMethodGET url:@"/mart/User/BindBluetoothDevice" parameters:parameters isNeedToken:YES isNeedLoading:YES success:^(id  _Nonnull responseObject) {
         if (responseObject[@"Data"]) {
             result(responseObject[@"Data"]);
+        }else{
+            result(@"9999");
+        }
+    } failure:^(NSError * _Nonnull error) {
+        result(@"9999");
+    }];
+}
+
++ (void)doUnbindBluetoothDeviceWithParameters:(id)parameters result:(void (^)(NSString * _Nonnull))result
+{
+    [[WPNetworkUtil sharedInstance]requestWithMethod:WPNetworkRequestMethodPOST url:@"/mart/User/UnbindBluetoothDevice" parameters:parameters isNeedToken:YES isNeedLoading:YES success:^(id  _Nonnull responseObject) {
+        if (responseObject[@"Data"]) {
+            result(@"1");
         }else{
             result(@"9999");
         }
