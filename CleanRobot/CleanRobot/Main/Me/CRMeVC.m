@@ -86,6 +86,7 @@
         [self.navigationController pushViewController:vc animated:YES];
     }else{
         CRAccountManagementVC *vc = [CRAccountManagementVC new];
+        vc.model = self.userInfoModel;
         [self.navigationController pushViewController:vc animated:YES];
     }
 }

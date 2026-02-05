@@ -6,7 +6,7 @@
 //
 
 #import "WPBaseViewController.h"
-
+@class CRUserInfoModel;
 @interface CRAccountManagementVC : WPBaseViewController
-
+@property(nonatomic, strong)CRUserInfoModel *model;
 @end

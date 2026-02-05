@@ -9,6 +9,7 @@
 #import "CRCommonViews.h"
 #import "CRNoIconItemCellView.h"
 #import "WPKeyWindowManager.h"
+#import "CRUserApiManager.h"
 @interface CRAccountManagementVC ()
 @property(nonatomic, strong)NSArray *mData;
 @end
@@ -81,7 +82,7 @@
 {
     if (sender.view.tag == 1003) {
         [UIAlertController wp_alertAviewWithTarget:self andAlertTitle:@"Account Cancellation" andMessage:@"Dear user,If you confirm this request, your account will be deactivated in 7days, and your personal date will be deleted. To retract the cancellation, simply log back into the App before the deadline to cancel the process. Are you sure you want to proceed?" andDefaultActionTitle:NSLocalizedString(@"confirm", nil) dHandler:^(UIAlertAction * _Nonnull action) {
-            [[WPKeyWindowManager sharedWindow] showAccountSureView];
+            [self deleteAccount];
         } andCancelActionTitle:NSLocalizedString(@"cancel", nil) cHandler:^(UIAlertAction * _Nonnull action) {
             
         } completion:^{
@@ -93,7 +94,7 @@
 - (void)logoutClick
 {
     [UIAlertController wp_alertAviewWithTarget:self andAlertTitle:@"Are you sure you want to log out?" andMessage:@"" andDefaultActionTitle:NSLocalizedString(@"logOut", nil) dHandler:^(UIAlertAction * _Nonnull action) {
-        [[WPKeyWindowManager sharedWindow] showAccountSureView];
+        [self logoutAccount];
     } andCancelActionTitle:NSLocalizedString(@"cancel", nil) cHandler:^(UIAlertAction * _Nonnull action) {
         
     } completion:^{
@@ -102,13 +103,28 @@
 }
 
 #pragma mark - Network Requests
-
+- (void)deleteAccount
+{
+    [CRUserApiManager doGetAccountDeletionWithResult:^(NSString * _Nonnull resultCode) {
+        if ([resultCode isEqualToString:@"1"]) {
+            [MBProgressHUD showTips:@""];
+            WPSetUserDefaults(@"", WP_Account);
+            [self logoutAccount];
+        }
+    }];
+}
 
 #pragma mark - Public Methods
 
 
 #pragma mark - Private Methods
-
+- (void)logoutAccount
+{
+    WPSetUserDefaults(@"", WP_Token);
+    WPSetUserDefaults(@"", WP_Token_Type);
+    WPSetUserDefaults(@"", WP_Expires);
+    [[WPKeyWindowManager sharedWindow] showAccountSureView];
+}
 
 #pragma mark - Setters
 

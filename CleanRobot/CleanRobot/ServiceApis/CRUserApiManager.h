@@ -19,6 +19,9 @@ NS_ASSUME_NONNULL_BEGIN
 ///更新用户
 + (void)doUpdateUserInfoWithParameters:(id)parameters result:(void (^)(NSString *resultCode))result;
 
+///注销用户账号
++ (void)doGetAccountDeletionWithResult:(void (^)(NSString *resultCode))result;
+
 
 ///蓝牙设备绑定状态查询
 + (void)doGetQueryDeviceBindingStatusWithParameters:(id)parameters result:(void (^)(NSString *resultCode))result;

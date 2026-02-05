@@ -116,8 +116,12 @@
 
 - (void)loginClick
 {
-//    [self.navigationController pushViewController:[CRLoginVC new] animated:YES];
-    [[WPKeyWindowManager sharedWindow] showTabBarView];
+    NSString *token = WPGetUserDefaults(WP_Token);
+    if (WPStrIsNotEmpty(token)) {
+        [[WPKeyWindowManager sharedWindow] showTabBarView];
+    }else{
+        [self.navigationController pushViewController:[CRLoginVC new] animated:YES];
+    }
 }
 
 #pragma mark - Network Requests

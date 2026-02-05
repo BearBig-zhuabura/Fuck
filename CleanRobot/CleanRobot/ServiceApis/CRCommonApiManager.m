@@ -13,7 +13,7 @@
 + (void)doGetCountrySelectListWithResult:(void (^)(NSDictionary * _Nonnull, NSString * _Nonnull))result
 {
     [[WPNetworkUtil sharedInstance] requestWithMethod:WPNetworkRequestMethodGET url:@"/plugin/Country/GetCountrySelect" parameters:@{} isNeedToken:NO isNeedLoading:YES success:^(id  _Nonnull responseObject) {
-        if (responseObject[@"Data"]) {
+        if ([responseObject[@"Code"] isEqual:@(200)] && responseObject[@"Data"]) {
             result(responseObject[@"Data"], @"1");
         }else{
             result(@{@"Message":@"Request failed"}, @"9999");
@@ -26,7 +26,7 @@
 + (void)doGetSendEmailCodeWithParameters:(id)parameters result:(void (^)(NSString * _Nonnull))result
 {
     [[WPNetworkUtil sharedInstance] requestWithMethod:WPNetworkRequestMethodGET url:@"/mart/User/SendEmail" parameters:parameters isNeedToken:NO isNeedLoading:NO success:^(id  _Nonnull responseObject) {
-        if (responseObject[@"Data"]) {
+        if ([responseObject[@"Code"] isEqual:@(200)] && responseObject[@"Data"]) {
             result(@"1");
         }else{
             result(@"9999");
@@ -39,7 +39,7 @@
 + (void)doGetValidateEmailVerificationCodeWithParameters:(id)parameters result:(void (^)(NSString * _Nonnull))result
 {
     [[WPNetworkUtil sharedInstance] requestWithMethod:WPNetworkRequestMethodGET url:@"/mart/User/ValidateEmailVerificationCode" parameters:parameters isNeedToken:NO isNeedLoading:NO success:^(id  _Nonnull responseObject) {
-        if (responseObject[@"Data"]) {
+        if ([responseObject[@"Code"] isEqual:@(200)] && responseObject[@"Data"]) {
             result(@"1");
         }else{
             result(@"9999");
