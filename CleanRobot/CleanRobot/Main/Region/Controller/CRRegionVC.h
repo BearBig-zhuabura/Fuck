@@ -6,13 +6,13 @@
 //
 
 #import "WPBaseViewController.h"
-@protocol WPBaseViewControllerDelegate<NSObject>
+@protocol CRRegionVCDelegate<NSObject>
 
-- (void)wpBaseViewControllerDelegateWithRegion:(NSString*)region regionId:(NSInteger)regionId;
+- (void)crRegionVCDelegateWithRegion:(NSString*)region regionId:(NSInteger)regionId;
 
 @end
 
 @interface CRRegionVC : WPBaseViewController
 @property (nonatomic, assign) NSInteger selRegionId;
-@property (nonatomic, weak) id<WPBaseViewControllerDelegate> delegate;
+@property (nonatomic, weak) id<CRRegionVCDelegate> delegate;
 @end

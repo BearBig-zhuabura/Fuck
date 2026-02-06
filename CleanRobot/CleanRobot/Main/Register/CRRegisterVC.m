@@ -14,7 +14,7 @@
 #import "CRAgreementView.h"
 #import "CRCommonViews.h"
 
-@interface CRRegisterVC ()<WPBaseViewControllerDelegate, CREmailViewDelegate, CRAgreementViewDelegate>
+@interface CRRegisterVC ()<CRRegionVCDelegate, CREmailViewDelegate, CRAgreementViewDelegate>
 {
     BOOL _isCheck; //勾选协议
     NSString *_region;
@@ -135,8 +135,8 @@
 
 #pragma mark - Custom Delegate
 
-#pragma WPBaseViewControllerDelegate
-- (void)wpBaseViewControllerDelegateWithRegion:(NSString *)region regionId:(NSInteger)regionId
+#pragma CRRegionVCDelegate
+- (void)crRegionVCDelegateWithRegion:(NSString *)region regionId:(NSInteger)regionId
 {
     _region = region;
     _regionId = regionId;

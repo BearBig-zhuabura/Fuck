@@ -93,8 +93,8 @@
 #pragma mark - Event Response
 - (void)saveClick
 {
-    if ([self.delegate respondsToSelector:@selector(wpBaseViewControllerDelegateWithRegion:regionId:)]) {
-        [self.delegate wpBaseViewControllerDelegateWithRegion:_region regionId:_regionId];
+    if ([self.delegate respondsToSelector:@selector(crRegionVCDelegateWithRegion:regionId:)]) {
+        [self.delegate crRegionVCDelegateWithRegion:_region regionId:_regionId];
         
         [self.navigationController popViewControllerAnimated:YES];
     }

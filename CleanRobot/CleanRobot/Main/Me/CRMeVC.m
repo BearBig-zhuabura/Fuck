@@ -34,6 +34,12 @@
     [super viewDidLoad];
     self.isNavBarHidden = YES;
     [self setSubView];
+  
+}
+
+- (void)viewDidAppear:(BOOL)animated
+{
+    [super viewDidAppear:animated];
     [self getData];
 }
 
