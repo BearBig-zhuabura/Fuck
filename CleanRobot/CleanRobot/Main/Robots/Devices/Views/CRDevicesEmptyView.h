@@ -2,7 +2,7 @@
 //  CRDevicesEmptyView.h
 //  CleanRobot
 //
-//  Created by YJKJ on 2026/2/5.
+//  Created by weaponChen on 2026/2/5.
 //
 
 #import <UIKit/UIKit.h>

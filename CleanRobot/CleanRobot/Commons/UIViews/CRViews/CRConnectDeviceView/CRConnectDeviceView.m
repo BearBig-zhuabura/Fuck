@@ -2,7 +2,7 @@
 //  CRConnectDeviceView.m
 //  CleanRobot
 //
-//  Created by YJKJ on 2026/2/4.
+//  Created by weaponChen on 2026/2/4.
 //
 
 #import "CRConnectDeviceView.h"
