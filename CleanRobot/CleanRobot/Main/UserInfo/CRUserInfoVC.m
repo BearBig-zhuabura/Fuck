@@ -8,6 +8,7 @@
 #import "CRUserInfoVC.h"
 #import "CRCommonViews.h"
 #import "CRUserInfoModel.h"
+#import "WPImagePickerUtil.h"
 #import "CRUserApiManager.h"
 @interface CRUserInfoVC ()<UITextFieldDelegate>
 {
@@ -16,9 +17,12 @@
 @property(nonatomic, strong)UIImageView *avatarImgv;
 @property(nonatomic, strong)UITextField *nickNameText;
 @property(nonatomic, strong)UILabel *textCountLabel;
+@property(nonatomic, assign)BOOL calculateByByte;
 @end
 
 @implementation CRUserInfoVC
+
+
 
 #pragma mark - Life Cycle
 
@@ -35,6 +39,8 @@
 {
     UIView *avatarView = [[UIView alloc] initWithFrame:CGRectZero];
     [self.view addSubview:avatarView];
+    avatarView.userInteractionEnabled = YES;
+    [avatarView addGestureRecognizer: [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(selectImage)]];
     
     UILabel *avatarLabel = [CRCommonViews createTitleLabelWithText:@"Avatar" textColor:Color_Theme_131F27 textFont:PoppinsFontMedium(FontSize16)];
     [avatarView addSubview:avatarLabel];
@@ -122,13 +128,50 @@
 #pragma mark - System Delegate
 - (BOOL)textField:(UITextField *)textField shouldChangeCharactersInRange:(NSRange)range replacementString:(NSString *)string
 {
-    return YES;
+    //获取当前输入框内容 + 即将输入的内容
+    NSString *newText = [textField.text stringByReplacingCharactersInRange:range withString:string];
+    
+    //计算长度（区分字符/字节）
+    NSInteger currentLength = 0;
+    if (self.calculateByByte) {
+        // 按字节计算（中文占2字节，英文/数字占1字节）
+        currentLength = [newText lengthOfBytesUsingEncoding:NSUTF8StringEncoding];
+    } else {
+        // 按字符数计算（所有字符占1位，包含Emoji/中文）
+        currentLength = newText.length;
+    }
+    
+    [self updateCountLabelWithText:newText];
+    
+    //限制长度（超出则返回NO，禁止输入）
+    BOOL canInput = currentLength <= 30;
+    
+    return canInput;
+}
+
+- (BOOL)textFieldShouldClear:(UITextField *)textField
+{
+    return YES; // 允许清空
+}
+
+- (void)textFieldDidEndEditing:(UITextField *)textField
+{
+    [self updateCountLabelWithText:textField.text];
 }
 
 #pragma mark - Custom Delegate
 
 
 #pragma mark - Event Response
+- (void)selectImage
+{
+    [[WPImagePickerUtil sharedInstance] showImagePickerSheetFromViewController:self type:WPImagePickerTypeBoth completion:^(UIImage * _Nullable image, NSError * _Nullable error) {
+        if (image) {
+            self.avatarImgv.image = image;
+        }
+    }];
+}
+
 - (void)confirmClick
 {
     if (!WPStrIsNotEmpty(self.nickNameText.text)) {
@@ -161,7 +204,30 @@
 
 
 #pragma mark - Private Methods
+- (NSInteger)calculateLengthOfString:(NSString *)string
+{
+    if (!string || string.length == 0) {
+        return 0;
+    }
+    // 按字节统计（中文占2字节，英文/数字占1字节）
+    if (self.calculateByByte) {
+        return [string lengthOfBytesUsingEncoding:NSUTF8StringEncoding];
+    }
+    // 按字符统计（所有字符算1个，包含Emoji/中文）
+    return string.length;
+}
 
+/**
+ 更新字数统计标签
+ @param text 输入框当前内容
+ */
+- (void)updateCountLabelWithText:(NSString *)text
+{
+    NSInteger currentLength = [self calculateLengthOfString:text];
+    // 显示格式：已输入/最大长度（如 5/10）
+    self.textCountLabel.text = [NSString stringWithFormat:@"%ld/30",
+                           (long)currentLength];
+}
 
 #pragma mark - Setters
 
@@ -171,6 +237,8 @@
 {
     if (!_avatarImgv) {
         _avatarImgv = [[UIImageView alloc] initWithFrame:CGRectZero];
+        _avatarImgv.layer.cornerRadius = 20.f;
+        _avatarImgv.layer.masksToBounds = YES;
         if (WPStrIsNotEmpty(self.model.HeadImage)) {
             [_avatarImgv sd_setImageWithURL:ImageURL(self.model.HeadImage) placeholderImage:Image(@"avatar")];
             _avatar = self.model.HeadImage;
@@ -194,6 +262,7 @@
         if (WPStrIsNotEmpty(self.model.NiciName)) {
             _nickNameText.text = self.model.NiciName;
         }
+        self.calculateByByte = YES;
     }
     return _nickNameText;
 }

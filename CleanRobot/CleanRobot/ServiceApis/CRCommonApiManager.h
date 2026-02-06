@@ -26,7 +26,8 @@ NS_ASSUME_NONNULL_BEGIN
 + (void)doGetValidateEmailVerificationCodeWithParameters:(id)parameters result:(void(^)(NSString *resultCode))result;
 
 
-
+///上传文件
++ (void)doUploadFileWithParameters:(id)parameters result:(void (^)(NSString * resultCode))result;
 
 @end
 

@@ -49,4 +49,15 @@
     }];
 }
 
++ (void)doUploadFileWithParameters:(id)parameters result:(void (^)(NSString * _Nonnull))result
+{
+    [[WPNetworkUtil sharedInstance] uploadWithURL:@"/sys/Unit/PostFile" parameters:parameters fileData:nil fileName:@"" mimeType:@"multipart/form-data" isNeedLoading:YES progress:^(NSProgress * _Nonnull progress) {
+        
+    } success:^(id  _Nonnull responseObject) {
+        
+    } failure:^(NSError * _Nonnull error) {
+        
+    }];
+}
+
 @end
