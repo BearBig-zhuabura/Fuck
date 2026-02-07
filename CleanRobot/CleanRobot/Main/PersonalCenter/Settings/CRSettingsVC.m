@@ -98,10 +98,16 @@
 - (void)itemTap:(UITapGestureRecognizer*)sender
 {
     if (sender.view.tag == 1003) {
-        [WPCacheUtil clearAllCacheWithCompletion:^(BOOL success, NSError * _Nullable error) {
-            if (success) {
-                [self refreshCellViewWithTag: 1003 title:@"Clear Cache" subTitle:@"0Mb"];
-            }
+        [UIAlertController wp_alertAviewWithTarget:self andAlertTitle:@"Clear Cache" andMessage:@"Do you want to clear all cache?" andDefaultActionTitle:NSLocalizedString(@"confirm", nil) dHandler:^(UIAlertAction * _Nonnull action) {
+            [WPCacheUtil clearAllCacheWithCompletion:^(BOOL success, NSError * _Nullable error) {
+                if (success) {
+                    [self refreshCellViewWithTag: 1003 title:@"Clear Cache" subTitle:@"0Mb"];
+                }
+            }];
+        } andCancelActionTitle:NSLocalizedString(@"cancel", nil) cHandler:^(UIAlertAction * _Nonnull action) {
+            
+        } completion:^{
+            
         }];
     }else if(sender.view.tag == 1001) {
         CRChangeLanguageVC *vc = [CRChangeLanguageVC new];
