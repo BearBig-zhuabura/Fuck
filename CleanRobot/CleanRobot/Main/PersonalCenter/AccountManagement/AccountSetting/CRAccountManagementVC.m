@@ -21,9 +21,7 @@
     NSInteger _regionId;
 }
 @property(nonatomic, strong)NSMutableArray *mData;
-// 新增：保存所有cell视图的字典（tag为key，视图为value），方便快速刷新
 @property (nonatomic, strong) NSMutableDictionary<NSNumber *, CRNoIconItemCellView *> *cellViewDict;
-// 新增：保存外层容器视图，方便刷新时重新布局
 @property (nonatomic, strong) UIView *itemContainerView;
 @end
 
@@ -100,21 +98,6 @@
         }
         [self.itemContainerView addSubview:view];
     }
-}
-
-
-/// 刷新指定tag的cell视图
-- (void)refreshCellViewWithTag:(NSInteger)targetTag title:(NSString*)title subTitle:(NSString*)subTitle
-{
-    
-    CRNoIconItemCellView *cellView = self.cellViewDict[@(targetTag)];
-    if (!cellView) {
-        [self rebuildItemViews];
-        return;
-    }
-    
-    [cellView configViewWithTitle:title subTitle:subTitle];
-    
 }
 
 #pragma mark - Custom Delegate
@@ -201,6 +184,22 @@
 }
 
 #pragma mark - Private Methods
+/// 刷新指定tag的cell视图
+- (void)refreshCellViewWithTag:(NSInteger)targetTag title:(NSString*)title subTitle:(NSString*)subTitle
+{
+    
+    CRNoIconItemCellView *cellView = self.cellViewDict[@(targetTag)];
+    if (!cellView) {
+        [self rebuildItemViews];
+        return;
+    }
+    
+    [cellView configViewWithTitle:title subTitle:subTitle];
+    
+}
+
+
+
 - (void)logoutAccount
 {
     WPSetUserDefaults(@"", WP_Token);

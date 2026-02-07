@@ -8,8 +8,11 @@
 #import "CRSettingsVC.h"
 #import "CRCommonViews.h"
 #import "CRNoIconItemCellView.h"
+#import "WPCacheUtil.h"
 @interface CRSettingsVC ()
 @property(nonatomic, strong)NSArray *mData;
+@property (nonatomic, strong) NSMutableDictionary<NSNumber *, CRNoIconItemCellView *> *cellViewDict;
+@property (nonatomic, strong) UIView *itemContainerView;
 @end
 
 @implementation CRSettingsVC
@@ -20,6 +23,7 @@
 {
     [super viewDidLoad];
     self.navigationItem.title = NSLocalizedString(@"setting", nil);
+    self.cellViewDict = [NSMutableDictionary dictionary];
     [self setSubView];
 }
 
@@ -27,13 +31,22 @@
 #pragma mark - Layout SubViews
 - (void)setSubView
 {
-    UIView *itemView = [[UIView alloc] initWithFrame:CGRectZero];
-    [self.view addSubview:itemView];
-    [itemView mas_makeConstraints:^(MASConstraintMaker *make) {
+    self.itemContainerView = [[UIView alloc] initWithFrame:CGRectZero];
+    [self.view addSubview:self.itemContainerView];
+    [self.itemContainerView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.right.equalTo(self.view).inset(20);
         make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop).offset(12);
         make.height.offset(292);
     }];
+    
+    [self rebuildItemViews];
+}
+
+- (void)rebuildItemViews
+{
+    // 清空原有视图和字典，避免重复
+    [self.itemContainerView.subviews makeObjectsPerformSelector:@selector(removeFromSuperview)];
+    [self.cellViewDict removeAllObjects];
     
     CGFloat y = 0;
     for (int i = 0; i<self.mData.count; i++) {
@@ -49,15 +62,19 @@
         for (int j=0; j<sItems.count; j++) {
             NSDictionary *sitem = sItems[j];
             NSNumber *isShowLine = sitem[@"isShowLine"];
+            NSInteger tag = [sitem[@"tag"] integerValue];
             CRNoIconItemCellView *sView = [[CRNoIconItemCellView alloc] initWithFrame:CGRectMake(0, 64*j, view.width, 64) isShowLine:[isShowLine isEqual:@1]];
-            sView.tag = [sitem[@"tag"] integerValue];
+            sView.tag = tag;
             [sView configViewWithTitle:sitem[@"title"] subTitle:sitem[@"subTitle"]];
             [view addSubview:sView];
             sView.userInteractionEnabled = YES;
             [sView addGestureRecognizer: [[UITapGestureRecognizer alloc]initWithTarget: self action:@selector(itemTap:)]];
+            self.cellViewDict[@(tag)] = sView;
         }
-        [itemView addSubview:view];
+        [self.itemContainerView addSubview:view];
     }
+    
+    [self getCacheData];
 }
 
 #pragma mark - System Delegate
@@ -69,17 +86,42 @@
 #pragma mark - Event Response
 - (void)itemTap:(UITapGestureRecognizer*)sender
 {
-
+    if (sender.view.tag == 1003) {
+        [WPCacheUtil clearAllCacheWithCompletion:^(BOOL success, NSError * _Nullable error) {
+            if (success) {
+                [self refreshCellViewWithTag: 1003 title:@"Clear Cache" subTitle:@"0Mb"];
+            }
+        }];
+    }
 }
 
 #pragma mark - Network Requests
+
+- (void)getCacheData
+{
+    [WPCacheUtil getCacheSizeInMBWithCompletion:^(double cacheSize) {
+        [self refreshCellViewWithTag: 1003 title:@"Clear Cache" subTitle:[NSString stringWithFormat:@"%.1fMb",cacheSize]];
+    }];
+}
 
 
 #pragma mark - Public Methods
 
 
 #pragma mark - Private Methods
-
+/// 刷新指定tag的cell视图
+- (void)refreshCellViewWithTag:(NSInteger)targetTag title:(NSString*)title subTitle:(NSString*)subTitle
+{
+    
+    CRNoIconItemCellView *cellView = self.cellViewDict[@(targetTag)];
+    if (!cellView) {
+        [self rebuildItemViews];
+        return;
+    }
+    
+    [cellView configViewWithTitle:title subTitle:subTitle];
+    
+}
 
 #pragma mark - Setters
 
@@ -117,7 +159,7 @@
                 @{
                     @"icon": @"",
                     @"title": @"Clear Cache",
-                    @"subTitle": @"",
+                    @"subTitle": @"0Mb",
                     @"isShowLine": @0,
                     @"tag": @1003
                 },
