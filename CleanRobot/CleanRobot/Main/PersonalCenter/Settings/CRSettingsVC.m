@@ -7,6 +7,8 @@
 
 #import "CRSettingsVC.h"
 #import "CRChangeLanguageVC.h"
+#import "CRMessageSettingsVC.h"
+#import "CRUnitSettingsVC.h"
 #import "CRCommonViews.h"
 #import "CRNoIconItemCellView.h"
 #import "WPCacheUtil.h"
@@ -105,6 +107,12 @@
         CRChangeLanguageVC *vc = [CRChangeLanguageVC new];
         vc.language = _language;
         vc.delegate = self;
+        [self.navigationController pushViewController:vc animated:YES];
+    }else if(sender.view.tag == 1000) {
+        CRMessageSettingsVC *vc = [CRMessageSettingsVC new];
+        [self.navigationController pushViewController:vc animated:YES];
+    }else if(sender.view.tag == 1002) {
+        CRUnitSettingsVC *vc = [CRUnitSettingsVC new];
         [self.navigationController pushViewController:vc animated:YES];
     }
 }
