@@ -7,6 +7,8 @@
 
 #import "CRAccountManagementVC.h"
 #import "CRRegionVC.h"
+#import "CRChangeEmailVC.h"
+#import "CRChangePasswordVC.h"
 #import "CRCommonViews.h"
 #import "CRNoIconItemCellView.h"
 #import "WPKeyWindowManager.h"
@@ -143,6 +145,18 @@
         vc.titleKey = @"changeCountryRegion";
         vc.selRegionId = self.model.CountryID;
         vc.delegate = self;
+        [self.navigationController pushViewController:vc animated:YES];
+    }else if(sender.view.tag == 1001) {
+        CRChangeEmailVC *vc = [CRChangeEmailVC new];
+        vc.email = self.model.Email;
+        vc.nickName = self.model.NiciName;
+        vc.regionId = self.model.CountryID;
+        vc.avatar = self.model.HeadImage;
+        [self.navigationController pushViewController:vc animated:YES];
+    }else if(sender.view.tag == 1002) {
+        CRChangePasswordVC *vc = [CRChangePasswordVC new];
+        vc.email = self.model.Email;
+        vc.regionId = self.model.CountryID;
         [self.navigationController pushViewController:vc animated:YES];
     }
 }

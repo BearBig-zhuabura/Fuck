@@ -20,6 +20,9 @@ NS_ASSUME_NONNULL_BEGIN
 ///创建一个说明label
 + (UILabel*)createDescLabelWithText:(NSString*)text textColor:(UIColor*)textColor textFont:(UIFont*)textFont;
 
+///创建一个说明label， 并且对其中一个特殊内容着重展示
++ (UILabel*)createDescLabelWithText:(NSString *)text textColor:(UIColor *)textColor textFont:(UIFont *)textFont specialText:(NSString*)specialText specialTextColor:(UIColor*)specialTextColor specialTextFont:(UIFont *)specialTextFont;
+
 ///创建一个操作按钮
 + (UIButton*)createOpButtonWithTitle:(NSString *)title titleColor:(UIColor*)titleColor titleFont:(UIFont*)titleFont bgColor:(UIColor*)bgColor radius:(CGFloat)radius borderWidth:(CGFloat)borderWidth borderColor:(UIColor*)borderColor;
 

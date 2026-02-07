@@ -11,4 +11,6 @@
 @property(nonatomic, copy)NSString *sourcePage;
 @property(nonatomic, copy)NSString *emails;
 @property(nonatomic, assign)NSInteger regionId;
+@property(nonatomic, copy)NSString *nickName;
+@property(nonatomic, copy)NSString *avatar;
 @end

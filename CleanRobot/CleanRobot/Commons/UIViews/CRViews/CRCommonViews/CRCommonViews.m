@@ -40,6 +40,20 @@
     return label;
 }
 
++ (UILabel*)createDescLabelWithText:(NSString *)text textColor:(UIColor *)textColor textFont:(UIFont *)textFont specialText:(NSString*)specialText specialTextColor:(UIColor*)specialTextColor specialTextFont:(UIFont *)specialTextFont
+{
+    UILabel *label = [[UILabel alloc] init];
+    label.numberOfLines = 0;
+    NSMutableAttributedString *attrStr = [[NSMutableAttributedString alloc] initWithString:text];
+    [attrStr addAttribute:NSFontAttributeName value:textFont range:NSMakeRange(0, attrStr.length)];
+    [attrStr addAttribute:NSForegroundColorAttributeName value:textColor range:NSMakeRange(0, attrStr.length)];
+    [attrStr addAttribute:NSFontAttributeName value:specialTextFont range:[attrStr.string rangeOfString:specialText]];
+    [attrStr addAttribute:NSForegroundColorAttributeName value:specialTextColor range:[attrStr.string rangeOfString:specialText]];
+    [attrStr addAttribute:NSUnderlineStyleAttributeName value:@(NSUnderlineStyleSingle) range:[attrStr.string rangeOfString:specialText]];
+    label.attributedText = attrStr;
+    return label;
+}
+
 + (UIButton*)createOpButtonWithTitle:(NSString *)title titleColor:(UIColor*)titleColor titleFont:(UIFont*)titleFont bgColor:(UIColor*)bgColor radius:(CGFloat)radius borderWidth:(CGFloat)borderWidth borderColor:(UIColor*)borderColor
 
 {
@@ -113,18 +127,18 @@
     UILabel *label = [[UILabel alloc] initWithFrame:CGRectZero];
     NSMutableAttributedString *attributedText = [[NSMutableAttributedString alloc] init];
         
-        [attributedText appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@", val1]
-                                                                               attributes:@{NSFontAttributeName: textFont,                          NSForegroundColorAttributeName: textColor}]];
-        [attributedText appendAttributedString:[[NSAttributedString alloc] initWithString:valUnit1
-                                                                               attributes:@{NSFontAttributeName: unitFont,
-                                                                                            NSForegroundColorAttributeName: unitColor}]];
-        
-        [attributedText appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@", val2]
-                                                                               attributes:@{NSFontAttributeName: textFont,
-                                                                                            NSForegroundColorAttributeName: textColor}]];
-        [attributedText appendAttributedString:[[NSAttributedString alloc] initWithString:valUnit2
-                                                                               attributes:@{NSFontAttributeName: unitFont,
-                                                                                            NSForegroundColorAttributeName: unitColor}]];
+    [attributedText appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@", val1]
+                                                                           attributes:@{NSFontAttributeName: textFont,                          NSForegroundColorAttributeName: textColor}]];
+    [attributedText appendAttributedString:[[NSAttributedString alloc] initWithString:valUnit1
+                                                                           attributes:@{NSFontAttributeName: unitFont,
+                                                                                        NSForegroundColorAttributeName: unitColor}]];
+    
+    [attributedText appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@", val2]
+                                                                           attributes:@{NSFontAttributeName: textFont,
+                                                                                        NSForegroundColorAttributeName: textColor}]];
+    [attributedText appendAttributedString:[[NSAttributedString alloc] initWithString:valUnit2
+                                                                           attributes:@{NSFontAttributeName: unitFont,
+                                                                                        NSForegroundColorAttributeName: unitColor}]];
     label.attributedText = attributedText;
     return label;
 }

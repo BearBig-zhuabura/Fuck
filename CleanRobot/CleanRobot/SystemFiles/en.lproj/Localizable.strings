@@ -13,6 +13,7 @@
 "enterEmail" = "Enter Email";
 "selectCountryRegion" = "Select Country/Region";
 "changeCountryRegion" = "Change Country/Region";
+"newEmail" = "New\nEmail Address";
 
 "connectDevices" = "Connect Devices";
 "modifyProductName" = "Modify Product Name";
@@ -76,6 +77,8 @@
 "unbindDevice" = "Unbind Device";
 "clearHistory" = "Clear History";
 "start" = "Start";
+"send" = "Send";
+"loginAgain" = "Log in again";
 
 //其他
 "forgetPassword" = "Forgot Password?";
@@ -98,3 +101,4 @@
 "registerSuccess" = "Registration successful. Please log in";
 "updateSuccess" = "Update successful. Please log in";
 "update" = "Update successful";
+"updatedEmailSuccess" = "Email updated successfully";

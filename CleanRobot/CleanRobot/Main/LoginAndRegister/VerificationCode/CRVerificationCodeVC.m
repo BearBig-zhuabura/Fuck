@@ -10,6 +10,7 @@
 #import "CRCommonViews.h"
 #import "CRCommonApiManager.h"
 #import "CRLoginAndRegisterApiManager.h"
+#import "CRUserApiManager.h"
 #import "WPKeyWindowManager.h"
 // 状态
 typedef NS_ENUM(NSInteger, VerificationState) {
@@ -23,7 +24,7 @@ typedef NS_ENUM(NSInteger, VerificationState) {
     NSTimer *_countdownTimer;
     NSInteger _countdownSeconds;
 }
-// 核心控件
+
 @property (nonatomic, strong) UILabel *titleLabel;
 @property (nonatomic, strong) UILabel *descLabel;
 @property (nonatomic, strong) UIButton *resendBtn;
@@ -32,7 +33,6 @@ typedef NS_ENUM(NSInteger, VerificationState) {
 @property (nonatomic, strong) UITextField *codeTextField; // 系统数字键盘输入框（隐藏）
 @property (nonatomic, strong) UIButton *confirmBtn;
 
-// 数据
 @property (nonatomic, assign) VerificationState currentState;
 @end
 
@@ -42,6 +42,12 @@ typedef NS_ENUM(NSInteger, VerificationState) {
 - (void)viewDidLoad
 {
     [super viewDidLoad];
+    
+    if ([self.sourcePage isEqualToString:@"changeEmial"]) {
+        self.navigationItem.title = NSLocalizedString(@"changeEmial", nil);
+    }else if ([self.sourcePage isEqualToString:@"changePassword"]){
+        self.navigationItem.title = NSLocalizedString(@"changePassword", nil);
+    }
     
     _countdownSeconds = 120;
     [self setSubView];
@@ -83,11 +89,29 @@ typedef NS_ENUM(NSInteger, VerificationState) {
     }];
     
     //标题
-    self.titleLabel = [CRCommonViews createTitleLabelWithText:@"Email\nVerification" textColor:Color_Theme_131F27 textFont:PoppinsFontLight(40)];
+    NSString *titleLabelText = @"Email\nVerification";
+    if ([self.sourcePage isEqualToString:@"changeEmail"] || [self.sourcePage isEqualToString:@"changePassword"]) {
+        titleLabelText = @"Account\nVerification";
+    }
+    self.titleLabel = [CRCommonViews createTitleLabelWithText:titleLabelText textColor:Color_Theme_131F27 textFont:PoppinsFontLight(40)];
     [contentView addSubview:self.titleLabel];
     
     //描述文本
-    self.descLabel = [CRCommonViews createDescLabelWithText:[NSString stringWithFormat:@"Verification code will be sent to\n%@\nVerification code expires in 15 minutes.",self.emails] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize16)];
+    if ([self.sourcePage isEqualToString:@"changeEmail"]) {
+        self.descLabel = [CRCommonViews createDescLabelWithText:[NSString stringWithFormat:@"Tap to have the verification code sent to the email below.\n%@",self.emails] textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize16) specialText:self.emails specialTextColor:Color_Theme_131F27 specialTextFont:PoppinsFontRegular(FontSize16)];
+        [self.descLabel wp_addClickableTexts:@[self.emails] clickBlock:^(UILabel *label, NSString *tapText, NSRange range) {
+            if ([tapText isEqualToString:self.emails]) {
+                if (self->_countdownSeconds >0 && self->_countdownSeconds < 120) {
+                    [MBProgressHUD showTips:@"Verification code has been sent"];
+                }else{
+                    [self reGetCode];
+                }
+            }
+        }];
+    }else{
+        self.descLabel = [CRCommonViews createDescLabelWithText:[NSString stringWithFormat:@"Verification code will be sent to\n%@\nVerification code expires in 15 minutes.",self.emails] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize16)];
+    }
+    
     [contentView addSubview:self.descLabel];
     
     //重新发送按钮
@@ -230,17 +254,7 @@ typedef NS_ENUM(NSInteger, VerificationState) {
 // 重新发送验证码逻辑
 - (void)resendBtnClicked:(UIButton *)btn
 {
-    _countdownSeconds = 120;
-    [self startCountdown];
-    [self.resendBtn setTitle:[NSString stringWithFormat:@"%@ %lds", NSLocalizedString(@"resend", nil),_countdownSeconds] forState:UIControlStateNormal];
-    [self.resendBtn setTitleColor:Color_Theme_131F27_40 forState:UIControlStateNormal];
-    self.resendBtn.userInteractionEnabled = NO;
-    
-    // 清空原有输入
-    self.codeTextField.text = @"";
-    [self updateCodeDisplay:@""];
-    [self updateState:VerificationState_Initial];
-    [self.codeTextField becomeFirstResponder];
+    [self reGetCode];
 }
 
 //点击验证码区域 唤起键盘
@@ -297,12 +311,11 @@ typedef NS_ENUM(NSInteger, VerificationState) {
     };
     [CRCommonApiManager doGetValidateEmailVerificationCodeWithParameters:params result:^(NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"]) {
-            CRSetPasswordVC *setPwdVC = [CRSetPasswordVC new];
-            setPwdVC.sourcePage = self.sourcePage;
-            setPwdVC.email = self.emails;
-            setPwdVC.code = self.codeTextField.text;
-            setPwdVC.regionId = self.regionId;
-            [self.navigationController pushViewController:setPwdVC animated:YES];
+            if ([self.sourcePage isEqualToString:@"changeEmail"]) {
+                [self updateUserInfo];
+            }else{
+                [self gotoSetPassword];
+            }
         }
     }];
 }
@@ -325,10 +338,56 @@ typedef NS_ENUM(NSInteger, VerificationState) {
     }];
 }
 
+- (void)updateUserInfo
+{
+    NSDictionary *params = @{
+        @"Email": self.emails,
+        @"Name": self.nickName,
+        @"CountryID": @(self.regionId),
+        @"HeadImage": self.avatar
+      };
+    
+    [CRUserApiManager doUpdateUserInfoWithParameters:params result:^(NSString * _Nonnull resultCode) {
+        if ([resultCode isEqualToString:@"1"]) {
+            WPSetUserDefaults(self.emails, WP_Account);
+            [MBProgressHUD showTips:NSLocalizedString(@"updatedEmailSuccess", nil)];
+            [[WPKeyWindowManager sharedWindow] showLoginView:self];
+        }
+    }];
+}
+
 #pragma mark - Public Methods
 
 
 #pragma mark - Private Methods
+- (void)reGetCode
+{
+    _countdownSeconds = 120;
+    [self startCountdown];
+    [self.resendBtn setTitle:[NSString stringWithFormat:@"%@ %lds", NSLocalizedString(@"resend", nil),_countdownSeconds] forState:UIControlStateNormal];
+    [self.resendBtn setTitleColor:Color_Theme_131F27_40 forState:UIControlStateNormal];
+    self.resendBtn.userInteractionEnabled = NO;
+    
+    // 清空原有输入
+    self.codeTextField.text = @"";
+    [self updateCodeDisplay:@""];
+    [self updateState:VerificationState_Initial];
+    [self.codeTextField becomeFirstResponder];
+    
+    [self getCodeData];
+}
+
+
+- (void)gotoSetPassword
+{
+    CRSetPasswordVC *setPwdVC = [CRSetPasswordVC new];
+    setPwdVC.sourcePage = self.sourcePage;
+    setPwdVC.email = self.emails;
+    setPwdVC.code = self.codeTextField.text;
+    setPwdVC.regionId = self.regionId;
+    [self.navigationController pushViewController:setPwdVC animated:YES];
+}
+
 
 //倒计时逻辑
 - (void)startCountdown

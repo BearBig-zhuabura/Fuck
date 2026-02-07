@@ -91,7 +91,7 @@ static const void *WPClickTextUnderlineKey = &WPClickTextUnderlineKey;
 
 - (UIColor *)wp_clickTextColor
 {
-    return objc_getAssociatedObject(self, WPClickTextColorKey) ?: [UIColor blueColor];
+    return objc_getAssociatedObject(self, WPClickTextColorKey) ?: Color_Theme_131F27;
 }
 
 - (void)setWp_clickTextFont:(UIFont *)wp_clickTextFont
@@ -101,7 +101,7 @@ static const void *WPClickTextUnderlineKey = &WPClickTextUnderlineKey;
 
 - (UIFont *)wp_clickTextFont
 {
-    return objc_getAssociatedObject(self, WPClickTextFontKey) ?: self.font;
+    return objc_getAssociatedObject(self, WPClickTextFontKey) ?: PoppinsFontRegular(FontSize16);
 }
 
 - (void)setWp_clickTextIsUnderline:(BOOL)wp_clickTextIsUnderline
