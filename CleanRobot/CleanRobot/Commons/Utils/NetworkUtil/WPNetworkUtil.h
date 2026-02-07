@@ -70,18 +70,16 @@ typedef void(^WPProgressBlock)(NSProgress *progress);
 /// 上传文件
 /// @param url 请求地址
 /// @param parameters 请求参数
-/// @param fileData 文件数据
 /// @param fileName 文件名
-/// @param mimeType 文件类型
 /// @param isNeedLoading 是否需要显示loading
 /// @param progress 进度回调
 /// @param success 成功回调
 /// @param failure 失败回调
 - (NSURLSessionDataTask *)uploadWithURL:(NSString *)url
                              parameters:(id)parameters
-                               fileData:(NSData *)fileData
+                                 images:(NSArray <UIImage*>*)images
+                                 videos:(NSArray *)videos
                                fileName:(NSString *)fileName
-                               mimeType:(NSString *)mimeType
                               isNeedLoading:(BOOL)isNeedLoading
                                progress:(WPProgressBlock)progress
                                 success:(WPRequestSuccessBlock)success

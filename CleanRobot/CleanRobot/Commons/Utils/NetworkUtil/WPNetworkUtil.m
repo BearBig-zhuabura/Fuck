@@ -213,15 +213,7 @@
 }
 
 #pragma mark - 上传/下载
-- (NSURLSessionDataTask *)uploadWithURL:(NSString *)url
-                             parameters:(id)parameters
-                               fileData:(NSData *)fileData
-                               fileName:(NSString *)fileName
-                               mimeType:(NSString *)mimeType
-                              isNeedLoading:(BOOL)isNeedLoading
-                               progress:(WPProgressBlock)progress
-                                success:(WPRequestSuccessBlock)success
-                                failure:(WPRequestFailureBlock)failure
+- (NSURLSessionDataTask *)uploadWithURL:(NSString *)url parameters:(id)parameters images:(NSArray<UIImage *> *)images videos:(NSArray *)videos fileName:(NSString *)fileName isNeedLoading:(BOOL)isNeedLoading progress:(WPProgressBlock)progress success:(WPRequestSuccessBlock)success failure:(WPRequestFailureBlock)failure
 {
     //接口完整地址
     NSString *uri = APIURLStringConnect(url);
@@ -231,11 +223,10 @@
         [self showLoading];
     }
     
+    
     // 包装success和failure回调，确保在请求结束时隐藏loading
     WPRequestSuccessBlock wrappedSuccess = ^(id responseObject) {
-        if (isNeedLoading) {
-            [self hideLoading];
-        }
+        [self hideLoading];
         if (success) {
             success(responseObject);
         }
@@ -250,8 +241,32 @@
         }
     };
     
-    NSURLSessionDataTask *task = [self.sessionManager POST:uri parameters:parameters headers:nil constructingBodyWithBlock:^(id<AFMultipartFormData>  _Nonnull formData) {
-        [formData appendPartWithFileData:fileData name:@"file" fileName:fileName mimeType:mimeType];
+    // 配置超时时间
+    self.sessionManager.requestSerializer.timeoutInterval = 60;
+    NSString *token = WPGetUserDefaults(WP_Token);
+    NSString *tokenType = WPGetUserDefaults(WP_Token_Type);
+    NSDictionary *headers = @{
+        @"Authorization":[NSString stringWithFormat:@"%@ %@",tokenType,token],
+    };
+    
+    WPLog(@"\n\n=======================Request Start=======================\n\n%@\n\n=======================Request Param=======================\n\n%@\n=======================Request Images=======================\n\n%@\n\n=======================Request Videos=======================\n\n%@\n\n=======================Request header======================\n\n%@\n===========================================================\n\n",uri,parameters,images,videos,headers);
+    
+    NSURLSessionDataTask *task = [self.sessionManager POST:uri parameters:nil headers:headers constructingBodyWithBlock:^(id<AFMultipartFormData>  _Nonnull formData) {
+        if (images.count > 0) {
+            for (int i = 0; i < images.count; i++) {
+                UIImage *image = images[i];
+                NSData *imageData = UIImageJPEGRepresentation(image, 0.9);
+                NSString *_fileName = [NSString stringWithFormat:@"%@-%@.jpg",fileName,[self getNowTimeTimestamp]];
+                [formData appendPartWithFileData:imageData name:@"file" fileName:_fileName mimeType:@"image/jpeg"];
+            }
+        }
+        if(videos.count > 0){
+            NSString *pathurl = [NSString stringWithFormat:@"%@",videos.firstObject];
+            NSURL *pathUrl = [NSURL URLWithString:pathurl];
+            NSData *videoData = [NSData dataWithContentsOfURL:[NSURL fileURLWithPath:pathUrl.path]];
+            NSString *_fileName = [NSString stringWithFormat:@"%@-%@.mp4",fileName,[self getNowTimeTimestamp]];
+            [formData appendPartWithFileData:videoData name:@"file" fileName:_fileName mimeType:@"video/mp4"];
+        }
     } progress:^(NSProgress * _Nonnull uploadProgress) {
         if (progress) {
             progress(uploadProgress);
@@ -267,7 +282,7 @@
 
 - (NSURLSessionDownloadTask *)downloadWithURL:(NSString *)url
                                      savePath:(NSString *)savePath
-                                    isNeedLoading:(BOOL)isNeedLoading
+                                     isNeedLoading:(BOOL)isNeedLoading
                                      progress:(WPProgressBlock)progress
                                       success:(WPRequestSuccessBlock)success
                                       failure:(WPRequestFailureBlock)failure
@@ -413,6 +428,13 @@
 }
 
 #pragma mark - 辅助方法
+//取当前时间戳
+- (NSString *)getNowTimeTimestamp
+{
+    NSDate *datenow = [NSDate date];
+    NSString *timeSp = [NSString stringWithFormat:@"%ld", (long)[datenow timeIntervalSince1970]];
+    return timeSp;
+}
 - (void)cancelAllRequests
 {
     [self.sessionManager.tasks enumerateObjectsUsingBlock:^(NSURLSessionTask * _Nonnull task, NSUInteger idx, BOOL * _Nonnull stop){

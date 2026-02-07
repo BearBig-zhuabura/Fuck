@@ -27,7 +27,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 
 ///上传文件
-+ (void)doUploadFileWithParameters:(id)parameters result:(void (^)(NSString * resultCode))result;
++ (void)doUploadFileWithParameters:(id)parameters images:(NSArray <UIImage*>*)images videos:(NSArray *)videos fileName:(NSString *)fileName result:(void (^)(NSDictionary*data,NSString * resultCode))result;
 
 @end
 

@@ -10,6 +10,7 @@
 #import "CRUserInfoModel.h"
 #import "WPImagePickerUtil.h"
 #import "CRUserApiManager.h"
+#import "CRCommonApiManager.h"
 @interface CRUserInfoVC ()<UITextFieldDelegate>
 {
     NSString *_avatar;
@@ -167,7 +168,7 @@
 {
     [[WPImagePickerUtil sharedInstance] showImagePickerSheetFromViewController:self type:WPImagePickerTypeBoth completion:^(UIImage * _Nullable image, NSError * _Nullable error) {
         if (image) {
-            self.avatarImgv.image = image;
+            [self uploadImages:image];
         }
     }];
 }
@@ -196,6 +197,18 @@
         if ([resultCode isEqualToString:@"1"]) {
             [MBProgressHUD showTips:NSLocalizedString(@"update", nil)];
             [self.navigationController popViewControllerAnimated:YES];
+        }
+    }];
+}
+
+- (void)uploadImages:(UIImage*)image
+{
+    NSMutableArray *imageArr= [NSMutableArray array];
+    [imageArr addObject:image];
+    [CRCommonApiManager doUploadFileWithParameters:@{} images:imageArr videos:@[] fileName:@"userAvatar" result:^(NSDictionary * _Nonnull data, NSString * _Nonnull resultCode) {
+        if ([resultCode isEqualToString:@"1"]) {
+            self->_avatar = data[@"url"];
+            self.avatarImgv.image = image;
         }
     }];
 }

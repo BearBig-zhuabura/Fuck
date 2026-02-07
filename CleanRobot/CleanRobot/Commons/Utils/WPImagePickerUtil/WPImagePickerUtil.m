@@ -20,7 +20,8 @@
 @implementation WPImagePickerUtil
 
 #pragma mark - 单例
-+ (instancetype)sharedInstance {
++ (instancetype)sharedInstance
+{
     static WPImagePickerUtil *instance = nil;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
@@ -32,7 +33,8 @@
 #pragma mark - 对外核心方法
 - (void)showImagePickerSheetFromViewController:(UIViewController *)vc
                                           type:(WPImagePickerType)type
-                                    completion:(WPImagePickerCompletion)completion {
+                                    completion:(WPImagePickerCompletion)completion
+{
     self.presentingVC = vc;
     self.completion = completion;
     
@@ -107,7 +109,8 @@
 
 #pragma mark - 权限请求
 /// 请求相册权限
-- (void)requestPhotoLibraryPermissionWithCompletion:(void(^)(BOOL granted))completion {
+- (void)requestPhotoLibraryPermissionWithCompletion:(void(^)(BOOL granted))completion
+{
     [PHPhotoLibrary requestAuthorizationForAccessLevel:PHAccessLevelReadWrite
                                           handler:^(PHAuthorizationStatus status) {
         dispatch_async(dispatch_get_main_queue(), ^{
@@ -117,7 +120,8 @@
 }
 
 /// 请求相机权限
-- (void)requestCameraPermissionWithCompletion:(void(^)(BOOL granted))completion {
+- (void)requestCameraPermissionWithCompletion:(void(^)(BOOL granted))completion
+{
     [AVCaptureDevice requestAccessForMediaType:AVMediaTypeVideo
                                      completionHandler:^(BOOL granted) {
         dispatch_async(dispatch_get_main_queue(), ^{
@@ -128,10 +132,11 @@
 
 #pragma mark - 展示选择器
 /// 展示相册选择器
-- (void)presentPhotoPicker {
+- (void)presentPhotoPicker
+{
     self.imagePicker = [[UIImagePickerController alloc] init];
     self.imagePicker.sourceType = UIImagePickerControllerSourceTypePhotoLibrary;
-    self.imagePicker.mediaTypes = @[(NSString *)kUTTypeImage];
+//    self.imagePicker.mediaTypes = @[(NSString *)kUTTypeImage];
     self.imagePicker.allowsEditing = NO; // 如需支持编辑可改为YES
     self.imagePicker.delegate = self;
     
@@ -139,7 +144,8 @@
 }
 
 /// 展示相机选择器
-- (void)presentCameraPicker {
+- (void)presentCameraPicker
+{
     // 检查设备是否有相机
     if (![UIImagePickerController isSourceTypeAvailable:UIImagePickerControllerSourceTypeCamera]) {
         if (self.completion) {
@@ -153,7 +159,7 @@
     
     self.imagePicker = [[UIImagePickerController alloc] init];
     self.imagePicker.sourceType = UIImagePickerControllerSourceTypeCamera;
-    self.imagePicker.mediaTypes = @[(NSString *)kUTTypeImage];
+//    self.imagePicker.mediaTypes = @[(NSString *)kUTTypeImage];
     self.imagePicker.allowsEditing = NO;
     self.imagePicker.delegate = self;
     
@@ -162,7 +168,8 @@
 
 #pragma mark - UIImagePickerControllerDelegate
 - (void)imagePickerController:(UIImagePickerController *)picker
-didFinishPickingMediaWithInfo:(NSDictionary<UIImagePickerControllerInfoKey,id> *)info {
+didFinishPickingMediaWithInfo:(NSDictionary<UIImagePickerControllerInfoKey,id> *)info
+{
     [picker dismissViewControllerAnimated:YES completion:^{
         UIImage *image = info[UIImagePickerControllerOriginalImage];
         if (self.completion) {
@@ -173,7 +180,8 @@ didFinishPickingMediaWithInfo:(NSDictionary<UIImagePickerControllerInfoKey,id> *
     }];
 }
 
-- (void)imagePickerControllerDidCancel:(UIImagePickerController *)picker {
+- (void)imagePickerControllerDidCancel:(UIImagePickerController *)picker
+{
     [picker dismissViewControllerAnimated:YES completion:^{
         if (self.completion) {
             self.completion(nil, nil);

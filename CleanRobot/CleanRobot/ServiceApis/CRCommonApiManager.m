@@ -49,14 +49,19 @@
     }];
 }
 
-+ (void)doUploadFileWithParameters:(id)parameters result:(void (^)(NSString * _Nonnull))result
++ (void)doUploadFileWithParameters:(id)parameters images:(nonnull NSArray<UIImage *> *)images videos:(nonnull NSArray *)videos fileName:(nonnull NSString *)fileName result:(nonnull void (^)(NSDictionary * _Nonnull, NSString * _Nonnull))result
 {
-    [[WPNetworkUtil sharedInstance] uploadWithURL:@"/sys/Unit/PostFile" parameters:parameters fileData:nil fileName:@"" mimeType:@"multipart/form-data" isNeedLoading:YES progress:^(NSProgress * _Nonnull progress) {
+    [[WPNetworkUtil sharedInstance] uploadWithURL:@"/sys/Unit/PostFile" parameters:parameters images:images videos:videos fileName:fileName isNeedLoading:YES progress:^(NSProgress * _Nonnull progress) {
         
     } success:^(id  _Nonnull responseObject) {
+        if ([responseObject[@"Code"] isEqual:@(200)]) {
+            result(responseObject[@"Data"],@"1");
+        }else{
+            result(@{@"Message":@"Request failed"},@"9999");
+        }
         
     } failure:^(NSError * _Nonnull error) {
-        
+        result(@{@"Message":@"Request failed"},@"9999");
     }];
 }
 

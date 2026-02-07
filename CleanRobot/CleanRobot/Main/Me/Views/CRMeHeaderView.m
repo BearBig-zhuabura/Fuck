@@ -49,7 +49,7 @@
         make.centerX.equalTo(self);
     }];
     [self.avatarImgv mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.offset(46);
+        make.width.height.offset(58);
         make.top.equalTo(avatarView).offset(17);
         make.centerX.equalTo(avatarView);
     }];
@@ -97,6 +97,9 @@
 #pragma mark - Public Methods
 - (void)configViewWithModel:(CRUserInfoModel*)model
 {
+    if (WPStrIsNotEmpty(model.HeadImage)) {
+        [self.avatarImgv sd_setImageWithURL:ImageURL(model.HeadImage) placeholderImage:Image(@"avatar")];
+    }
     self.nickLabel.text = WPStrIsNotEmpty(model.NiciName)?model.NiciName:@"NickName";
     self.accountLabel.text = model.Email;
     self.idLabel.text = WPStringConnect(@"ID：",model.UserCode);
@@ -113,6 +116,8 @@
 {
     if (!_avatarImgv) {
         _avatarImgv = [[UIImageView alloc] initWithFrame:CGRectZero];
+        _avatarImgv.layer.cornerRadius = 29.f;
+        _avatarImgv.layer.masksToBounds = YES;
         _avatarImgv.image = Image(@"avatar");
     }
     return _avatarImgv;
