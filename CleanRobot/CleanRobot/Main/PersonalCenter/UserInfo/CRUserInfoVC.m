@@ -30,7 +30,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"personalInformation", nil);
+    self.navigationItem.title = NSLocalizedString(@"personalinfo", nil);
     [self setSubView];
 }
 
