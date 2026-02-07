@@ -6,10 +6,14 @@
 //
 
 #import "CRSettingsVC.h"
+#import "CRChangeLanguageVC.h"
 #import "CRCommonViews.h"
 #import "CRNoIconItemCellView.h"
 #import "WPCacheUtil.h"
-@interface CRSettingsVC ()
+@interface CRSettingsVC ()<CRChangeLanguageVCDelegate>
+{
+    NSString *_language;
+}
 @property(nonatomic, strong)NSArray *mData;
 @property (nonatomic, strong) NSMutableDictionary<NSNumber *, CRNoIconItemCellView *> *cellViewDict;
 @property (nonatomic, strong) UIView *itemContainerView;
@@ -24,6 +28,7 @@
     [super viewDidLoad];
     self.navigationItem.title = NSLocalizedString(@"setting", nil);
     self.cellViewDict = [NSMutableDictionary dictionary];
+    _language = @"English";
     [self setSubView];
 }
 
@@ -81,7 +86,11 @@
 
 
 #pragma mark - Custom Delegate
-
+- (void)crChangeLanguageVCDelegateWithLanguage:(NSString *)language
+{
+    _language = language;
+    [self refreshCellViewWithTag:1001 title:@"Language" subTitle:_language];
+}
 
 #pragma mark - Event Response
 - (void)itemTap:(UITapGestureRecognizer*)sender
@@ -92,6 +101,11 @@
                 [self refreshCellViewWithTag: 1003 title:@"Clear Cache" subTitle:@"0Mb"];
             }
         }];
+    }else if(sender.view.tag == 1001) {
+        CRChangeLanguageVC *vc = [CRChangeLanguageVC new];
+        vc.language = _language;
+        vc.delegate = self;
+        [self.navigationController pushViewController:vc animated:YES];
     }
 }
 
