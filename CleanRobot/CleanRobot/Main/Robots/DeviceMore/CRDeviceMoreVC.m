@@ -31,7 +31,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = @"More";
+    self.navigationItem.title = NSLocalizedString(@"more", nil);
     [self setSubView];
 }
 
@@ -97,6 +97,7 @@
 - (void)crDeviceInfoViewDelegateEditClick
 {
     CRModifyTextVC *vc = [CRModifyTextVC new];
+    vc.titleKey = @"modifyProductName";
     vc.text = @"";
     vc.textTitle = @"Product Name";
     vc.textLength = 20;

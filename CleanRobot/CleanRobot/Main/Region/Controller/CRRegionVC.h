@@ -13,6 +13,7 @@
 @end
 
 @interface CRRegionVC : WPBaseViewController
+@property (nonatomic, copy)NSString *titleKey;
 @property (nonatomic, assign) NSInteger selRegionId;
 @property (nonatomic, weak) id<CRRegionVCDelegate> delegate;
 @end

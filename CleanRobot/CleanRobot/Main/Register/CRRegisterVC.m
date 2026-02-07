@@ -163,6 +163,7 @@
 - (void)selectRegion
 {
     CRRegionVC *regionVC= [CRRegionVC new];
+    regionVC.titleKey = @"selectCountryRegion";
     regionVC.selRegionId = _regionId;
     regionVC.delegate = self;
     [self.navigationController pushViewController:regionVC animated:YES];

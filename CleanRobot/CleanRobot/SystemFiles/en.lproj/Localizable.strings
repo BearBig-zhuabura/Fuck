@@ -11,15 +11,41 @@
 "login" = "Log in";
 "emailin" = "Email Login";
 "enterEmail" = "Enter Email";
+"selectCountryRegion" = "Select Country/Region";
+"changeCountryRegion" = "Change Country/Region";
+
 "connectDevices" = "Connect Devices";
-"setting" = "Setting";
-"setting" = "Setting";
 "modifyProductName" = "Modify Product Name";
 "taskRecord" = "Task Record";
 "connectToWifi" = "Connect to Wi-Fi";
 
+"more" = "More";
+"modeChose" = "Mode Chose";
+"networkConfiguration" = "Network Configuration";
+"devices" = "Devices";
+"consumableMgmt" = "Consumable Mgmt";
+"deviceInfomation" = "Device Infomation";
+"firmwareUpdate" = "Firmware Update";
+"retrievalSet" =  "Retrieval Set";
+
+"personalinfo" = "Personal Infomation";
+"notificationCenter" = "Notification Center";
+"accountManagement" = "Account Management";
+"changeLanguage" = "Change Language";
+"changeEmail" = "Change Language";
+"changePassword" = "Change Password";
+"setting" = "Setting";
+"notificationSetting" = "Notification Settings";
+"unitSetting" = "Unit Settings";
+
+"privacySecurity" = "Privacy & Security";
+
+"support" = "Support";
+"verification" = "Verification";
+
+"aboutus" = "About Us";
+
 //form表单placeholder
-"selectCountryRegion" = "Select Country/Region";
 "enterYourEmail" = "Enter Your Email";
 "enterPassword" = "Enter Password";
 "confirmPassword" = "Confirm Password";

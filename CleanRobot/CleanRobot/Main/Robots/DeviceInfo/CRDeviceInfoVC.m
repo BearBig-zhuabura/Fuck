@@ -32,7 +32,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = @"Product Name";
+    self.navigationItem.title = self.deviceName;
     [self setNav];
     [self setSubView];
 }

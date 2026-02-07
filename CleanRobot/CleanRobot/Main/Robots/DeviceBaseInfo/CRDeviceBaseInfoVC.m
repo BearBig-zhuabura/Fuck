@@ -21,7 +21,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = @"Device Infomation";
+    self.navigationItem.title = NSLocalizedString(@"deviceInfomation", nil);
     [self setSubView];
     [self getData];
 }

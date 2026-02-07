@@ -31,7 +31,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = @"Account Management";
+    self.navigationItem.title = NSLocalizedString(@"accountManagement", nil);
     _regionId = self.model.CountryID;
     self.cellViewDict = [NSMutableDictionary dictionary];
     [self setSubView];
@@ -140,6 +140,7 @@
         }];
     }else if(sender.view.tag == 1000) {
         CRRegionVC *vc = [CRRegionVC new];
+        vc.titleKey = @"changeCountryRegion";
         vc.selRegionId = self.model.CountryID;
         vc.delegate = self;
         [self.navigationController pushViewController:vc animated:YES];

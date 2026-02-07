@@ -31,7 +31,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = @"Network Configuration";
+    self.navigationItem.title = NSLocalizedString(@"networkConfiguration", nil);
     _wifiNameIsVaild = NO;
     _wifiPwdIsVaild = NO;
     _wifiName = @"";

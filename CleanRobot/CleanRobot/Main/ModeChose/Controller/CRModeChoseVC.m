@@ -23,7 +23,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = @"Mode Chose";
+    self.navigationItem.title = NSLocalizedString(@"modeChose", nil);
     [self setSubView];
     [self getData];
 }

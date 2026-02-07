@@ -18,7 +18,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = @"Retrieval Set";
+    self.navigationItem.title = NSLocalizedString(@"retrievalSet", nil);
     [self setSubView];
 }
 

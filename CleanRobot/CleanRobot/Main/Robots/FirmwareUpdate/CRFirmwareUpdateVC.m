@@ -23,7 +23,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = @"Firmware Update";
+    self.navigationItem.title = NSLocalizedString(@"firmwareUpdate", nil);
     [self setSubView];
 }
 

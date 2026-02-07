@@ -20,7 +20,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"modifyProductName", nil);
+    self.navigationItem.title = NSLocalizedString(self.titleKey, nil);
     [self setSubView];
 }
 

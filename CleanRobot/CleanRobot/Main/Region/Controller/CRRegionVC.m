@@ -27,7 +27,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"selectCountryRegion", nil);
+    self.navigationItem.title = NSLocalizedString(self.titleKey, nil);
     _region = @"";
     _regionId = 0;
     [self setSubView];

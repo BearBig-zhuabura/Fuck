@@ -23,7 +23,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = @"Consumable Mgmt";
+    self.navigationItem.title = NSLocalizedString(@"consumableMgmt", nil);
     [self setSubView];
     [self getData];
 }
