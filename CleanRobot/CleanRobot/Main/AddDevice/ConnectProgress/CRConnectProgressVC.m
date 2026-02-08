@@ -63,7 +63,7 @@
 {
     if (isSuccess) {
         _deviceId = did;
-        [self sendHandSuccessDid:did];
+        [self sendHandSuccessWithDid:did];
     }else{
         [self.connectDeviceView configViewWithText:NSLocalizedString(@"connectionFailed", nil) desc:@"" isConnectSuccess:NO isHiddenBtn:NO];
     }
@@ -115,7 +115,7 @@
 }
 
 ///握手成功后发送did到服务端
-- (void)sendHandSuccessDid:(NSString*)did
+- (void)sendHandSuccessWithDid:(NSString*)did
 {
     NSDictionary *params = @{
         @"BluetoothDid": did
@@ -123,7 +123,7 @@
     [CRUserApiManager doGetQueryDeviceBindingStatusWithParameters:params result:^(NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"]) {
             [self.connectDeviceView configViewWithText:@"60%" desc:@"Connecting to wifi..." isConnectSuccess:YES isHiddenBtn:YES];
-            [self setDeviceWifi];
+            [self setDeviceWifiWithDid:did];
         }else{
             [MBProgressHUD showTips:NSLocalizedString(@"bound", nil)];
             [self.connectDeviceView configViewWithText:NSLocalizedString(@"connectionFailed", nil) desc:@"" isConnectSuccess:NO isHiddenBtn:NO];
@@ -132,10 +132,10 @@
 }
 
 ///给设备配网
-- (void)setDeviceWifi
+- (void)setDeviceWifiWithDid:(NSString*)did
 {
     NSString *userCode = WPGetUserDefaults(WP_UserCode);
-    [self.bluetoothUtil setDeviceWifiWithPeripheral:self.device[@"peripheral"] wifiSSId:self.wifiSSID wifiPwd:self.wifiPwd uid:userCode];
+    [self.bluetoothUtil setDeviceWifiWithPeripheral:self.device[@"peripheral"] did:did wifiSSId:self.wifiSSID wifiPwd:self.wifiPwd uid:userCode];
 }
 
 

@@ -103,11 +103,11 @@
 }
 
 ///设置wifi
-- (void)setDeviceWifiWithPeripheral:(CBPeripheral *)peripheral wifiSSId:(NSString*)wifiSSId wifiPwd:(NSString*)wifiPwd uid:(NSString*)uid
+- (void)setDeviceWifiWithPeripheral:(CBPeripheral *)peripheral did:(NSString*)did wifiSSId:(NSString*)wifiSSId wifiPwd:(NSString*)wifiPwd uid:(NSString*)uid
 {
     self.connectedPeripheral = peripheral;
     self.connectedPeripheral.delegate = self;
-    [self sendSetWiFiDataWithSSID:wifiSSId pwd:wifiPwd uid: uid];
+    [self sendSetWiFiDataWithSSID:wifiSSId pwd:wifiPwd did: did uid: uid];
 }
 
 
@@ -431,7 +431,7 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
 }
 
 /// 发送设置wifi数据
-- (void)sendSetWiFiDataWithSSID:(NSString*)ssid pwd:(NSString*)pwd uid:(NSString*)uid
+- (void)sendSetWiFiDataWithSSID:(NSString*)ssid pwd:(NSString*)pwd did:(NSString*)did uid:(NSString*)uid
 {
     if (!self.writeCharacteristic) {
         WPLog(@"❌ 写入特征值未初始化，无法发送数据");
@@ -464,7 +464,7 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     
     NSString *jsonString = [[NSString alloc] initWithData:jsonData encoding:NSUTF8StringEncoding];
     
-    NSString *valueDataStr = [WPAESUtil encryptString:jsonString withKey:shareKey withIV:[WPAESUtil generateIVWithDeviceId:@"10000054" ivs:@"1111111111111111"]];
+    NSString *valueDataStr = [WPAESUtil encryptString:jsonString withKey:shareKey withIV:[WPAESUtil generateIVWithDeviceId:did ivs:@"1111111111111111"]];
 
     NSDictionary *params = @{
         @"method": @"config_router",

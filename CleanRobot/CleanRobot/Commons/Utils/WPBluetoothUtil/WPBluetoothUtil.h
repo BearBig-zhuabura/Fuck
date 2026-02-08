@@ -36,7 +36,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)checkBluetoothWithType:(NSInteger)type;
 - (void)stopScan;
 - (void)connectDeviceWithPeripheral:(CBPeripheral *)peripheral;
-- (void)setDeviceWifiWithPeripheral:(CBPeripheral *)peripheral wifiSSId:(NSString*)wifiSSId wifiPwd:(NSString*)wifiPwd uid:(NSString*)uid;
+- (void)setDeviceWifiWithPeripheral:(CBPeripheral *)peripheral did:(NSString*)did wifiSSId:(NSString*)wifiSSId wifiPwd:(NSString*)wifiPwd uid:(NSString*)uid;
 @property(nonatomic, weak)id<WPBluetoothUtilDelegate>delegate;
 
 @end
