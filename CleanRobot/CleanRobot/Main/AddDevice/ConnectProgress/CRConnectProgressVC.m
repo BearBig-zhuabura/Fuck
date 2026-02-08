@@ -144,7 +144,7 @@
 {
     NSDictionary *params = @{
         @"BluetoothDid": _deviceId,
-        @"MacAddress": self.wifiBSSID,
+        @"MacAddress": self.device[@"macAddress"],
         @"DeviceName": self.device[@"deviceName"],
         @"DeviceType": @(0),
         @"BluetoothSN": self.device[@"deviceName"],

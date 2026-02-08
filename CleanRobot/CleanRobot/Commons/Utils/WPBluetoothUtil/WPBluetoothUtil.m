@@ -171,10 +171,13 @@
             if (WPStrIsNotEmpty(advDataStr)) {
                 if ([advDataStr containsString:@"blk"] && advertisementData[@"kCBAdvDataLocalName"]!=nil) {
                     NSArray *strArr = [advDataStr componentsSeparatedByString:@"-"];
+                    
                     if (strArr.count > 2) {
+                        NSString *macAddr = [self formatMacCodeToStandard:strArr.lastObject];
                         NSDictionary *device = @{
                             @"deviceName": advertisementData[@"kCBAdvDataLocalName"]==nil?@"":advertisementData[@"kCBAdvDataLocalName"],
                             @"deviceServiceName": advDataStr,
+                            @"macAddress": macAddr,
                             @"peripheral": peripheral
                         };
                         [self.deviceArr addObject:device];
@@ -360,6 +363,28 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
 
     NSDictionary<CBUUID *, NSData *> *serviceDataDict = [self parseServiceDataFromAdvertisementData:advertisementData];
     return serviceDataDict[serviceUUID];
+}
+/**
+ 将MAC特征码格式化为标准MAC地址（如10000054 → 10:00:00:54）
+ @param macCode 原始特征码
+ @return 标准格式MAC地址
+ */
+- (NSString *)formatMacCodeToStandard:(NSString *)macCode
+{
+    if (!macCode || macCode.length < 2) {
+        return macCode;
+    }
+    
+    NSMutableString *standardMac = [NSMutableString string];
+    // 每2个字符加一个冒号
+    for (NSInteger i = 0; i < macCode.length; i += 2) {
+        NSRange range = NSMakeRange(i, MIN(2, macCode.length - i));
+        [standardMac appendString:[macCode substringWithRange:range]];
+        if (i + 2 < macCode.length) {
+            [standardMac appendString:@":"];
+        }
+    }
+    return standardMac;
 }
 
 /// 发送握手数据
