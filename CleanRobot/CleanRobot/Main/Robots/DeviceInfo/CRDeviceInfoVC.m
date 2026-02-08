@@ -21,11 +21,14 @@
 
 #import "CRDeviceItemModel.h"
 
-@interface CRDeviceInfoVC ()
+#import "WPBluetoothUtil.h"
+
+@interface CRDeviceInfoVC ()<WPBluetoothUtilDelegate>
 @property(nonatomic, strong)CRDeviceStatesView *statesView;
 @property(nonatomic, strong)CRNoDeviceView *noDeviceView;
 @property(nonatomic, strong)CRDeviceModeView *modeView;
 @property(nonatomic, strong)WPDynamicDrawView *dynamicDrawView;
+@property(nonatomic, strong)WPBluetoothUtil *bluetoothUtil;
 @end
 
 @implementation CRDeviceInfoVC
@@ -38,6 +41,7 @@
     self.navigationItem.title = self.model.DeviceName;
     [self setNav];
     [self setSubView];
+    [self initWPBluetoothUtil];
 }
 
 
@@ -151,6 +155,8 @@
 
 #pragma mark - Custom Delegate
 
+#pragma WPBluetoothUtilDelegate
+
 
 #pragma mark - Event Response
 - (void)alarmClick
@@ -184,6 +190,16 @@
 }
 
 #pragma mark - Network Requests
+
+///获取蓝牙管理器
+- (void)initWPBluetoothUtil
+{
+    self.bluetoothUtil = [WPBluetoothUtil sharedUtil];
+    self.bluetoothUtil.delegate = self;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        [self.bluetoothUtil checkBluetoothWithType:2 deviceSN:self.model.BluetoothSN];
+    });
+}
 
 
 #pragma mark - Public Methods

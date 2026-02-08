@@ -11,15 +11,18 @@
 #import "WPCryptoUtil.h"
 #import "WPAESUtil.h"
 
-#define UUID_COMMUNICATION_SERVICE  @"00000004-164C-4b74-bd43-4372ea5dba32"
-#define UUID_NETWORK_SERVICE        @"0000fd32-0000-1000-8000-00805f9b34fb"
-#define UUID_NETWORK_READ_CHAR      @"00002a02-0000-1000-8000-00805f9b34fb"
-#define UUID_NETWORK_WRITE_CHAR     @"00002a03-0000-1000-8000-00805f9b34fb"
+#define UUID_NETWORK_SERVICE          @"0000fd32-0000-1000-8000-00805f9b34fb"
+#define UUID_NETWORK_READ_CHAR        @"00002a02-0000-1000-8000-00805f9b34fb"
+#define UUID_NETWORK_WRITE_CHAR       @"00002a03-0000-1000-8000-00805f9b34fb"
+#define UUID_COMMUNICATION_SERVICE    @"00000004-164c-4b74-bd43-4372ea5dba32"
+#define UUID_COMMUNICATION_WRITE_CHAR @"00000001-164c-4b74-bd43-4372ea5dba32"
+#define UUID_COMMUNICATION_READ_CHAR  @"00000003-164c-4b74-bd43-4372ea5dba32"
 
 @interface WPBluetoothUtil ()<CBCentralManagerDelegate, CBPeripheralDelegate>
 {
     CBManagerState _managerState;
     NSInteger _type; //1 配网模式  2 普通模式
+    NSString *_deviceSN; //已绑定设备的SN 普通模式 做匹配作用
     BOOL _isScanning;
 }
 @property (nonatomic, strong) CBCentralManager *centralManager;
@@ -60,9 +63,12 @@
 
 #pragma mark - 公开方法
 /// 检测蓝牙状态
-- (void)checkBluetoothWithType:(NSInteger)type
+- (void)checkBluetoothWithType:(NSInteger)type deviceSN:(NSString *)deviceSN
 {
     _type = type;
+    if (type == 2) {
+        _deviceSN = deviceSN;
+    }
     self.deviceArr = [NSMutableArray array];
     if (_managerState != CBManagerStatePoweredOn) {
         [self showBluetoothSettingTip];
@@ -160,37 +166,44 @@
 {
 
     WPLog(@"发现设备：%@ - RSSI: %@ - advertisementData: %@", peripheral.name, RSSI, advertisementData);
-
-    NSDictionary<CBUUID *, NSData *> *advData = [WPBluetoothUtil parseServiceDataFromAdvertisementData:advertisementData];
-    if (advData.count > 0) {
-        for (CBUUID *uuid in advData) {
-            NSData *data = advData[uuid];
-            WPLog(@"UUID: %@, Data: %@", uuid, [self hexStringFromData:data]);
-            NSString *advDataStr = [[NSString alloc] initWithData:data encoding:NSASCIIStringEncoding];
-            WPLog(@"advDataStr-----%@", advDataStr);
-            if (WPStrIsNotEmpty(advDataStr)) {
-                if ([advDataStr containsString:@"blk"] && advertisementData[@"kCBAdvDataLocalName"]!=nil) {
-                    NSArray *strArr = [advDataStr componentsSeparatedByString:@"-"];
-                    
-                    if (strArr.count > 2) {
-                        NSString *macAddr = [self formatMacCodeToStandard:strArr.lastObject];
-                        NSDictionary *device = @{
-                            @"deviceName": advertisementData[@"kCBAdvDataLocalName"]==nil?@"":advertisementData[@"kCBAdvDataLocalName"],
-                            @"deviceServiceName": advDataStr,
-                            @"macAddress": macAddr,
-                            @"peripheral": peripheral
-                        };
-                        [self.deviceArr addObject:device];
+    
+    if (_type == 2 && advertisementData[@"kCBAdvDataLocalName"]!=nil) {
+        if ([_deviceSN isEqualToString:advertisementData[@"kCBAdvDataLocalName"]]) {
+            [self connectDeviceWithPeripheral:peripheral];
+        }
+    }else{
+        NSDictionary<CBUUID *, NSData *> *advData = [WPBluetoothUtil parseServiceDataFromAdvertisementData:advertisementData];
+        if (advData.count > 0) {
+            for (CBUUID *uuid in advData) {
+                NSData *data = advData[uuid];
+                WPLog(@"UUID: %@, Data: %@", uuid, [self hexStringFromData:data]);
+                NSString *advDataStr = [[NSString alloc] initWithData:data encoding:NSASCIIStringEncoding];
+                WPLog(@"advDataStr-----%@", advDataStr);
+                if (WPStrIsNotEmpty(advDataStr)) {
+                    if ([advDataStr containsString:@"blk"] && advertisementData[@"kCBAdvDataLocalName"]!=nil) {
+                        NSArray *strArr = [advDataStr componentsSeparatedByString:@"-"];
+                        
+                        if (strArr.count > 2) {
+                            NSString *macAddr = [self formatMacCodeToStandard:strArr.lastObject];
+                            NSDictionary *device = @{
+                                @"deviceName": advertisementData[@"kCBAdvDataLocalName"]==nil?@"":advertisementData[@"kCBAdvDataLocalName"],
+                                @"deviceServiceName": advDataStr,
+                                @"macAddress": macAddr,
+                                @"peripheral": peripheral
+                            };
+                            [self.deviceArr addObject:device];
+                        }
                     }
                 }
             }
-        }
-        if (self.deviceArr.count > 0) {
-            if ([self.delegate respondsToSelector:@selector(wpBluetoothUtilDelegateWithScanDevices:)]) {
-                [self.delegate wpBluetoothUtilDelegateWithScanDevices:self.deviceArr];
+            if (self.deviceArr.count > 0) {
+                if ([self.delegate respondsToSelector:@selector(wpBluetoothUtilDelegateWithScanDevices:)]) {
+                    [self.delegate wpBluetoothUtilDelegateWithScanDevices:self.deviceArr];
+                }
             }
         }
     }
+    
 }
 
 - (void)centralManager:(CBCentralManager *)central didConnectPeripheral:(CBPeripheral *)peripheral
@@ -213,9 +226,9 @@
 - (void)peripheral:(CBPeripheral *)peripheral didDiscoverServices:(NSError *)error
 {
     for (CBService *service in peripheral.services) {
-        WPLog(@"发现服务：%@", service.UUID);
         ///配网服务
         if ([service.UUID isEqual:[CBUUID UUIDWithString:UUID_NETWORK_SERVICE]]) {
+            WPLog(@"发现配网服务：%@", service.UUID);
             NSArray *targetChars = @[
                 [CBUUID UUIDWithString:UUID_NETWORK_READ_CHAR],
                 [CBUUID UUIDWithString:UUID_NETWORK_WRITE_CHAR]
@@ -225,6 +238,7 @@
         }
         ///普通服务
         else if ([service.UUID isEqual:[CBUUID UUIDWithString:UUID_COMMUNICATION_SERVICE]]) {
+            WPLog(@"发现普通服务：%@", service.UUID);
             break;
         }
     }
@@ -235,9 +249,10 @@ didDiscoverCharacteristicsForService:(CBService *)service
              error:(NSError *)error
 {
     for (CBCharacteristic *characteristic in service.characteristics) {
-        WPLog(@"发现特征：%@", characteristic.UUID);
+        
         ///配网服务
         if ([service.UUID isEqual:[CBUUID UUIDWithString:UUID_NETWORK_SERVICE]]) {
+            WPLog(@"发现配网特征：%@", characteristic.UUID);
             if ([characteristic.UUID isEqual:[CBUUID UUIDWithString:UUID_NETWORK_WRITE_CHAR]]) {
                 self.writeCharacteristic = characteristic;
                 [self sendHandshakeData];
@@ -247,7 +262,13 @@ didDiscoverCharacteristicsForService:(CBService *)service
         }
         ///普通服务
         else if ([service.UUID isEqual:[CBUUID UUIDWithString:UUID_COMMUNICATION_SERVICE]]){
-            
+            WPLog(@"发现普通特征：%@", characteristic.UUID);
+            if ([characteristic.UUID isEqual:[CBUUID UUIDWithString:UUID_COMMUNICATION_WRITE_CHAR]]) {
+                self.writeCharacteristic = characteristic;
+                [self sendHeartData];
+            }else if([characteristic.UUID isEqual:[CBUUID UUIDWithString:UUID_COMMUNICATION_READ_CHAR]]) {
+                self.readCharacteristic = characteristic;
+            }
         }
     }
 }
@@ -487,6 +508,51 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     [self writeData:networkPduData toCharacteristic:self.writeCharacteristic];
     WPLog(@"✅ 配网数据已发送，长度：%lu字节", (unsigned long)networkPduData.length);
 }
+
+
+/// 发送心跳数据
+- (void)sendHeartData
+{
+    if (!self.writeCharacteristic) {
+        WPLog(@"❌ 写入特征值未初始化，无法发送数据");
+        return;
+    }
+
+    WPCryptoKeyPair *keyPair = [WPCryptoUtil generateKeyPair];
+    if (!keyPair) {
+        WPLog(@"❌ 生成密钥对失败");
+        return;
+    }
+
+    WPLog(@"✅ 私钥（Base64）：%@", [keyPair.privateKey base64EncodedStringWithOptions:0]);
+    WPLog(@"✅ 公钥（Base64）：%@", [keyPair.publicKey base64EncodedStringWithOptions:0]);
+
+    NSString *pubKeyBase64Str = [keyPair.publicKey base64EncodedStringWithOptions:0];
+    NSDictionary *params = @{
+        @"method": @"request_connection",
+        @"value": pubKeyBase64Str,
+        @"pcode": @"359762",
+        @"length": @(pubKeyBase64Str.length)
+    };
+
+    NSJSONWritingOptions options = NSJSONWritingWithoutEscapingSlashes;
+    NSError *error = nil;
+    NSData *paramsData = [NSJSONSerialization dataWithJSONObject:params
+                                                           options:options
+                                                             error:&error];
+    if (error) {
+        WPLog(@"❌ 构造握手数据失败：%@", error.localizedDescription);
+        return;
+    }
+
+    NSData *networkPduData = [WPParseDataUtil packNetworkPduWithJson:[[NSString alloc] initWithData:paramsData encoding:NSUTF8StringEncoding]
+                                                              opcode:0x84
+                                                     identification:0x01];
+
+    [self writeData:networkPduData toCharacteristic:self.writeCharacteristic];
+    WPLog(@"✅ 握手数据已发送，长度：%lu字节", (unsigned long)networkPduData.length);
+}
+
 
 ///处理外设返回的数据
 - (void)handlePeripheralResponse:(NSDictionary *)responseDict

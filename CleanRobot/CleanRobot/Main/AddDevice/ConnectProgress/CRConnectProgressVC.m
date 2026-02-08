@@ -83,6 +83,7 @@
 #pragma CRConnectDeviceViewDelegate
 - (void)crConnectDeviceViewDelegateWithStartClick
 {
+    [self.bluetoothUtil stopScan];
     [self.navigationController popToRootViewControllerAnimated:YES];
 }
 

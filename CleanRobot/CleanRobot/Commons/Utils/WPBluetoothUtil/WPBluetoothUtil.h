@@ -33,7 +33,7 @@ NS_ASSUME_NONNULL_BEGIN
 + (instancetype)sharedUtil;
 ///检测蓝牙的状态
 ///type  1表示握手/配网模式  2表示普通模式
-- (void)checkBluetoothWithType:(NSInteger)type;
+- (void)checkBluetoothWithType:(NSInteger)type deviceSN:(NSString*)deviceSN;
 - (void)stopScan;
 - (void)connectDeviceWithPeripheral:(CBPeripheral *)peripheral;
 - (void)setDeviceWifiWithPeripheral:(CBPeripheral *)peripheral did:(NSString*)did wifiSSId:(NSString*)wifiSSId wifiPwd:(NSString*)wifiPwd uid:(NSString*)uid;
