@@ -24,6 +24,7 @@
 }
 @property (nonatomic, strong) CBCentralManager *centralManager;
 @property (nonatomic, strong) CBPeripheral *connectedPeripheral;
+@property (nonatomic, strong) NSMutableArray *deviceArr;
 @property (nonatomic, strong) CBCharacteristic *writeCharacteristic;
 @property (nonatomic, strong) CBCharacteristic *readCharacteristic;
 
@@ -62,6 +63,7 @@
 - (void)checkBluetoothWithType:(NSInteger)type
 {
     _type = type;
+    self.deviceArr = [NSMutableArray array];
     if (_managerState != CBManagerStatePoweredOn) {
         [self showBluetoothSettingTip];
     }else{
@@ -76,6 +78,7 @@
     self.writeCharacteristic = nil;
     self.readCharacteristic = nil;
     self->_isScanning = YES;
+    [self.deviceArr removeAllObjects];
     if (type == 1) {
         [self.centralManager scanForPeripheralsWithServices:@[[CBUUID UUIDWithString:UUID_NETWORK_SERVICE]] options:nil];
     }else{
@@ -159,7 +162,6 @@
     WPLog(@"发现设备：%@ - RSSI: %@ - advertisementData: %@", peripheral.name, RSSI, advertisementData);
 
     NSDictionary<CBUUID *, NSData *> *advData = [WPBluetoothUtil parseServiceDataFromAdvertisementData:advertisementData];
-    NSMutableArray *deviceArr = [NSMutableArray array];
     if (advData.count > 0) {
         for (CBUUID *uuid in advData) {
             NSData *data = advData[uuid];
@@ -167,18 +169,22 @@
             NSString *advDataStr = [[NSString alloc] initWithData:data encoding:NSASCIIStringEncoding];
             WPLog(@"advDataStr-----%@", advDataStr);
             if (WPStrIsNotEmpty(advDataStr)) {
-                if ([advDataStr containsString:@"blk"]) {
-                    NSDictionary *device = @{
-                        @"deviceName": advDataStr,
-                        @"peripheral": peripheral
-                    };
-                    [deviceArr addObject:device];
+                if ([advDataStr containsString:@"blk"] && advertisementData[@"kCBAdvDataLocalName"]!=nil) {
+                    NSArray *strArr = [advDataStr componentsSeparatedByString:@"-"];
+                    if (strArr.count > 2) {
+                        NSDictionary *device = @{
+                            @"deviceName": advertisementData[@"kCBAdvDataLocalName"]==nil?@"":advertisementData[@"kCBAdvDataLocalName"],
+                            @"deviceServiceName": advDataStr,
+                            @"peripheral": peripheral
+                        };
+                        [self.deviceArr addObject:device];
+                    }
                 }
             }
         }
-        if (deviceArr.count > 0) {
+        if (self.deviceArr.count > 0) {
             if ([self.delegate respondsToSelector:@selector(wpBluetoothUtilDelegateWithScanDevices:)]) {
-                [self.delegate wpBluetoothUtilDelegateWithScanDevices:deviceArr];
+                [self.delegate wpBluetoothUtilDelegateWithScanDevices:self.deviceArr];
             }
         }
     }
@@ -486,7 +492,7 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
         }
     }else if([method isEqualToString:@"response_router"]) {
         BOOL isSuccess = NO;
-        if ([code isEqualToString:@"0"]) {
+        if ([code isEqual:@(0)]) {
             WPLog(@"✅ 配网成功！");
             isSuccess = YES;
         } else {

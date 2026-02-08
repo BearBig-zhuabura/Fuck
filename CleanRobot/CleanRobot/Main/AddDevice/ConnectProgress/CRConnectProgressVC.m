@@ -88,8 +88,12 @@
 
 - (void)crConnectDeviceViewDelegateWithTryAgainClick
 {
-    CRConnectDeviceVC *vc = [CRConnectDeviceVC new];
-    [self.navigationController popToViewController:vc animated:YES];
+    for (WPBaseViewController *vc in self.navigationController.viewControllers) {
+        if ([vc isKindOfClass:[CRConnectDeviceVC class]]) {
+            [self.navigationController popToViewController:vc animated:YES];
+            break;
+        }
+    }
 }
 
 #pragma mark - Event Response
@@ -117,7 +121,7 @@
         @"BluetoothDid": did
     };
     [CRUserApiManager doGetQueryDeviceBindingStatusWithParameters:params result:^(NSString * _Nonnull resultCode) {
-        if ([resultCode isEqual:@0]) {
+        if ([resultCode isEqualToString:@"1"]) {
             [self.connectDeviceView configViewWithText:@"60%" desc:@"Connecting to wifi..." isConnectSuccess:YES isHiddenBtn:YES];
             [self setDeviceWifi];
         }else{
@@ -141,12 +145,12 @@
     NSDictionary *params = @{
         @"BluetoothDid": _deviceId,
         @"MacAddress": self.wifiBSSID,
-        @"DeviceName": self.device[@"title"],
+        @"DeviceName": self.device[@"deviceName"],
         @"DeviceType": @(0),
-        @"BluetoothSN": @""
+        @"BluetoothSN": self.device[@"deviceName"],
       };
     [CRUserApiManager doBindBluetoothDeviceWithParameters:params result:^(NSString * _Nonnull resultCode) {
-        if ([resultCode isEqual:@0]) {
+        if ([resultCode isEqualToString:@"1"]) {
             [self.connectDeviceView configViewWithText:@"100%" desc:@"Connect success" isConnectSuccess:YES isHiddenBtn:NO];
         }else{
             [self.connectDeviceView configViewWithText:NSLocalizedString(@"connectionFailed", nil) desc:@"" isConnectSuccess:NO isHiddenBtn:NO];
