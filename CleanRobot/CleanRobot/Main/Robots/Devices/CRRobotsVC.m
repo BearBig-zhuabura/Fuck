@@ -104,12 +104,11 @@
 
 
 #pragma CRDevicesViewDelegate
-- (void)crDevicesViewDelegateWithDeviceName:(NSString *)deviceName deviceId:(NSString *)deviceId
+- (void)crDevicesViewDelegateWithModel:(CRDeviceItemModel *)model
 {
-    CRDeviceInfoVC *infoVC = [CRDeviceInfoVC new];
-    infoVC.deviceName = deviceName;
-    infoVC.deviceId = deviceId;
-    [self.navigationController pushViewController:infoVC animated:YES];
+    CRDeviceInfoVC *vc = [CRDeviceInfoVC new];
+    vc.model = model;
+    [self.navigationController pushViewController:vc animated:YES];
 }
 
 #pragma mark - Event Response

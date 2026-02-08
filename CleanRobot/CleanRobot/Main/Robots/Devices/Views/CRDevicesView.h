@@ -6,8 +6,11 @@
 //
 
 #import <UIKit/UIKit.h>
+
+@class CRDeviceItemModel;
+
 @protocol CRDevicesViewDelegate <NSObject>
-- (void)crDevicesViewDelegateWithDeviceName:(NSString*)deviceName deviceId:(NSString*)deviceId;
+- (void)crDevicesViewDelegateWithModel:(CRDeviceItemModel*)model;
 @end
 
 

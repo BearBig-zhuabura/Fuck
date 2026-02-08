@@ -68,8 +68,9 @@
 - (void)handleTap
 {
     WPLog(@"self.pageControl.currentPage---->%ld",(long)self.pageControl.currentPage);
-    if ([self.delegate respondsToSelector:@selector(crDevicesViewDelegateWithDeviceName:deviceId:)]) {
-        [self.delegate crDevicesViewDelegateWithDeviceName:@"" deviceId:@""];
+    CRDeviceItemModel *model = self.dataArr[self.pageControl.currentPage];
+    if ([self.delegate respondsToSelector:@selector(crDevicesViewDelegateWithModel:)]) {
+        [self.delegate crDevicesViewDelegateWithModel:model];
     }
 }
 
@@ -86,8 +87,10 @@
     self.scrollView.contentSize = CGSizeMake((Screen_W-20)*self.dataArr.count, 440);
     self.pageControl.numberOfPages = (int)self.dataArr.count;
     for (int i = 0; i<self.dataArr.count; i++) {
+        CRDeviceItemModel *model = self.dataArr[i];
         CRDeviceItemCardView *itemCardView = [[CRDeviceItemCardView alloc]initWithFrame:CGRectMake((Screen_W-20)*i, 0, Screen_W-20, 440)];
         itemCardView.tag = 10000+i;
+        [itemCardView configViewWithModel:model];
         [self.scrollView addSubview:itemCardView];
     }
 }

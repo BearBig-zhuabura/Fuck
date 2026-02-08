@@ -17,6 +17,8 @@
 #import "CRDeviceInfoView.h"
 #import "CRDeviceWorkTimeAndAreaView.h"
 #import "CRDeviceItemsView.h"
+#import "CRDeviceItemModel.h"
+#import "CRUserApiManager.h"
 @interface CRDeviceMoreVC ()<CRDeviceInfoViewDelegate,CRDeviceItemsViewDelegate>
 @property(nonatomic, strong)CRDeviceInfoView *deviceInfoView;
 @property(nonatomic, strong)CRDeviceWorkTimeAndAreaView *timeAndAreaView;
@@ -138,11 +140,26 @@
 
 - (void)opClick
 {
-    
+    [UIAlertController wp_alertAviewWithTarget:self andAlertTitle:@"UnBind Tips" andMessage:@"Are you sure you want to unbind the device？" andDefaultActionTitle:NSLocalizedString(@"confirm", nil) dHandler:^(UIAlertAction * _Nonnull action) {
+        [self unBindDevice];
+    } andCancelActionTitle:NSLocalizedString(@"cancel", nil) cHandler:^(UIAlertAction * _Nonnull action) {
+        
+    } completion:^{
+        
+    }];
 }
 
 #pragma mark - Network Requests
-
+- (void)unBindDevice
+{
+    NSDictionary *params = @{@"did": [NSString stringWithFormat:@"%@",self.model.BluetoothDid]};
+    [CRUserApiManager doUnbindBluetoothDeviceWithParameters:params result:^(NSString * _Nonnull resultCode) {
+        if ([resultCode isEqualToString:@"1"]) {
+            [MBProgressHUD showTips: NSLocalizedString(@"unBind", nil)];
+            [self.navigationController popToRootViewControllerAnimated:YES];
+        }
+    }];
+}
 
 #pragma mark - Public Methods
 

@@ -18,6 +18,9 @@
 #import "WPSegmentedControl.h"
 #import "WPDynamicDrawView.h"
 #import "WPRippleView.h"
+
+#import "CRDeviceItemModel.h"
+
 @interface CRDeviceInfoVC ()
 @property(nonatomic, strong)CRDeviceStatesView *statesView;
 @property(nonatomic, strong)CRNoDeviceView *noDeviceView;
@@ -32,7 +35,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = self.deviceName;
+    self.navigationItem.title = self.model.DeviceName;
     [self setNav];
     [self setSubView];
 }
@@ -158,6 +161,7 @@
 - (void)moreClick
 {
     CRDeviceMoreVC *vc = [CRDeviceMoreVC new];
+    vc.model = self.model;
     [self.navigationController pushViewController:vc animated:YES];
 }
 

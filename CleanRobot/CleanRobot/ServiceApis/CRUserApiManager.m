@@ -90,7 +90,7 @@
 
 + (void)doUnbindBluetoothDeviceWithParameters:(id)parameters result:(void (^)(NSString * _Nonnull))result
 {
-    [[WPNetworkUtil sharedInstance]requestWithMethod:WPNetworkRequestMethodPOST url:@"/mart/User/UnbindBluetoothDevice" parameters:parameters isNeedToken:YES isNeedLoading:YES success:^(id  _Nonnull responseObject) {
+    [[WPNetworkUtil sharedInstance]requestWithMethod:WPNetworkRequestMethodPOST url:[NSString stringWithFormat:@"/mart/User/UnbindBluetoothDevice?did=%@",parameters[@"did"]] parameters:@{} isNeedToken:YES isNeedLoading:YES success:^(id  _Nonnull responseObject) {
         if ([responseObject[@"Code"] isEqual:@(200)]) {
             result(@"1");
         }else{
