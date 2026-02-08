@@ -13,11 +13,12 @@
 #import "CRDevicesEmptyView.h"
 #import "WPBluetoothUtil.h"
 #import "CRUserApiManager.h"
-
+#import "CRDeviceItemModel.h"
 
 @interface CRRobotsVC ()<CRDevicesEmptyViewDelegate,CRDevicesViewDelegate>
 @property(nonatomic, strong)CRDevicesEmptyView *devicesEmptyView;
 @property(nonatomic, strong)CRDevicesView *devicesView;
+@property(nonatomic, strong)NSMutableArray *mData;
 @end
 
 @implementation CRRobotsVC
@@ -127,9 +128,12 @@
 {
     [CRUserApiManager doGetGetBindListByMartUserIDResult:^(NSArray * _Nonnull data, NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"] && WPArrIsNotEmpty(data)) {
+            NSArray *tempArr = [CRDeviceItemModel mj_objectArrayWithKeyValuesArray:data];
+            [self.mData removeAllObjects];
+            [self.mData addObjectsFromArray:tempArr];
             self.devicesEmptyView.hidden = YES;
             self.devicesView.hidden = NO;
-            [self.devicesView configViewWithData:data];
+            [self.devicesView configViewWithData:tempArr];
         }else{
             self.devicesEmptyView.hidden = NO;
             self.devicesView.hidden = YES;
@@ -165,6 +169,14 @@
         _devicesView.delegate = self;
     }
     return _devicesView;
+}
+
+- (NSMutableArray*)mData
+{
+    if (!_mData) {
+        _mData = [NSMutableArray array];
+    }
+    return _mData;
 }
 
 @end

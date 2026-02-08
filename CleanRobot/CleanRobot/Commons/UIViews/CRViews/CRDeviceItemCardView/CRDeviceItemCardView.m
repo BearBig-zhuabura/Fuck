@@ -7,6 +7,7 @@
 
 #import "CRDeviceItemCardView.h"
 #import "CRCommonViews.h"
+#import "CRDeviceItemModel.h"
 @interface CRDeviceItemCardView()
 @property(nonatomic, strong)UILabel *nameLabel;
 @property(nonatomic, strong)UILabel *statesLabel;
@@ -129,8 +130,9 @@
 
 
 #pragma mark - Public Methods
-- (void)configView
+- (void)configViewWithModel:(CRDeviceItemModel*)model
 {
+    self.nameLabel.text = model.DeviceName;
     
 }
 

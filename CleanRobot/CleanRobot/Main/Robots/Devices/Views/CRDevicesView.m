@@ -8,6 +8,7 @@
 #import "CRDevicesView.h"
 #import "CRDeviceItemCardView.h"
 #import "WPPageControl.h"
+#import "CRDeviceItemModel.h"
 @interface CRDevicesView()<UIScrollViewDelegate>
 @property(nonatomic, strong)UIScrollView *scrollView;
 @property(nonatomic, strong)WPPageControl *pageControl;
