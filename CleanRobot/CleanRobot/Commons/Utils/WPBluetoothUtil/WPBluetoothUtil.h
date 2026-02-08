@@ -25,6 +25,10 @@ NS_ASSUME_NONNULL_BEGIN
 ///发送配网数据是否成功
 - (void)wpBluetoothUtilDelegateWithSendSetWifiDataSuccess:(BOOL)isSuccess;
 
+
+///设备基本信息
+- (void)wpBluetoothUtilDelegateWithDeviceBaseInfo:(NSDictionary*)data;
+
 @end
 
 @interface WPBluetoothUtil : NSObject

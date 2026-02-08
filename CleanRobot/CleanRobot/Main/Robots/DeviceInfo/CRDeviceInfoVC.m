@@ -156,7 +156,10 @@
 #pragma mark - Custom Delegate
 
 #pragma WPBluetoothUtilDelegate
-
+- (void)wpBluetoothUtilDelegateWithDeviceBaseInfo:(NSDictionary *)data
+{
+    [self.statesView configViewWithData:data];
+}
 
 #pragma mark - Event Response
 - (void)alarmClick

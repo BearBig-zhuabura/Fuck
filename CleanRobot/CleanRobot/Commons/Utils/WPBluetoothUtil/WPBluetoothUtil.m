@@ -14,6 +14,7 @@
 #define UUID_NETWORK_SERVICE          @"0000fd32-0000-1000-8000-00805f9b34fb"
 #define UUID_NETWORK_READ_CHAR        @"00002a02-0000-1000-8000-00805f9b34fb"
 #define UUID_NETWORK_WRITE_CHAR       @"00002a03-0000-1000-8000-00805f9b34fb"
+
 #define UUID_COMMUNICATION_SERVICE    @"00000004-164c-4b74-bd43-4372ea5dba32"
 #define UUID_COMMUNICATION_WRITE_CHAR @"00000001-164c-4b74-bd43-4372ea5dba32"
 #define UUID_COMMUNICATION_READ_CHAR  @"00000003-164c-4b74-bd43-4372ea5dba32"
@@ -24,6 +25,7 @@
     NSInteger _type; //1 配网模式  2 普通模式
     NSString *_deviceSN; //已绑定设备的SN 普通模式 做匹配作用
     BOOL _isScanning;
+    NSTimer *_heartbeatTimer; //心跳定时器
 }
 @property (nonatomic, strong) CBCentralManager *centralManager;
 @property (nonatomic, strong) CBPeripheral *connectedPeripheral;
@@ -62,7 +64,8 @@
 }
 
 #pragma mark - 公开方法
-/// 检测蓝牙状态
+#pragma 检测蓝牙状态
+///deviceSN  当为普通模式时 使用设备的sn比对连接设备
 - (void)checkBluetoothWithType:(NSInteger)type deviceSN:(NSString *)deviceSN
 {
     _type = type;
@@ -70,6 +73,7 @@
         _deviceSN = deviceSN;
     }
     self.deviceArr = [NSMutableArray array];
+    [self stopHeartbeatTimer];
     if (_managerState != CBManagerStatePoweredOn) {
         [self showBluetoothSettingTip];
     }else{
@@ -77,7 +81,7 @@
     }
 }
 
-///开始扫描设备
+#pragma 开始扫描设备
 - (void)startScanWithType:(NSInteger)type
 {
     self.connectedPeripheral = nil;
@@ -86,38 +90,42 @@
     self->_isScanning = YES;
     [self.deviceArr removeAllObjects];
     if (type == 1) {
+        WPLog(@"扫描设备-配网模式");
         [self.centralManager scanForPeripheralsWithServices:@[[CBUUID UUIDWithString:UUID_NETWORK_SERVICE]] options:nil];
     }else{
-        [self.centralManager scanForPeripheralsWithServices:@[[CBUUID UUIDWithString:UUID_COMMUNICATION_SERVICE]] options:nil];
+        WPLog(@"扫描设备-普通模式");
+        [self.centralManager scanForPeripheralsWithServices:nil options:nil];
     }
     
 }
-///停止扫描
+
+#pragma 停止扫描
 - (void)stopScan
 {
     [self.centralManager stopScan];
     self->_isScanning = NO;
     WPLog(@"蓝牙扫描已停止");
 }
-///连接设备
+
+#pragma 握手时连接设备
 - (void)connectDeviceWithPeripheral:(CBPeripheral *)peripheral
 {
-    [self.centralManager stopScan];
+    [self stopScan];
     self.connectedPeripheral = peripheral;
     self.connectedPeripheral.delegate = self;
     [self.centralManager connectPeripheral:peripheral options:nil];
 }
 
-///设置wifi
+#pragma 配网时连接设备
 - (void)setDeviceWifiWithPeripheral:(CBPeripheral *)peripheral did:(NSString*)did wifiSSId:(NSString*)wifiSSId wifiPwd:(NSString*)wifiPwd uid:(NSString*)uid
 {
+    [self stopScan];
     self.connectedPeripheral = peripheral;
     self.connectedPeripheral.delegate = self;
     [self sendSetWiFiDataWithSSID:wifiSSId pwd:wifiPwd did: did uid: uid];
 }
 
-
-///写入数据给外设
+#pragma 写入数据给外设
 - (void)writeData:(NSData *)data toCharacteristic:(CBCharacteristic *)characteristic
 {
     [self.connectedPeripheral writeValue:data
@@ -126,7 +134,7 @@
 }
 
 #pragma mark - CBCentralManagerDelegate
-
+#pragma 蓝牙状态
 - (void)centralManagerDidUpdateState:(CBCentralManager *)central
 {
     //记录一下当前中心管理器连接状态
@@ -159,6 +167,8 @@
     }
 }
 
+
+#pragma 发现设备
 - (void)centralManager:(CBCentralManager *)central
  didDiscoverPeripheral:(CBPeripheral *)peripheral
      advertisementData:(NSDictionary<NSString *, id> *)advertisementData
@@ -176,7 +186,7 @@
         if (advData.count > 0) {
             for (CBUUID *uuid in advData) {
                 NSData *data = advData[uuid];
-                WPLog(@"UUID: %@, Data: %@", uuid, [self hexStringFromData:data]);
+                WPLog(@"UUID: %@, Data: %@", uuid, [WPParseDataUtil bytesToHex:data]);
                 NSString *advDataStr = [[NSString alloc] initWithData:data encoding:NSASCIIStringEncoding];
                 WPLog(@"advDataStr-----%@", advDataStr);
                 if (WPStrIsNotEmpty(advDataStr)) {
@@ -184,14 +194,28 @@
                         NSArray *strArr = [advDataStr componentsSeparatedByString:@"-"];
                         
                         if (strArr.count > 2) {
-                            NSString *macAddr = [self formatMacCodeToStandard:strArr.lastObject];
-                            NSDictionary *device = @{
-                                @"deviceName": advertisementData[@"kCBAdvDataLocalName"]==nil?@"":advertisementData[@"kCBAdvDataLocalName"],
-                                @"deviceServiceName": advDataStr,
-                                @"macAddress": macAddr,
-                                @"peripheral": peripheral
-                            };
-                            [self.deviceArr addObject:device];
+                            //获取设备名称
+                            NSString *deviceName = advertisementData[@"kCBAdvDataLocalName"] ?: @"";
+                            //检查数组中是否已存在同名设备
+                            BOOL isDeviceExisted = NO;
+                            for (NSDictionary *existDevice in self.deviceArr) {
+                                NSString *existDeviceName = existDevice[@"deviceName"] ?: @"";
+                                if ([existDeviceName isEqualToString:deviceName]) {
+                                    isDeviceExisted = YES;
+                                    break;
+                                }
+                            }
+                            //仅当设备不存在时才添加
+                            if (!isDeviceExisted) {
+                                NSString *macAddr = [self formatMacCodeToStandard:strArr.lastObject];
+                                NSDictionary *device = @{
+                                    @"deviceName": deviceName,
+                                    @"deviceServiceName": advDataStr,
+                                    @"macAddress": macAddr,
+                                    @"peripheral": peripheral
+                                };
+                                [self.deviceArr addObject:device];
+                            }
                         }
                     }
                 }
@@ -206,6 +230,7 @@
     
 }
 
+#pragma 已连接设备
 - (void)centralManager:(CBCentralManager *)central didConnectPeripheral:(CBPeripheral *)peripheral
 {
     WPLog(@"已连接设备：%@", peripheral.name);
@@ -223,8 +248,10 @@
 }
 
 #pragma mark - CBPeripheralDelegate
+#pragma 发现服务
 - (void)peripheral:(CBPeripheral *)peripheral didDiscoverServices:(NSError *)error
 {
+    WPLog(@"发现服务：%@", peripheral.name);
     for (CBService *service in peripheral.services) {
         ///配网服务
         if ([service.UUID isEqual:[CBUUID UUIDWithString:UUID_NETWORK_SERVICE]]) {
@@ -239,11 +266,17 @@
         ///普通服务
         else if ([service.UUID isEqual:[CBUUID UUIDWithString:UUID_COMMUNICATION_SERVICE]]) {
             WPLog(@"发现普通服务：%@", service.UUID);
+            NSArray *targetChars = @[
+                [CBUUID UUIDWithString:UUID_COMMUNICATION_READ_CHAR],
+                [CBUUID UUIDWithString:UUID_COMMUNICATION_WRITE_CHAR]
+            ];
+            [peripheral discoverCharacteristics:targetChars forService:service];
             break;
         }
     }
 }
 
+#pragma 发现特征
 - (void)peripheral:(CBPeripheral *)peripheral
 didDiscoverCharacteristicsForService:(CBService *)service
              error:(NSError *)error
@@ -263,9 +296,10 @@ didDiscoverCharacteristicsForService:(CBService *)service
         ///普通服务
         else if ([service.UUID isEqual:[CBUUID UUIDWithString:UUID_COMMUNICATION_SERVICE]]){
             WPLog(@"发现普通特征：%@", characteristic.UUID);
+            [self.connectedPeripheral setNotifyValue:YES forCharacteristic:characteristic];
             if ([characteristic.UUID isEqual:[CBUUID UUIDWithString:UUID_COMMUNICATION_WRITE_CHAR]]) {
                 self.writeCharacteristic = characteristic;
-                [self sendHeartData];
+                [self startHeartbeatTimer];
             }else if([characteristic.UUID isEqual:[CBUUID UUIDWithString:UUID_COMMUNICATION_READ_CHAR]]) {
                 self.readCharacteristic = characteristic;
             }
@@ -273,6 +307,7 @@ didDiscoverCharacteristicsForService:(CBService *)service
     }
 }
 
+#pragma 写入数据回调
 - (void)peripheral:(CBPeripheral *)peripheral
 didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
              error:(NSError *)error
@@ -285,45 +320,66 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     }
 }
 
+#pragma 接受数据回调
 - (void)peripheral:(CBPeripheral *)peripheral
  didUpdateValueForCharacteristic:(CBCharacteristic *)characteristic
              error:(NSError *)error
 {
-
     if (error) {
-            WPLog(@"❌ 接收外设数据失败：%@", error.localizedDescription);
-            return;
-        }
-
+        WPLog(@"❌ 接收外设数据失败：%@", error.localizedDescription);
+        return;
+    }
+    
+    ///配网模式
     if ([characteristic.UUID isEqual:[CBUUID UUIDWithString:UUID_NETWORK_READ_CHAR]]) {
         NSData *receivedData = characteristic.value;
         if (!receivedData || receivedData.length == 0) {
-            WPLog(@"⚠️ 接收到空数据");
+            WPLog(@"⚠️ 接收到配网空数据");
             return;
         }
 
-        NSString *hexStr = [WPParseDataUtil transDataToHexString:receivedData];
-        WPLog(@"✅ 接收到外设原始数据：");
-        WPLog(@"   16进制：%@", hexStr);
+        NSString *hexStr = [WPParseDataUtil bytesToHex:receivedData];
+        WPLog(@"✅ 接收到配网原始16进制字符串数据：%@", hexStr);
 
         NSData *validJsonData = [self extractValidJsonDataFromRawData:receivedData];
         if (!validJsonData) {
-            WPLog(@"❌ 提取有效JSON数据失败");
+            WPLog(@"❌ 提取配网有效JSON数据失败");
+            return;
+        }
+        ///转成字典
+        NSError *jsonerror = nil;
+        NSDictionary *networkRes = [NSJSONSerialization JSONObjectWithData:validJsonData
+                                                             options:NSJSONReadingMutableContainers
+                                                               error:&jsonerror];
+        if (networkRes) {
+            WPLog(@"✅ 配网JSON解析成功：%@", networkRes);
+            [self handlePeripheralResponse:networkRes];
+        }
+    }
+    ///普通模式
+    else if([characteristic.UUID isEqual:[CBUUID UUIDWithString:UUID_COMMUNICATION_READ_CHAR]]){
+        NSData *receivedData = characteristic.value;
+        if (!receivedData || receivedData.length == 0) {
+            WPLog(@"⚠️ 接收到普通模式空数据");
             return;
         }
 
-        NSString *jsonStr = [[NSString alloc] initWithData:validJsonData encoding:NSUTF8StringEncoding];
-        WPLog(@"✅ 提取的有效JSON字符串：%@", jsonStr ?: @"无法解析为UTF8");
-
-        NSDictionary *responseDict = [self parseJsonDataToDict:validJsonData];
-        if (responseDict) {
-            WPLog(@"🎉 JSON解析成功：%@", responseDict);
-            [self handlePeripheralResponse:responseDict];
+        NSString *hexStr = [WPParseDataUtil bytesToHex:receivedData];
+        WPLog(@"✅ 接收到普通模式原始16进制字符串数据：%@", hexStr);
+        NSDictionary *infoRes = [self parseDeviceStatusFromHexString: hexStr];
+        
+        if (infoRes) {
+            WPLog(@"✅ 普通模式提取的有效JSON：%@", infoRes);
+            if ([self.delegate respondsToSelector:@selector(wpBluetoothUtilDelegateWithDeviceBaseInfo:)]) {
+                [self.delegate wpBluetoothUtilDelegateWithDeviceBaseInfo:infoRes];
+            }
         }
     }
 }
 
+
 #pragma mark - 私有方法
+///======================蓝牙连接设置开始========================
 ///蓝牙连接提示
 - (void)showBluetoothSettingTip
 {
@@ -360,6 +416,8 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     }
 }
 
+///======================蓝牙连接设置结束========================
+
 ///解析扫描到的蓝牙设备advertisementData 里面的信息
 + (NSDictionary<CBUUID *, NSData *> *)parseServiceDataFromAdvertisementData:(NSDictionary<NSString *, id> *)advertisementData
 {
@@ -375,16 +433,18 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     return (NSDictionary<CBUUID *, NSData *> *)serviceData;
 }
 
-+ (NSData * _Nullable)serviceDataForUUID:(CBUUID *)serviceUUID
-                      fromAdvertisementData:(NSDictionary<NSString *, id> *)advertisementData
-{
-    if (!serviceUUID || !advertisementData) {
-        return nil;
-    }
+//+ (NSData * _Nullable)serviceDataForUUID:(CBUUID *)serviceUUID
+//                      fromAdvertisementData:(NSDictionary<NSString *, id> *)advertisementData
+//{
+//    if (!serviceUUID || !advertisementData) {
+//        return nil;
+//    }
+//
+//    NSDictionary<CBUUID *, NSData *> *serviceDataDict = [self parseServiceDataFromAdvertisementData:advertisementData];
+//    return serviceDataDict[serviceUUID];
+//}
 
-    NSDictionary<CBUUID *, NSData *> *serviceDataDict = [self parseServiceDataFromAdvertisementData:advertisementData];
-    return serviceDataDict[serviceUUID];
-}
+
 /**
  将MAC特征码格式化为标准MAC地址（如10000054 → 10:00:00:54）
  @param macCode 原始特征码
@@ -405,9 +465,23 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
             [standardMac appendString:@":"];
         }
     }
+    
+    NSArray *macSegments = [standardMac componentsSeparatedByString:@":"];
+    if (macSegments.count < 6) {
+        NSMutableArray *fullSegments = [NSMutableArray array];
+        // 补0段
+        for (NSInteger i = 0; i < 6 - macSegments.count; i++) {
+            [fullSegments addObject:@"00"];
+        }
+        // 拼接原有段
+        [fullSegments addObjectsFromArray:macSegments];
+        standardMac = [NSMutableString stringWithString:[fullSegments componentsJoinedByString:@":"]];
+    }
     return standardMac;
 }
 
+#pragma 配网
+///======================配网设置开始========================
 /// 发送握手数据
 - (void)sendHandshakeData
 {
@@ -509,51 +583,6 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     WPLog(@"✅ 配网数据已发送，长度：%lu字节", (unsigned long)networkPduData.length);
 }
 
-
-/// 发送心跳数据
-- (void)sendHeartData
-{
-    if (!self.writeCharacteristic) {
-        WPLog(@"❌ 写入特征值未初始化，无法发送数据");
-        return;
-    }
-
-    WPCryptoKeyPair *keyPair = [WPCryptoUtil generateKeyPair];
-    if (!keyPair) {
-        WPLog(@"❌ 生成密钥对失败");
-        return;
-    }
-
-    WPLog(@"✅ 私钥（Base64）：%@", [keyPair.privateKey base64EncodedStringWithOptions:0]);
-    WPLog(@"✅ 公钥（Base64）：%@", [keyPair.publicKey base64EncodedStringWithOptions:0]);
-
-    NSString *pubKeyBase64Str = [keyPair.publicKey base64EncodedStringWithOptions:0];
-    NSDictionary *params = @{
-        @"method": @"request_connection",
-        @"value": pubKeyBase64Str,
-        @"pcode": @"359762",
-        @"length": @(pubKeyBase64Str.length)
-    };
-
-    NSJSONWritingOptions options = NSJSONWritingWithoutEscapingSlashes;
-    NSError *error = nil;
-    NSData *paramsData = [NSJSONSerialization dataWithJSONObject:params
-                                                           options:options
-                                                             error:&error];
-    if (error) {
-        WPLog(@"❌ 构造握手数据失败：%@", error.localizedDescription);
-        return;
-    }
-
-    NSData *networkPduData = [WPParseDataUtil packNetworkPduWithJson:[[NSString alloc] initWithData:paramsData encoding:NSUTF8StringEncoding]
-                                                              opcode:0x84
-                                                     identification:0x01];
-
-    [self writeData:networkPduData toCharacteristic:self.writeCharacteristic];
-    WPLog(@"✅ 握手数据已发送，长度：%lu字节", (unsigned long)networkPduData.length);
-}
-
-
 ///处理外设返回的数据
 - (void)handlePeripheralResponse:(NSDictionary *)responseDict
 {
@@ -596,6 +625,7 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     }
 }
 
+///解析配网返回数据
 - (NSData * _Nullable)extractValidJsonDataFromRawData:(NSData *)rawData
 {
     if (!rawData || rawData.length < 4) {
@@ -603,11 +633,11 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
         return nil;
     }
 
-    NSString *hexStr = [WPParseDataUtil transDataToHexString:rawData];
+    NSString *hexStr = [WPParseDataUtil bytesToHex:rawData];
     WPLog(@"🔍 原始16进制数据：%@", hexStr);
 
-    NSString *startFlag = @"c0";
-    NSString *endFlag = @"b2c0";
+//    NSString *startFlag = @"c0";
+//    NSString *endFlag = @"b2c0";
     NSString *jsonStartMark = @"7b";
     NSString *jsonEndMark = @"7d";
 
@@ -636,6 +666,125 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
 
     return jsonData;
 }
+///======================配网设置结束========================
+
+#pragma mark - 心跳包管理
+///======================心跳设置开始========================
+/// 启动心跳定时器（5秒一次）
+- (void)startHeartbeatTimer
+{
+    // 先销毁已有定时器，避免重复
+    [self stopHeartbeatTimer];
+    
+    // 仅在普通模式+设备已连接时启动
+    if (_type != 2 || !self.connectedPeripheral) {
+        WPLog(@"⚠️ 非普通模式/设备未连接，不启动心跳定时器");
+        return;
+    }
+    
+    // 创建定时器（主队列，避免子线程操作蓝牙）
+    _heartbeatTimer = [NSTimer scheduledTimerWithTimeInterval:5.0
+                                                      target:self
+                                                    selector:@selector(sendHeartData)
+                                                    userInfo:nil
+                                                     repeats:YES];
+    // 加入主运行循环，确保后台也能触发
+    [[NSRunLoop mainRunLoop] addTimer:_heartbeatTimer forMode:NSRunLoopCommonModes];
+    WPLog(@"✅ 心跳定时器已启动（5秒/次）");
+}
+
+/// 停止心跳定时器
+- (void)stopHeartbeatTimer
+{
+    if (_heartbeatTimer) {
+        [_heartbeatTimer invalidate];
+        _heartbeatTimer = nil;
+        WPLog(@"🛑 心跳定时器已停止");
+    }
+}
+
+/// 发送心跳数据
+- (void)sendHeartData
+{
+    if (!self.writeCharacteristic) {
+        WPLog(@"❌ 写入特征值未初始化，无法发送数据");
+        return;
+    }
+
+    NSDictionary *params = @{
+        @"method": @"heartbeat",
+        @"value": @"",
+        @"length": @"0"
+    };
+
+    NSJSONWritingOptions options = NSJSONWritingWithoutEscapingSlashes;
+    NSError *error = nil;
+    NSData *paramsData = [NSJSONSerialization dataWithJSONObject:params
+                                                           options:options
+                                                             error:&error];
+    WPLog(@"✅ 心跳包json数据：%@", paramsData);
+    if (error) {
+        WPLog(@"❌ 构造心跳包失败：%@", error.localizedDescription);
+        return;
+    }
+
+    NSData *networkPduData = [WPParseDataUtil packTransPduForRequestWithJson:[[NSString alloc] initWithData:paramsData encoding:NSUTF8StringEncoding]
+                                                              opcode:0x84
+                                                     identification:0x01];
+    WPLog(@"✅ 心跳包Pdu数据：%@", networkPduData);
+    [self writeData:networkPduData toCharacteristic:self.writeCharacteristic];
+    WPLog(@"✅ 心跳包已发送，长度：%lu字节", (unsigned long)networkPduData.length);
+}
+///======================心跳设置结束========================
+
+
+#pragma mark - 处理外设广播数据
+///======================广播数据开始========================
+- (NSDictionary *)parseDeviceStatusFromHexString:(NSString *)hexStr
+{
+    // 数据长度是22位16进制（11字节）
+    if (!hexStr || hexStr.length < 22) {
+        return @{@"error": @"数据长度不足"};
+    }
+    
+    // 拆分16进制为字节数组
+    NSMutableArray *bytes = [NSMutableArray array];
+    for (NSInteger i = 0; i < hexStr.length; i += 2) {
+        NSRange range = NSMakeRange(i, MIN(2, hexStr.length - i));
+        NSString *byteHex = [hexStr substringWithRange:range];
+        NSScanner *scanner = [NSScanner scannerWithString:byteHex];
+        unsigned int byteVal;
+        [scanner scanHexInt:&byteVal];
+        [bytes addObject:@(byteVal)];
+    }
+    
+    NSInteger cmdType = [bytes[0] integerValue]; // 指令类型：1
+    NSInteger subCmd = [bytes[1] integerValue];  // 子指令：0
+    NSInteger workMode = [bytes[2] integerValue];// 工作模式：16
+    
+    // 解析小端序数值（下标9-10）
+    NSInteger lowByte = [bytes[9] integerValue];
+    NSInteger highByte = [bytes[10] integerValue];
+    NSInteger coreValue = highByte * 256 + lowByte;
+    NSString *battery = [NSString stringWithFormat:@"%.ld", coreValue]; // 99.6%
+    if (!WPStrIsNotEmpty(battery)) {
+        battery = @"0.0";
+    }
+    NSDictionary *data = @{
+        @"cmdType": @(cmdType),
+        @"cmdDesc": @"",
+        @"subCmd": @(subCmd),
+        @"workMode": @(workMode),
+        @"workModeDesc": workMode == 16 ? @"静音/低功耗模式" : [NSString stringWithFormat:@"未知模式(%ld)", workMode],
+        @"coreValue": @(coreValue),
+        @"battery": battery, // 电池电量（核心结论）
+        @"isNormal": @(YES), // 设备是否正常
+        @"extendData": @""
+    };
+    return data;
+}
+///======================广播数据结束========================
+
 
 - (NSData * _Nullable)dataFromHexString:(NSString *)hexString
 {
@@ -677,20 +826,20 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     return dict;
 }
 
-- (NSString *)hexStringFromData:(NSData *)data
-{
-    if (!data) {
-        return @"(null)";
-    }
-
-    NSMutableString *hexString = [NSMutableString stringWithCapacity:data.length * 2];
-    const unsigned char *bytes = data.bytes;
-
-    for (NSUInteger i = 0; i < data.length; i++) {
-        [hexString appendFormat:@"%02X ", bytes[i]];
-    }
-
-    return [hexString stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
-}
+//- (NSString *)hexStringFromData:(NSData *)data
+//{
+//    if (!data) {
+//        return @"(null)";
+//    }
+//
+//    NSMutableString *hexString = [NSMutableString stringWithCapacity:data.length * 2];
+//    const unsigned char *bytes = data.bytes;
+//
+//    for (NSUInteger i = 0; i < data.length; i++) {
+//        [hexString appendFormat:@"%02X ", bytes[i]];
+//    }
+//
+//    return [hexString stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
+//}
 
 @end

@@ -33,7 +33,7 @@
     [self addSubview:sView];
     [sView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.left.equalTo(self);
-        make.width.offset(100);
+        make.width.offset(105);
         make.height.offset(45);
     }];
     
@@ -56,7 +56,7 @@
         make.height.offset(35);
         make.bottom.equalTo(sView);
         make.left.equalTo(pImgV.mas_right).offset(5);
-        make.right.equalTo(label.mas_left).offset(-5);
+        make.right.equalTo(label.mas_left);
     }];
     [self addSubview:self.statesLabel];
     [self.statesLabel mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -79,9 +79,9 @@
 
 
 #pragma mark - Public Methods
-- (void)configView
+- (void)configViewWithData:(NSDictionary*)data
 {
-    
+    self.powerLabel.text = data[@"battery"];
 }
 
 #pragma mark - Private Methods
@@ -94,7 +94,7 @@
 - (UILabel*)statesLabel
 {
     if (!_statesLabel) {
-        _statesLabel = [CRCommonViews createTitleLabelWithText:@"· Online" textColor:Color_Theme_131F27_40 textFont:PoppinsFontMedium(FontSize14)];
+        _statesLabel = [CRCommonViews createTitleLabelWithText:@"· Offline" textColor:Color_Theme_131F27_40 textFont:PoppinsFontMedium(FontSize14)];
     }
     return _statesLabel;
 }
@@ -102,7 +102,8 @@
 - (UILabel*)powerLabel
 {
     if (!_powerLabel) {
-        _powerLabel = [CRCommonViews createTitleLabelWithText:@"87" textColor:Color_Theme_131F27 textFont:PoppinsFontMedium(FontSize44)];
+        _powerLabel = [CRCommonViews createTitleLabelWithText:@"0" textColor:Color_Theme_131F27 textFont:PoppinsFontMedium(FontSize44)];
+        _powerLabel.textAlignment = NSTextAlignmentCenter;
     }
     return _powerLabel;
 }

@@ -9,5 +9,5 @@
 
 @interface CRDeviceStatesView : UIView
 
-- (void)configView;
+- (void)configViewWithData:(NSDictionary*)data;
 @end
