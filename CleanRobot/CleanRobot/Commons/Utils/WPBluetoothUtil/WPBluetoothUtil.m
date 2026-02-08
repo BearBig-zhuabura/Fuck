@@ -636,8 +636,8 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     NSString *hexStr = [WPParseDataUtil bytesToHex:rawData];
     WPLog(@"🔍 原始16进制数据：%@", hexStr);
 
-//    NSString *startFlag = @"c0";
-//    NSString *endFlag = @"b2c0";
+    NSString *startFlag = @"c0";
+    NSString *endFlag = @"b2c0";
     NSString *jsonStartMark = @"7b";
     NSString *jsonEndMark = @"7d";
 
@@ -766,7 +766,13 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     NSInteger lowByte = [bytes[9] integerValue];
     NSInteger highByte = [bytes[10] integerValue];
     NSInteger coreValue = highByte * 256 + lowByte;
-    NSString *battery = [NSString stringWithFormat:@"%.ld", coreValue]; // 99.6%
+    NSString *coreValueStr = [NSString stringWithFormat:@"%ld", coreValue];
+    NSString *battery = coreValueStr;
+    if (coreValueStr.length > 2) {
+        CGFloat coreDValue = coreValue/10;
+        battery = [NSString stringWithFormat:@"%.f", coreDValue];
+    }
+    
     if (!WPStrIsNotEmpty(battery)) {
         battery = @"0.0";
     }

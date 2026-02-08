@@ -63,7 +63,7 @@
     const unsigned char *bytes = data.bytes;
 
     for (NSUInteger i = 0; i < data.length; i++) {
-        [hexString appendFormat:@"%02X ", bytes[i]];
+        [hexString appendFormat:@"%02x", bytes[i]];
     }
 
     return [hexString stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
