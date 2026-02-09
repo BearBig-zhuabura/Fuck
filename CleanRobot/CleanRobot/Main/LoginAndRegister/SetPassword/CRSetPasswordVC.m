@@ -184,10 +184,8 @@
 
 - (void)showAlert
 {
-    [UIAlertController wp_alertAviewWithTarget:self andAlertTitle:@"Reminder" andMessage:@"Password changed successfully. Please log in with the new password." andDefaultActionTitle:NSLocalizedString(@"loginAgain", nil) Handler:^(UIAlertAction * _Nonnull action) {
+    [WPAlertView alertWithTitle:@"Reminder" message:@"Password changed successfully. Please log in with the new password." singleButtonTitle:NSLocalizedString(@"loginAgain", nil) singleAction:^{
         [self gotoLoginPage];
-    } completion:^{
-        
     }];
 }
 

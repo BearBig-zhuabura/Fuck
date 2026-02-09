@@ -116,12 +116,13 @@
 - (void)itemTap:(UITapGestureRecognizer*)sender
 {
     if (sender.view.tag == 1003) {
-        [UIAlertController wp_alertAviewWithTarget:self andAlertTitle:@"Account Cancellation" andMessage:@"Dear user,If you confirm this request, your account will be deactivated in 7days, and your personal date will be deleted. To retract the cancellation, simply log back into the App before the deadline to cancel the process. Are you sure you want to proceed?" andDefaultActionTitle:NSLocalizedString(@"confirm", nil) dHandler:^(UIAlertAction * _Nonnull action) {
+        [WPAlertView alertWithTitle:@"Account Cancellation"
+                            message:@"Dear user,If you confirm this request, your account will be deactivated in 7days, and your personal date will be deleted. To retract the cancellation, simply log back into the App before the deadline to cancel the process. Are you sure you want to proceed?"
+                 primaryButtonTitle:NSLocalizedString(@"confirm", nil)
+               secondaryButtonTitle:NSLocalizedString(@"cancel", nil)
+                    primaryAction:^{
             [self deleteAccount];
-        } andCancelActionTitle:NSLocalizedString(@"cancel", nil) cHandler:^(UIAlertAction * _Nonnull action) {
-            
-        } completion:^{
-            
+        } secondaryAction:^{
         }];
     }else if(sender.view.tag == 1000) {
         CRRegionVC *vc = [CRRegionVC new];
@@ -146,12 +147,13 @@
 
 - (void)logoutClick
 {
-    [UIAlertController wp_alertAviewWithTarget:self andAlertTitle:@"Are you sure you want to log out?" andMessage:@"" andDefaultActionTitle:NSLocalizedString(@"logOut", nil) dHandler:^(UIAlertAction * _Nonnull action) {
+    [WPAlertView alertWithTitle:@"Are you sure you want to log out?"
+                        message:@""
+             primaryButtonTitle:NSLocalizedString(@"logOut", nil)
+           secondaryButtonTitle:NSLocalizedString(@"cancel", nil)
+                primaryAction:^{
         [self logoutAccount];
-    } andCancelActionTitle:NSLocalizedString(@"cancel", nil) cHandler:^(UIAlertAction * _Nonnull action) {
-        
-    } completion:^{
-        
+    } secondaryAction:^{
     }];
 }
 

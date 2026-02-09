@@ -56,11 +56,9 @@
 #pragma mark - Event Response
 - (void)abortClick
 {
-    [UIAlertController wp_alertAviewWithTarget:self andAlertTitle:@"Abort this task?" andMessage:@"If the task abort ,task location info will be lost. Do you want to abort and finish this task?" andDefaultActionTitle:@"Abort" dHandler:^(UIAlertAction * _Nonnull action) {
-        
-    } andCancelActionTitle:@"Cancel" cHandler:^(UIAlertAction * _Nonnull action) {
-        
-    } completion:^{
+    [WPAlertView alertWithTitle:@"Abort this task?" message:@"If the task abort ,task location info will be lost. Do you want to abort and finish this task?" primaryButtonTitle:NSLocalizedString(@"abort", nil) secondaryButtonTitle:NSLocalizedString(@"cancel", nil) primaryAction:^{
+            
+    } secondaryAction:^{
         
     }];
 }

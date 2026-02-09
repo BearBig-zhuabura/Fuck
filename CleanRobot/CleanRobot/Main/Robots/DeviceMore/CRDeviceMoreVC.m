@@ -140,11 +140,9 @@
 
 - (void)opClick
 {
-    [UIAlertController wp_alertAviewWithTarget:self andAlertTitle:@"UnBind Tips" andMessage:@"Are you sure you want to unbind the device？" andDefaultActionTitle:NSLocalizedString(@"confirm", nil) dHandler:^(UIAlertAction * _Nonnull action) {
+    [WPAlertView alertWithTitle:@"UnBind Tips" message:@"Are you sure you want to unbind the device？" primaryButtonTitle:NSLocalizedString(@"confirm", nil) secondaryButtonTitle:NSLocalizedString(@"cancel", nil) primaryAction:^{
         [self unBindDevice];
-    } andCancelActionTitle:NSLocalizedString(@"cancel", nil) cHandler:^(UIAlertAction * _Nonnull action) {
-        
-    } completion:^{
+    } secondaryAction:^{
         
     }];
 }

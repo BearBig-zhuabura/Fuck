@@ -21,5 +21,5 @@ typedef void(^CRModalSelectCompletion)(NSInteger selectedIndex, NSString *select
 + (void)showWithTitle:(NSString *)title
            dataSource:(NSArray<NSString *> *)dataSource
                 value:(NSString *)value
-           completion:(CRModalSelectCompletion)completion;
+           completion:(void(^)(NSInteger selectedIndex, NSString *selectedValue))completion;
 @end

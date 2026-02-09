@@ -42,4 +42,7 @@
 #import "WPRefreshHeader.h"
 #import "WPRefreshFooter.h"
 
+//view
+#import "WPAlertView.h"
+
 #endif /* CRPrefixHeader_h */

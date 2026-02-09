@@ -133,11 +133,9 @@
 #pragma mark - Event Response
 - (void)opClick
 {
-    [UIAlertController wp_alertAviewWithTarget:self andAlertTitle:@"Confirm Clear History ?" andMessage:@"This action will permanently delete all historical data (including task records, time/area statistics). The data cannot be recovered after deletion. Are you sure you want to proceed?" andDefaultActionTitle:@"Confirm" dHandler:^(UIAlertAction * _Nonnull action) {
-        
-    } andCancelActionTitle:@"Cancel" cHandler:^(UIAlertAction * _Nonnull action) {
-        
-    } completion:^{
+    [WPAlertView alertWithTitle:@"Confirm Clear History ?" message:@"This action will permanently delete all historical data (including task records, time/area statistics). The data cannot be recovered after deletion. Are you sure you want to proceed?" primaryButtonTitle:NSLocalizedString(@"confirm", nil) secondaryButtonTitle:NSLocalizedString(@"cancel", nil) primaryAction:^{
+            
+    } secondaryAction:^{
         
     }];
 }

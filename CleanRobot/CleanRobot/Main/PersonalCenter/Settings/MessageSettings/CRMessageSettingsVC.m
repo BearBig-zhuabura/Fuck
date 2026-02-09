@@ -228,11 +228,9 @@
     [self getNotificationAuthorizationStatusWithCompletion:^(BOOL isEnabled, NSString *statusDesc, NSInteger statusCode) {
         self.permissionSwitchBtn.enabled = isEnabled;
         if (!isEnabled) {
-            [UIAlertController wp_alertAviewWithTarget:self andAlertTitle:@"Notification Permission" andMessage:@"System notification permissions are not enabled, and you may miss important information. Please go to Settings - Allow Notifications to enable this permission" andDefaultActionTitle:@"Setting" dHandler:^(UIAlertAction * _Nonnull action) {
+            [WPAlertView alertWithTitle:@"Notification Permission" message:@"System notification permissions are not enabled, and you may miss important information. Please go to Settings - Allow Notifications to enable this permission" primaryButtonTitle:NSLocalizedString(@"setting", nil) secondaryButtonTitle:NSLocalizedString(@"cancel", nil) primaryAction:^{
                 [self openNotificationSettings];
-            } andCancelActionTitle:@"Cancel" cHandler:^(UIAlertAction * _Nonnull action) {
-                
-            } completion:^{
+            } secondaryAction:^{
                 
             }];
         }

@@ -383,22 +383,10 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
 ///蓝牙连接提示
 - (void)showBluetoothSettingTip
 {
-    UIWindow *keyWindow = nil;
-    for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
-        if ([scene isKindOfClass:[UIWindowScene class]] && scene.activationState == UISceneActivationStateForegroundActive) {
-            UIWindowScene *windowScene = (UIWindowScene *)scene;
-            if (windowScene.windows.count > 0) {
-                keyWindow = windowScene.windows.firstObject;
-                break;
-            }
-        }
-    }
-    [UIAlertController wp_alertAviewWithTarget:keyWindow.rootViewController andAlertTitle:@"Bluetooth Connection Tips" andMessage:@"Bluetooth Not Open" andDefaultActionTitle:@"Setting" dHandler:^(UIAlertAction * _Nonnull action) {
+    [WPAlertView alertWithTitle:@"Bluetooth Permission Not Authorized" message:@"Grant Bluetooth permission to complete network setup." primaryButtonTitle:NSLocalizedString(@"setting", nil) secondaryButtonTitle:NSLocalizedString(@"cancel", nil) primaryAction:^{
         [self openBluetoothSetting];
-    } andCancelActionTitle:@"Cancel" cHandler:^(UIAlertAction * _Nonnull action) {
-
-    } completion:^{
-
+    } secondaryAction:^{
+        
     }];
 }
 ///打开系统App设置

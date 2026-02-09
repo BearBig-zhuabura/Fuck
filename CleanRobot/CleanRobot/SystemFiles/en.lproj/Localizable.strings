@@ -79,6 +79,8 @@
 "start" = "Start";
 "send" = "Send";
 "loginAgain" = "Log in again";
+"setting" = "Setting";
+"abort" = "Abort";
 
 //其他
 "forgetPassword" = "Forgot Password?";
