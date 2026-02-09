@@ -38,8 +38,6 @@ typedef void(^WPAlertInputAction)(NSArray<NSString *> *inputContents);
                        message:(NSString *)message
                    inputTitles:(NSArray<NSString *> *)inputTitles
             primaryButtonTitle:(NSString *)primaryTitle
-          secondaryButtonTitle:(NSString *)secondaryTitle
-               primaryInputAction:(WPAlertInputAction)primaryAction
-             secondaryAction:(WPAlertButtonAction)secondaryAction;
+            primaryInputAction:(WPAlertInputAction)primaryAction;
 
 @end

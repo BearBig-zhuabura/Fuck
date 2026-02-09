@@ -71,9 +71,14 @@
 - (void)itemTap:(UITapGestureRecognizer*)sender
 {
     if(sender.view.tag == 1000) {
+        [WPAlertView alertWithTitle:@"Authentication" message:@"" inputTitles:@[@"Enter product SN"] primaryButtonTitle:NSLocalizedString(@"confirm", nil) primaryInputAction:^(NSArray<NSString *> *inputContents) {
+                    
+        }];
         
     }else if(sender.view.tag == 1001) {
-        
+        [WPAlertView alertWithTitle:@"Warranty" message:@"" inputTitles:@[@"Enter product SN",@"Enter order number"] primaryButtonTitle:NSLocalizedString(@"confirm", nil)  primaryInputAction:^(NSArray<NSString *> *inputContents) {
+                    
+        }];
     }
 }
 

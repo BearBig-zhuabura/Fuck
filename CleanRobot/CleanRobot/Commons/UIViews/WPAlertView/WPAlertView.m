@@ -62,16 +62,13 @@
                        message:(NSString *)message
                    inputTitles:(NSArray<NSString *> *)inputTitles
             primaryButtonTitle:(NSString *)primaryTitle
-          secondaryButtonTitle:(NSString *)secondaryTitle
                primaryInputAction:(WPAlertInputAction)primaryAction
-             secondaryAction:(WPAlertButtonAction)secondaryAction
 {
     WPAlertView *alert = [[self alloc] initWithFrame:[UIScreen mainScreen].bounds];
     alert.primaryInputAction = [primaryAction copy];
-    alert.secondaryAction = [secondaryAction copy];
     alert.inputTitles = inputTitles;
     [alert setupUIWithTitle:title message:message inputTitles:inputTitles];
-    [alert setupTwoButtonsWithPrimaryTitle:primaryTitle secondaryTitle:secondaryTitle];
+    [alert setupSingleButtonWithTitle:primaryTitle];
     [alert show];
     return alert;
 }
@@ -106,6 +103,20 @@
     self.messageLabel.numberOfLines = 0;
     [self.containerView addSubview:self.messageLabel];
     
+    // 输入框容器
+    if (inputTitles.count > 0) {
+        self.inputStackView = [[UIStackView alloc] init];
+        self.inputStackView.axis = UILayoutConstraintAxisVertical;
+        self.inputStackView.spacing = 16.0;
+        [self.containerView addSubview:self.inputStackView];
+        
+        // 创建输入框（数量与inputTitles一致）
+        self.inputFields = [NSMutableArray array];
+        for (NSString *inputTitle in inputTitles) {
+            [self addInputItemWithTitle:inputTitle];
+        }
+    }
+    
     // 按钮容器
     self.buttonStackView = [[UIStackView alloc] init];
     self.buttonStackView.axis = UILayoutConstraintAxisHorizontal;
@@ -116,8 +127,8 @@
     // Masonry布局约束
     [self.containerView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.center.equalTo(self);
-        make.leading.greaterThanOrEqualTo(self).offset(20);
-        make.trailing.lessThanOrEqualTo(self).offset(-20);
+        make.leading.equalTo(self).offset(20);
+        make.trailing.equalTo(self).offset(-20);
     }];
     
     [self.titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -131,14 +142,31 @@
         make.leading.equalTo(self.containerView).offset(20);
         make.trailing.equalTo(self.containerView).offset(-20);
     }];
-    
-    [self.buttonStackView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(self.messageLabel.mas_bottom).offset(28);
-        make.leading.equalTo(self.containerView).offset(20);
-        make.trailing.equalTo(self.containerView).offset(-20);
-        make.bottom.equalTo(self.containerView).offset(-20);
-        make.height.mas_equalTo(56);
-    }];
+    if (self.inputStackView) {
+            // 有输入框：消息Label -> 输入框容器 -> 按钮容器
+        [self.inputStackView mas_makeConstraints:^(MASConstraintMaker *make) {
+            make.top.equalTo(self.messageLabel.mas_bottom).offset(28);
+            make.leading.equalTo(self.containerView).offset(20);
+            make.trailing.equalTo(self.containerView).offset(-20);
+        }];
+        
+        [self.buttonStackView mas_makeConstraints:^(MASConstraintMaker *make) {
+            make.top.equalTo(self.inputStackView.mas_bottom).offset(28);
+            make.leading.equalTo(self.containerView).offset(20);
+            make.trailing.equalTo(self.containerView).offset(-20);
+            make.bottom.equalTo(self.containerView).offset(-20);
+            make.height.mas_equalTo(56);
+        }];
+    } else {
+        // 无输入框：消息Label -> 按钮容器
+        [self.buttonStackView mas_makeConstraints:^(MASConstraintMaker *make) {
+            make.top.equalTo(self.messageLabel.mas_bottom).offset(28);
+            make.leading.equalTo(self.containerView).offset(20);
+            make.trailing.equalTo(self.containerView).offset(-20);
+            make.bottom.equalTo(self.containerView).offset(-20);
+            make.height.mas_equalTo(56);
+        }];
+    }
 }
 
 - (UIButton *)createButtonWithTitle:(NSString *)title type:(WPAlertButtonType)type
