@@ -26,6 +26,9 @@
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         instance = [[self alloc] init];
+        instance.imagePicker = [[UIImagePickerController alloc] init];
+        instance.imagePicker.allowsEditing = NO;
+        instance.imagePicker.delegate = instance;
     });
     return instance;
 }
@@ -45,47 +48,50 @@
     
     // 根据类型添加选项
     if (type == WPImagePickerTypePhotoOnly || type == WPImagePickerTypeBoth) {
-        UIAlertAction *photoAction = [UIAlertAction actionWithTitle:@"从相册选择"
+        UIAlertAction *photoAction = [UIAlertAction actionWithTitle:@"Photo Album"
                                                              style:UIAlertActionStyleDefault
                                                            handler:^(UIAlertAction * _Nonnull action) {
-            [self requestPhotoLibraryPermissionWithCompletion:^(BOOL granted) {
-                if (granted) {
-                    [self presentPhotoPicker];
-                } else {
-                    if (self.completion) {
-                        NSError *error = [NSError errorWithDomain:@"WPImagePicker"
-                                                             code:-1
-                                                         userInfo:@{NSLocalizedDescriptionKey: @"相册权限未开启，请前往设置开启"}];
-                        self.completion(nil, error);
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [self requestPhotoLibraryPermissionWithCompletion:^(BOOL granted) {
+                    if (granted) {
+                        [self presentPhotoPicker];
+                    } else {
+                        if (self.completion) {
+                            NSError *error = [NSError errorWithDomain:@"WPImagePicker"
+                                                                 code:-1
+                                                             userInfo:@{NSLocalizedDescriptionKey: @"相册权限未开启，请前往设置开启"}];
+                            self.completion(nil, error);
+                        }
                     }
-                }
-            }];
+                }];
+            });
         }];
         [alertController addAction:photoAction];
     }
     
     if (type == WPImagePickerTypeCameraOnly || type == WPImagePickerTypeBoth) {
-        UIAlertAction *cameraAction = [UIAlertAction actionWithTitle:@"拍摄照片"
+        UIAlertAction *cameraAction = [UIAlertAction actionWithTitle:@"Take Photo"
                                                              style:UIAlertActionStyleDefault
                                                            handler:^(UIAlertAction * _Nonnull action) {
-            [self requestCameraPermissionWithCompletion:^(BOOL granted) {
-                if (granted) {
-                    [self presentCameraPicker];
-                } else {
-                    if (self.completion) {
-                        NSError *error = [NSError errorWithDomain:@"WPImagePicker"
-                                                             code:-2
-                                                         userInfo:@{NSLocalizedDescriptionKey: @"相机权限未开启，请前往设置开启"}];
-                        self.completion(nil, error);
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [self requestCameraPermissionWithCompletion:^(BOOL granted) {
+                    if (granted) {
+                        [self presentCameraPicker];
+                    } else {
+                        if (self.completion) {
+                            NSError *error = [NSError errorWithDomain:@"WPImagePicker"
+                                                                 code:-2
+                                                             userInfo:@{NSLocalizedDescriptionKey: @"相机权限未开启，请前往设置开启"}];
+                            self.completion(nil, error);
+                        }
                     }
-                }
-            }];
+                }];
+            });
         }];
         [alertController addAction:cameraAction];
     }
     
-    // 取消按钮
-    UIAlertAction *cancelAction = [UIAlertAction actionWithTitle:@"取消"
+    UIAlertAction *cancelAction = [UIAlertAction actionWithTitle:@"Cancel"
                                                            style:UIAlertActionStyleCancel
                                                          handler:^(UIAlertAction * _Nonnull action) {
         if (self.completion) {
@@ -94,7 +100,6 @@
     }];
     [alertController addAction:cancelAction];
     
-    // iPad适配：设置弹窗源
     if (alertController.popoverPresentationController) {
         alertController.popoverPresentationController.sourceView = vc.view;
         alertController.popoverPresentationController.sourceRect = CGRectMake(CGRectGetMidX(vc.view.bounds),
@@ -102,8 +107,7 @@
                                                                               0, 0);
         alertController.popoverPresentationController.permittedArrowDirections = 0;
     }
-    
-    // 展示弹窗
+
     [vc presentViewController:alertController animated:YES completion:nil];
 }
 
@@ -111,6 +115,15 @@
 /// 请求相册权限
 - (void)requestPhotoLibraryPermissionWithCompletion:(void(^)(BOOL granted))completion
 {
+    PHAuthorizationStatus status = [PHPhotoLibrary authorizationStatusForAccessLevel:PHAccessLevelReadWrite];
+    if (status == PHAuthorizationStatusAuthorized) {
+        completion(YES);
+        return;
+    } else if (status == PHAuthorizationStatusDenied || status == PHAuthorizationStatusRestricted) {
+        completion(NO);
+        return;
+    }
+    
     [PHPhotoLibrary requestAuthorizationForAccessLevel:PHAccessLevelReadWrite
                                           handler:^(PHAuthorizationStatus status) {
         dispatch_async(dispatch_get_main_queue(), ^{
@@ -122,6 +135,15 @@
 /// 请求相机权限
 - (void)requestCameraPermissionWithCompletion:(void(^)(BOOL granted))completion
 {
+    AVAuthorizationStatus status = [AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeVideo];
+    if (status == AVAuthorizationStatusAuthorized) {
+        completion(YES);
+        return;
+    } else if (status == AVAuthorizationStatusDenied || status == AVAuthorizationStatusRestricted) {
+        completion(NO);
+        return;
+    }
+    
     [AVCaptureDevice requestAccessForMediaType:AVMediaTypeVideo
                                      completionHandler:^(BOOL granted) {
         dispatch_async(dispatch_get_main_queue(), ^{
@@ -134,18 +156,20 @@
 /// 展示相册选择器
 - (void)presentPhotoPicker
 {
-    self.imagePicker = [[UIImagePickerController alloc] init];
+    if (!self.presentingVC) return;
+    
+    // 仅修改必要属性，避免重复初始化
     self.imagePicker.sourceType = UIImagePickerControllerSourceTypePhotoLibrary;
 //    self.imagePicker.mediaTypes = @[(NSString *)kUTTypeImage];
-    self.imagePicker.allowsEditing = NO; // 如需支持编辑可改为YES
-    self.imagePicker.delegate = self;
-    
+    // 立即展示，避免额外延迟
     [self.presentingVC presentViewController:self.imagePicker animated:YES completion:nil];
 }
 
 /// 展示相机选择器
 - (void)presentCameraPicker
 {
+    if (!self.presentingVC) return;
+    
     // 检查设备是否有相机
     if (![UIImagePickerController isSourceTypeAvailable:UIImagePickerControllerSourceTypeCamera]) {
         if (self.completion) {
@@ -157,12 +181,8 @@
         return;
     }
     
-    self.imagePicker = [[UIImagePickerController alloc] init];
     self.imagePicker.sourceType = UIImagePickerControllerSourceTypeCamera;
 //    self.imagePicker.mediaTypes = @[(NSString *)kUTTypeImage];
-    self.imagePicker.allowsEditing = NO;
-    self.imagePicker.delegate = self;
-    
     [self.presentingVC presentViewController:self.imagePicker animated:YES completion:nil];
 }
 
@@ -191,4 +211,3 @@ didFinishPickingMediaWithInfo:(NSDictionary<UIImagePickerControllerInfoKey,id> *
 }
 
 @end
-
