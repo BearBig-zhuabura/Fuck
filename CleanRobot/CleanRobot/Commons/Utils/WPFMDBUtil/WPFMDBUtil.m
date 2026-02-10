@@ -59,13 +59,13 @@ static NSString *const kDBVersionTableName = @"cb_db_version";
     // 创建线程安全的数据库队列
     self.dbQueue = [FMDatabaseQueue databaseQueueWithPath:dbPath];
     
-    // 1. 初始化版本表
+    //初始化
     [self initDBVersionTable];
     
-    // 2. 检查并升级数据库
+    //检查并升级数据库
     [self checkAndUpgradeDB];
     
-    // 3. 创建设备表（如果是全新安装，直接创建）
+    //创建设备表
     [self createDeviceTableIfNeeded];
 }
 
@@ -103,7 +103,7 @@ static NSString *const kDBVersionTableName = @"cb_db_version";
 {
     __block NSInteger currentDBVersion = 0;
     
-    // 1. 获取当前数据库版本
+    //获取当前数据库版本
     [self.dbQueue inDatabase:^(FMDatabase *db) {
         FMResultSet *rs = [db executeQuery:[NSString stringWithFormat:@"SELECT version FROM %@ LIMIT 1", kDBVersionTableName]];
         if ([rs next]) {
@@ -112,7 +112,7 @@ static NSString *const kDBVersionTableName = @"cb_db_version";
         [rs close];
     }];
     
-    // 2. 如果当前版本低于目标版本，执行升级
+    //如果当前版本低于目标版本，执行升级
     if (currentDBVersion >= kCurrentDBVersion) {
         WPLog(@"数据库已是最新版本：%ld", (long)kCurrentDBVersion);
         return;
@@ -120,19 +120,13 @@ static NSString *const kDBVersionTableName = @"cb_db_version";
     
     WPLog(@"开始升级数据库，从版本%ld→%ld", (long)currentDBVersion, (long)kCurrentDBVersion);
     
-    // 3. 按版本号依次升级（事务保证升级原子性）
+    // 按版本号依次升级（事务保证升级原子性）
     [self.dbQueue inTransaction:^(FMDatabase *db, BOOL *rollback) {
-        // 版本1→2：示例（后续新增字段时，复制此逻辑修改）
+        // 版本1→2（后续新增字段时，复制此逻辑修改）
         if (currentDBVersion < 2) {
             [self upgradeDBFromV1ToV2:db rollback:rollback];
             currentDBVersion = 2;
         }
-        
-        // 版本2→3：如果后续再新增字段，添加此处逻辑
-        // if (currentDBVersion < 3) {
-        //     [self upgradeDBFromV2ToV3:db rollback:rollback];
-        //     currentDBVersion = 3;
-        // }
         
         // 升级完成后，更新版本号
         if (!*rollback) {
