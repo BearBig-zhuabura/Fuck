@@ -90,11 +90,11 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = EB349A322F138FFC00316240 /* Build configuration list for PBXNativeTarget "CleanRobot" */;
 			buildPhases = (
-				8C49A805BF53CA31F3AAC750 /* [CP] Check Pods Manifest.lock */,
+				092B70869CCB5B39BF03C955 /* [CP] Check Pods Manifest.lock */,
 				EB349A162F138FFB00316240 /* Sources */,
 				EB349A172F138FFB00316240 /* Frameworks */,
 				EB349A182F138FFB00316240 /* Resources */,
-				381EF76CE880DA489F528261 /* [CP] Copy Pods Resources */,
+				86B7E911A5CC554EEF3C6C94 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -152,23 +152,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		381EF76CE880DA489F528261 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-CleanRobot/Pods-CleanRobot-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-CleanRobot/Pods-CleanRobot-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			shellPath = /bin/sh;
-			shellScript = (
-				"\"${PODS_ROOT}/Target Support Files/Pods-CleanRobot/Pods-CleanRobot-resources.sh\"",
-				"",
-			);
-			showEnvVarsInLog = 0;
-		};
-		8C49A805BF53CA31F3AAC750 /* [CP] Check Pods Manifest.lock */ = {
+		092B70869CCB5B39BF03C955 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			inputPaths = (
 				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
@@ -188,6 +172,22 @@
 				"fi",
 				"# This output is used by Xcode 'outputs' to avoid re-running this script phase.",
 				"echo \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"",
+				"",
+			);
+			showEnvVarsInLog = 0;
+		};
+		86B7E911A5CC554EEF3C6C94 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-CleanRobot/Pods-CleanRobot-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-CleanRobot/Pods-CleanRobot-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			shellPath = /bin/sh;
+			shellScript = (
+				"\"${PODS_ROOT}/Target Support Files/Pods-CleanRobot/Pods-CleanRobot-resources.sh\"",
 				"",
 			);
 			showEnvVarsInLog = 0;
