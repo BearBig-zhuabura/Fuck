@@ -70,7 +70,7 @@
     [self addSubview:rView];
     [rView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.right.equalTo(self).inset(24);
-        make.width.offset(100);
+//        make.width.offset(100);
         make.height.offset(45);
     }];
     
@@ -90,8 +90,8 @@
     [self.powerLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.height.offset(35);
         make.bottom.equalTo(rView);
-        make.left.equalTo(self.pImgv.mas_right).offset(5);
-        make.right.equalTo(label.mas_left).offset(-5);
+        make.left.equalTo(self.pImgv.mas_right).offset(2);
+        make.right.equalTo(label.mas_left).offset(-2);
     }];
     
     [self addSubview:self.dImgv];
@@ -180,7 +180,7 @@
 - (UILabel*)powerLabel
 {
     if (!_powerLabel) {
-        _powerLabel = [CRCommonViews createTitleLabelWithText:@"87" textColor:Color_Theme_131F27 textFont:PoppinsFontMedium(FontSize44)];
+        _powerLabel = [CRCommonViews createTitleLabelWithText:@"0" textColor:Color_Theme_131F27 textFont:PoppinsFontMedium(FontSize44)];
     }
     return _powerLabel;
 }

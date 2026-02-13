@@ -33,7 +33,7 @@
     [self addSubview:sView];
     [sView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.left.equalTo(self);
-        make.width.offset(105);
+//        make.width.offset(105);
         make.height.offset(45);
     }];
     
@@ -55,8 +55,8 @@
     [self.powerLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.height.offset(35);
         make.bottom.equalTo(sView);
-        make.left.equalTo(pImgV.mas_right).offset(5);
-        make.right.equalTo(label.mas_left);
+        make.left.equalTo(pImgV.mas_right).offset(2);
+        make.right.equalTo(label.mas_left).offset(-2);
     }];
     [self addSubview:self.statesLabel];
     [self.statesLabel mas_makeConstraints:^(MASConstraintMaker *make) {
