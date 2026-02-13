@@ -98,7 +98,7 @@
                 },
                 @{
                     @"icon": @"area",
-                    @"title": @"Area Set",
+                    @"title": @"Pool Set",
                     @"subTitle": @"",
                     @"isShowLine": @1,
                     @"tag": @1001

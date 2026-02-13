@@ -46,6 +46,8 @@
 
 "aboutus" = "About Us";
 
+
+
 //form表单placeholder
 "enterYourEmail" = "Enter Your Email";
 "enterPassword" = "Enter Password";
@@ -91,17 +93,18 @@
 "connectionFailed" = "Connection failed";
 "connectionFailedDesc" = "Please verify that you have entered the correct Wi-Fi password";
 "bound" = "The device has been bound. Please confirm";
-
+"update" = "Update";
+"updateAlertTip" = "Update to the latest version";
 
 //接口请求
 "requestFailed" = "Request failed";
 "networkError" = "Network error. Please check your network connection";
 "serveError" = "Server Error. Please try again later";
 
-"loginSuccess" = "Login successful";
-"codeSendSuccess" = "Successful! Please check for it";
-"registerSuccess" = "Registration successful. Please log in";
-"updateSuccess" = "Update successful. Please log in";
-"update" = "Update successful";
+"loginSuccess" = "Login successfully";
+"codeSendSuccess" = "successfully! Please check for it";
+"registerSuccess" = "Registration successfully. Please log in";
+"updateSuccess" = "Update successfully. Please log in";
+"updateSuccess" = "Update successfully";
 "updatedEmailSuccess" = "Email updated successfully";
-"unBind" = "UnBind successful";
+"unBind" = "UnBind successfully";

@@ -195,7 +195,7 @@
     
     [CRUserApiManager doUpdateUserInfoWithParameters:params result:^(NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"]) {
-            [MBProgressHUD showTips:NSLocalizedString(@"update", nil)];
+            [MBProgressHUD showTips:NSLocalizedString(@"updateSuccess", nil)];
             [self.navigationController popViewControllerAnimated:YES];
         }
     }];

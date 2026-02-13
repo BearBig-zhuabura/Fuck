@@ -49,7 +49,7 @@
     WPAlertView *alert = [[self alloc] initWithFrame:[UIScreen mainScreen].bounds];
     alert.primaryAction = [primaryAction copy];
     alert.secondaryAction = [secondaryAction copy];
-    [alert setupUIWithTitle:title message:message inputTitles:nil isAppRating:YES];
+    [alert setupUIWithTitle:title message:message inputTitles:nil isAppRating:NO];
     [alert setupTwoButtonsWithPrimaryTitle:primaryTitle secondaryTitle:secondaryTitle];
     [alert show];
     return alert;
@@ -62,7 +62,7 @@
 {
     WPAlertView *alert = [[self alloc] initWithFrame:[UIScreen mainScreen].bounds];
     alert.primaryAction = [singleAction copy];
-    [alert setupUIWithTitle:title message:message inputTitles:nil isAppRating:YES];
+    [alert setupUIWithTitle:title message:message inputTitles:nil isAppRating:NO];
     [alert setupSingleButtonWithTitle:singleTitle];
     [alert show];
     return alert;
@@ -77,7 +77,7 @@
     WPAlertView *alert = [[self alloc] initWithFrame:[UIScreen mainScreen].bounds];
     alert.primaryInputAction = [primaryAction copy];
     alert.inputTitles = inputTitles;
-    [alert setupUIWithTitle:title message:message inputTitles:inputTitles isAppRating:YES];
+    [alert setupUIWithTitle:title message:message inputTitles:inputTitles isAppRating:NO];
     [alert setupSingleButtonWithTitle:primaryTitle];
     [alert show];
     return alert;

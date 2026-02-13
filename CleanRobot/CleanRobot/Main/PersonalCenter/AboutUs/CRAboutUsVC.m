@@ -8,8 +8,10 @@
 #import "CRAboutUsVC.h"
 #import "CRCommonViews.h"
 #import "CRNoIconItemCellView.h"
-#import "WPAppRatingView.h"
 @interface CRAboutUsVC ()
+{
+    NSString *_currentVersion;
+}
 @property(nonatomic, strong)UILabel *versionLabel;
 @property(nonatomic, strong)NSArray *mData;
 @property (nonatomic, strong)NSMutableDictionary<NSNumber *, CRNoIconItemCellView *> *cellViewDict;
@@ -110,6 +112,15 @@
         }];
         
     }else if(sender.view.tag == 1001) {
+        
+        NSString *version = [NSString stringWithFormat:@"%@\nv%@",NSLocalizedString(@"updateAlertTip", nil), _currentVersion];
+        
+        [WPAlertView alertWithTitle:NSLocalizedString(@"update", nil) message:version primaryButtonTitle:NSLocalizedString(@"confirm", nil) secondaryButtonTitle:NSLocalizedString(@"cancel", nil) primaryAction:^{
+                    
+        } secondaryAction:^{
+            
+        }];
+        
     }else if(sender.view.tag == 1002) {
     }
 }
@@ -119,6 +130,7 @@
 {
     NSDictionary *infoDic = [[NSBundle mainBundle] infoDictionary];
     NSString *currentVersion = infoDic[@"CFBundleShortVersionString"];
+    _currentVersion = currentVersion;
     WPLog(@"当前版本---%@",currentVersion);
     self.versionLabel.text = [NSString stringWithFormat:@"Version：%@",currentVersion];
     [self refreshCellViewWithTag:1002 title:@"Current Version" subTitle:currentVersion];
