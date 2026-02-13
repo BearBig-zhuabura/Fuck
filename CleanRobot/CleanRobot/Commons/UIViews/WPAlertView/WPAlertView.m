@@ -8,6 +8,11 @@
 #import "WPAlertView.h"
 
 @interface WPAlertView()
+
+{
+    NSInteger _score;
+}
+
 @property (nonatomic, strong) UIView *containerView;
 @property (nonatomic, strong) UILabel *titleLabel;
 @property (nonatomic, strong) UILabel *messageLabel;
@@ -19,9 +24,14 @@
 @property (nonatomic, strong) UIStackView *inputStackView;
 @property (nonatomic, strong) NSArray<NSString *> *inputTitles;
 @property (nonatomic, strong) NSMutableArray<UITextField *> *inputFields;
+
+@property (nonatomic, strong) NSMutableArray *starButtons;
+@property (nonatomic, strong) UIStackView *appRatingStackView;
+
 @property (nonatomic, copy) WPAlertButtonAction primaryAction;
 @property (nonatomic, copy) WPAlertButtonAction secondaryAction;
-@property (nonatomic, copy) WPAlertInputAction primaryInputAction; 
+@property (nonatomic, copy) WPAlertInputAction primaryInputAction;
+@property (nonatomic, copy) WPAlertRatingAction ratingAction;
 @end
 
 @implementation WPAlertView
@@ -39,7 +49,7 @@
     WPAlertView *alert = [[self alloc] initWithFrame:[UIScreen mainScreen].bounds];
     alert.primaryAction = [primaryAction copy];
     alert.secondaryAction = [secondaryAction copy];
-    [alert setupUIWithTitle:title message:message inputTitles:nil];
+    [alert setupUIWithTitle:title message:message inputTitles:nil isAppRating:YES];
     [alert setupTwoButtonsWithPrimaryTitle:primaryTitle secondaryTitle:secondaryTitle];
     [alert show];
     return alert;
@@ -52,7 +62,7 @@
 {
     WPAlertView *alert = [[self alloc] initWithFrame:[UIScreen mainScreen].bounds];
     alert.primaryAction = [singleAction copy];
-    [alert setupUIWithTitle:title message:message inputTitles:nil];
+    [alert setupUIWithTitle:title message:message inputTitles:nil isAppRating:YES];
     [alert setupSingleButtonWithTitle:singleTitle];
     [alert show];
     return alert;
@@ -67,14 +77,25 @@
     WPAlertView *alert = [[self alloc] initWithFrame:[UIScreen mainScreen].bounds];
     alert.primaryInputAction = [primaryAction copy];
     alert.inputTitles = inputTitles;
-    [alert setupUIWithTitle:title message:message inputTitles:inputTitles];
+    [alert setupUIWithTitle:title message:message inputTitles:inputTitles isAppRating:YES];
     [alert setupSingleButtonWithTitle:primaryTitle];
     [alert show];
     return alert;
 }
 
++ (instancetype)alertAppRatingWithTitle:(NSString *)title message:(NSString *)message primaryButtonTitle:(NSString *)primaryTitle secondaryButtonTitle:(NSString *)secondaryTitle primaryAction:(WPAlertRatingAction)primaryAction secondaryAction:(WPAlertButtonAction)secondaryAction
+{
+    WPAlertView *alert = [[self alloc] initWithFrame:[UIScreen mainScreen].bounds];
+    alert.ratingAction = [primaryAction copy];
+    alert.secondaryAction = [secondaryAction copy];
+    [alert setupUIWithTitle:title message:message inputTitles:nil isAppRating:YES];
+    [alert setupTwoButtonsWithPrimaryTitle:primaryTitle secondaryTitle:secondaryTitle];
+    [alert show];
+    return alert;
+}
+
 #pragma mark - Layout SubViews
-- (void)setupUIWithTitle:(NSString *)title message:(NSString *)message inputTitles:(NSArray<NSString *> *)inputTitles
+- (void)setupUIWithTitle:(NSString *)title message:(NSString *)message inputTitles:(NSArray<NSString *> *)inputTitles isAppRating:(BOOL)isAppRating
 {
     self.backgroundColor = [[UIColor blackColor] colorWithAlphaComponent:0.5];
     
@@ -114,6 +135,25 @@
         self.inputFields = [NSMutableArray array];
         for (NSString *inputTitle in inputTitles) {
             [self addInputItemWithTitle:inputTitle];
+        }
+    }
+    
+    if (isAppRating) {
+        self.appRatingStackView = [[UIStackView alloc] init];
+        [self.containerView addSubview:self.appRatingStackView];
+        CGFloat starWidth = 40;
+        CGFloat starSpacing = 10;
+        CGFloat starTotalWidth = 5 * starWidth + 4 * starSpacing;
+        CGFloat starStartX = (Screen_W - 80 - starTotalWidth)/2;
+        self.starButtons = [NSMutableArray array];
+        for (NSInteger i = 0; i < 5; i++) {
+            UIButton *starBtn = [[UIButton alloc] initWithFrame:CGRectMake(starStartX+i*(starWidth + starSpacing), 0, starWidth, starWidth)];
+            [starBtn setImage:Image(@"star_normal") forState:UIControlStateNormal];
+            [starBtn setImage:Image(@"star_sel") forState:UIControlStateSelected];
+            starBtn.tag = i+1;
+            [starBtn addTarget:self action:@selector(starButtonClicked:) forControlEvents:UIControlEventTouchUpInside];
+            [self.appRatingStackView addSubview:starBtn];
+            [self.starButtons addObject:starBtn];
         }
     }
     
@@ -157,7 +197,23 @@
             make.bottom.equalTo(self.containerView).offset(-20);
             make.height.mas_equalTo(56);
         }];
-    } else {
+    } else if(isAppRating){
+        // 评分 消息Label -> 打分 -> 按钮容器
+        [self.appRatingStackView mas_makeConstraints:^(MASConstraintMaker *make) {
+            make.top.equalTo(self.messageLabel.mas_bottom).offset(20);
+            make.leading.equalTo(self.containerView).offset(20);
+            make.trailing.equalTo(self.containerView).offset(-20);
+            make.height.offset(40);
+        }];
+        
+        [self.buttonStackView mas_makeConstraints:^(MASConstraintMaker *make) {
+            make.top.equalTo(self.appRatingStackView.mas_bottom).offset(28);
+            make.leading.equalTo(self.containerView).offset(20);
+            make.trailing.equalTo(self.containerView).offset(-20);
+            make.bottom.equalTo(self.containerView).offset(-20);
+            make.height.mas_equalTo(56);
+        }];
+    }else{
         // 无输入框：消息Label -> 按钮容器
         [self.buttonStackView mas_makeConstraints:^(MASConstraintMaker *make) {
             make.top.equalTo(self.messageLabel.mas_bottom).offset(28);
@@ -239,6 +295,18 @@
 
 
 #pragma mark - Event Response
+
+// 星级按钮点击事件
+- (void)starButtonClicked:(UIButton *)sender
+{
+    _score = sender.tag;
+    // 更新星级显示
+    for (NSInteger i = 0; i < self.starButtons.count; i++) {
+        UIButton *btn = self.starButtons[i];
+        btn.selected = (i < _score);
+    }
+}
+
 - (void)primaryButtonTapped
 {
     if (self.primaryInputAction && self.inputFields.count > 0) {
@@ -248,6 +316,8 @@
             [inputContents addObject:field.text ?: @""];
         }
         self.primaryInputAction(inputContents);
+    }else if (self.ratingAction){
+        self.ratingAction(_score);
     } else if (self.primaryAction) {
         // 无输入框：原有逻辑
         self.primaryAction();

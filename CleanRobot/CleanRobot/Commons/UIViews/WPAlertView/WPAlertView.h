@@ -15,6 +15,7 @@ typedef NS_ENUM(NSInteger, WPAlertButtonType) {
 
 typedef void(^WPAlertButtonAction)(void);
 typedef void(^WPAlertInputAction)(NSArray<NSString *> *inputContents);
+typedef void (^WPAlertRatingAction)(NSInteger score);
 
 @interface WPAlertView : UIView
 
@@ -39,5 +40,12 @@ typedef void(^WPAlertInputAction)(NSArray<NSString *> *inputContents);
                    inputTitles:(NSArray<NSString *> *)inputTitles
             primaryButtonTitle:(NSString *)primaryTitle
             primaryInputAction:(WPAlertInputAction)primaryAction;
+
++ (instancetype)alertAppRatingWithTitle:(NSString *)title
+                                message:(NSString *)message
+                     primaryButtonTitle:(NSString *)primaryTitle
+                   secondaryButtonTitle:(NSString *)secondaryTitle
+                          primaryAction:(WPAlertRatingAction)primaryAction
+                        secondaryAction:(WPAlertButtonAction)secondaryAction;
 
 @end

@@ -8,6 +8,7 @@
 #import "CRAboutUsVC.h"
 #import "CRCommonViews.h"
 #import "CRNoIconItemCellView.h"
+#import "WPAppRatingView.h"
 @interface CRAboutUsVC ()
 @property(nonatomic, strong)UILabel *versionLabel;
 @property(nonatomic, strong)NSArray *mData;
@@ -100,8 +101,15 @@
 #pragma mark - Event Response
 - (void)itemTap:(UITapGestureRecognizer*)sender
 {
-    if(sender.view.tag == 1001) {
-    }else if(sender.view.tag == 1000) {
+    if(sender.view.tag == 1000) {
+        
+        [WPAlertView alertAppRatingWithTitle:@"Please rate\nBluetaniX App" message:@"" primaryButtonTitle:NSLocalizedString(@"confirm", nil) secondaryButtonTitle:NSLocalizedString(@"cancel", nil) primaryAction:^(NSInteger score) {
+            WPLog(@"分数---->%ld",score);
+        } secondaryAction:^{
+                
+        }];
+        
+    }else if(sender.view.tag == 1001) {
     }else if(sender.view.tag == 1002) {
     }
 }
