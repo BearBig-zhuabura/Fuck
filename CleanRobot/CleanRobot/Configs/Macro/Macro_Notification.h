@@ -13,4 +13,7 @@
 /*********************************************************************************/
 #define NotificationCenter [NSNotificationCenter defaultCenter]
 
+///获取到设备信息通知
+#define kDeviceBaseInfoNotification   @"kDeviceBaseInfoNotification"
+
 #endif /* Macro_Notification_h */

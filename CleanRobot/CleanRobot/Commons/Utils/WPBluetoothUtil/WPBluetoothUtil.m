@@ -19,6 +19,7 @@
 #define UUID_COMMUNICATION_WRITE_CHAR @"00000001-164c-4b74-bd43-4372ea5dba32"
 #define UUID_COMMUNICATION_READ_CHAR  @"00000003-164c-4b74-bd43-4372ea5dba32"
 
+
 @interface WPBluetoothUtil ()<CBCentralManagerDelegate, CBPeripheralDelegate>
 {
     CBManagerState _managerState;
@@ -370,9 +371,10 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
         
         if (infoRes) {
             WPLog(@"✅ 普通模式提取的有效JSON：%@", infoRes);
-            if ([self.delegate respondsToSelector:@selector(wpBluetoothUtilDelegateWithDeviceBaseInfo:)]) {
-                [self.delegate wpBluetoothUtilDelegateWithDeviceBaseInfo:infoRes];
-            }
+            [[NSNotificationCenter defaultCenter] postNotificationName:kDeviceBaseInfoNotification object:self userInfo:infoRes];
+//            if ([self.delegate respondsToSelector:@selector(wpBluetoothUtilDelegateWithDeviceBaseInfo:)]) {
+//                [self.delegate wpBluetoothUtilDelegateWithDeviceBaseInfo:infoRes];
+//            }
         }
     }
 }
@@ -624,8 +626,8 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     NSString *hexStr = [WPParseDataUtil bytesToHex:rawData];
     WPLog(@"🔍 原始16进制数据：%@", hexStr);
 
-    NSString *startFlag = @"c0";
-    NSString *endFlag = @"b2c0";
+//    NSString *startFlag = @"c0";
+//    NSString *endFlag = @"b2c0";
     NSString *jsonStartMark = @"7b";
     NSString *jsonEndMark = @"7d";
 

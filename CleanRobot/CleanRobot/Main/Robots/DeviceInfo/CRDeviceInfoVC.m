@@ -23,7 +23,7 @@
 
 #import "WPBluetoothUtil.h"
 
-@interface CRDeviceInfoVC ()<WPBluetoothUtilDelegate>
+@interface CRDeviceInfoVC ()
 @property(nonatomic, strong)CRDeviceStatesView *statesView;
 @property(nonatomic, strong)CRNoDeviceView *noDeviceView;
 @property(nonatomic, strong)CRDeviceModeView *modeView;
@@ -44,6 +44,10 @@
     [self initWPBluetoothUtil];
 }
 
+- (void)dealloc
+{
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
+}
 
 #pragma mark - Layout SubViews
 - (void)setNav
@@ -155,11 +159,6 @@
 
 #pragma mark - Custom Delegate
 
-#pragma WPBluetoothUtilDelegate
-- (void)wpBluetoothUtilDelegateWithDeviceBaseInfo:(NSDictionary *)data
-{
-    [self.statesView configViewWithData:data];
-}
 
 #pragma mark - Event Response
 - (void)alarmClick
@@ -198,10 +197,16 @@
 - (void)initWPBluetoothUtil
 {
     self.bluetoothUtil = [WPBluetoothUtil sharedUtil];
-    self.bluetoothUtil.delegate = self;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [self.bluetoothUtil checkBluetoothWithType:2 deviceSN:self.model.BluetoothSN];
     });
+    
+    WPWeakSelf(self);
+    [[NSNotificationCenter defaultCenter] addObserverForName:kDeviceBaseInfoNotification object:nil queue:[NSOperationQueue mainQueue] usingBlock:^(NSNotification * _Nonnull notification) {
+        NSDictionary *userInfo = notification.userInfo;
+        WPLog(@"设备详情获取到设备信息----》%@", userInfo);
+        [weakself.statesView configViewWithData:userInfo];
+    }];
 }
 
 

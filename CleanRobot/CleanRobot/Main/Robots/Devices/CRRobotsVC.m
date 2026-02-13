@@ -30,12 +30,24 @@
     [super viewDidLoad];
     [self setSubView];
     self.isNavBarHidden = YES;
+    
+    WPWeakSelf(self);
+    [[NSNotificationCenter defaultCenter] addObserverForName:kDeviceBaseInfoNotification object:nil queue:[NSOperationQueue mainQueue] usingBlock:^(NSNotification * _Nonnull notification) {
+        NSDictionary *userInfo = notification.userInfo;
+        WPLog(@"首页获取到设备信息----》%@", userInfo);
+    
+    }];
 }
 
 - (void)viewWillAppear:(BOOL)animated
 {
     [super viewWillAppear: animated];
     [self getData];
+}
+
+-(void)dealloc
+{
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
 }
 
 #pragma mark - Layout SubViews

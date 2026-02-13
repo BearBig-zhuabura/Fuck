@@ -27,7 +27,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 
 ///设备基本信息
-- (void)wpBluetoothUtilDelegateWithDeviceBaseInfo:(NSDictionary*)data;
+//- (void)wpBluetoothUtilDelegateWithDeviceBaseInfo:(NSDictionary*)data;
 
 @end
 
