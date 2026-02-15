@@ -10,4 +10,5 @@
 @interface CRDeviceItemCardView : UIView
 
 - (void)configViewWithModel:(CRDeviceItemModel*)model;
+- (void)configViewWithDeviceData:(NSDictionary*)data;
 @end

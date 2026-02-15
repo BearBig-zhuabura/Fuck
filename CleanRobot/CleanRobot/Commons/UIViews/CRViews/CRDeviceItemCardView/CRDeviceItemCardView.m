@@ -136,6 +136,11 @@
     
 }
 
+- (void)configViewWithDeviceData:(NSDictionary*)data
+{
+    self.powerLabel.text = data[@"battery"];
+}
+
 #pragma mark - Private Methods
 
 

@@ -13,6 +13,7 @@
 @property(nonatomic, strong)UIScrollView *scrollView;
 @property(nonatomic, strong)WPPageControl *pageControl;
 @property(nonatomic, strong)NSMutableArray *dataArr;
+@property(nonatomic, strong)NSMutableArray *deviceCardArr;
 @end
 
 @implementation CRDevicesView
@@ -82,6 +83,7 @@
 {
     [self.dataArr removeAllObjects];
     [self.dataArr addObjectsFromArray:data];
+    [self.deviceCardArr removeAllObjects];
     self.pageControl.hidden = self.dataArr.count == 1;
     [[self.scrollView subviews]makeObjectsPerformSelector:@selector(removeFromSuperview)];
     self.scrollView.contentSize = CGSizeMake((Screen_W-20)*self.dataArr.count, 440);
@@ -89,10 +91,17 @@
     for (int i = 0; i<self.dataArr.count; i++) {
         CRDeviceItemModel *model = self.dataArr[i];
         CRDeviceItemCardView *itemCardView = [[CRDeviceItemCardView alloc]initWithFrame:CGRectMake((Screen_W-20)*i, 0, Screen_W-20, 440)];
+        [self.deviceCardArr addObject:itemCardView];
         itemCardView.tag = 10000+i;
         [itemCardView configViewWithModel:model];
         [self.scrollView addSubview:itemCardView];
     }
+}
+
+- (void)configViewWithDeviceData:(NSDictionary*)data
+{
+    CRDeviceItemCardView *itemCardView = self.deviceCardArr[self.pageControl.currentPage];
+    [itemCardView configViewWithDeviceData:data];
 }
 
 #pragma mark - Private Methods
@@ -138,5 +147,12 @@
     return _dataArr;
 }
 
+- (NSMutableArray*)deviceCardArr
+{
+    if (!_deviceCardArr) {
+        _deviceCardArr = [NSMutableArray array];
+    }
+    return _deviceCardArr;
+}
 
 @end

@@ -17,4 +17,5 @@
 @interface CRDevicesView : UIView
 @property(nonatomic, weak)id<CRDevicesViewDelegate> delegate;
 - (void)configViewWithData:(NSArray *)data;
+- (void)configViewWithDeviceData:(NSDictionary*)data;
 @end
