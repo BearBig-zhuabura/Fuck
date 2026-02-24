@@ -19,16 +19,23 @@
 #import "WPDynamicDrawView.h"
 #import "WPRippleView.h"
 
+#import "CRModeScrollView.h"
+
 #import "CRDeviceItemModel.h"
 
 #import "WPBluetoothUtil.h"
 
-@interface CRDeviceInfoVC ()
+@interface CRDeviceInfoVC ()<CRModeScrollViewDelegate>
 @property(nonatomic, strong)CRDeviceStatesView *statesView;
 @property(nonatomic, strong)CRNoDeviceView *noDeviceView;
 @property(nonatomic, strong)CRDeviceModeView *modeView;
 @property(nonatomic, strong)WPDynamicDrawView *dynamicDrawView;
 @property(nonatomic, strong)WPBluetoothUtil *bluetoothUtil;
+
+@property(nonatomic, strong)CRModeScrollView *modeScrollView;
+
+@property(nonatomic, strong)NSArray *modes;
+
 @end
 
 @implementation CRDeviceInfoVC
@@ -135,30 +142,45 @@
         make.bottom.equalTo(contentView).offset(-20);
     }];
     
-    
-    [self.view addSubview:self.modeView];
-    [self.modeView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.right.equalTo(self.view).inset(20);
-        make.height.offset(80);
-        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom).offset(-66);
-    }];
-    
-    WPSegmentedControl *segmentedControl = [[WPSegmentedControl alloc] initWithFrame:CGRectZero radios:12.f selectedBgColor:Color_Theme_131F27 selectedColor:Color_White];
-    segmentedControl.segmentTitles = @[@{@"title":@"Map",@"icon":@"map"}, @{@"title":@"Area",@"icon":@"area"}];
-    [segmentedControl addTarget:self action:@selector(segmentValueChanged:) forControlEvents:UIControlEventValueChanged];
-    [self.view addSubview:segmentedControl];
-    [segmentedControl mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.height.offset(56);
-        make.left.right.equalTo(self.view).inset(20);
+    [self.view addSubview:self.modeScrollView];
+    [self.modeScrollView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.leading.trailing.equalTo(self.view);
         make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
+        make.height.offset(140);
     }];
+    
+//    [self.view addSubview:self.modeView];
+//    [self.modeView mas_makeConstraints:^(MASConstraintMaker *make) {
+//        make.left.right.equalTo(self.view).inset(20);
+//        make.height.offset(80);
+//        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom).offset(-66);
+//    }];
+//    
+//    WPSegmentedControl *segmentedControl = [[WPSegmentedControl alloc] initWithFrame:CGRectZero radios:12.f selectedBgColor:Color_Theme_131F27 selectedColor:Color_White];
+//    segmentedControl.segmentTitles = @[@{@"title":@"Map",@"icon":@"map"}, @{@"title":@"Area",@"icon":@"area"}];
+//    [segmentedControl addTarget:self action:@selector(segmentValueChanged:) forControlEvents:UIControlEventValueChanged];
+//    [self.view addSubview:segmentedControl];
+//    [segmentedControl mas_makeConstraints:^(MASConstraintMaker *make) {
+//        make.height.offset(56);
+//        make.left.right.equalTo(self.view).inset(20);
+//        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
+//    }];
 }
 
 #pragma mark - System Delegate
 
 
 #pragma mark - Custom Delegate
+#pragma CRModeScrollViewDelegate
 
+- (void)cleanModeScrollView:(CRModeScrollView *)scrollView didSwitchToIndex:(NSInteger)index mode:(NSDictionary *)mode
+{
+    
+}
+- (void)cleanModeScrollView:(CRModeScrollView *)scrollView didChangeModeAtCardIndex:(NSInteger)index mode:(NSInteger)mode
+{
+    
+}
 
 #pragma mark - Event Response
 - (void)alarmClick
@@ -261,6 +283,67 @@
         [_modeView addGestureRecognizer:[[UITapGestureRecognizer alloc]initWithTarget:self action:@selector(modeTap:)]];
     }
     return _modeView;
+}
+
+
+- (NSArray*)modes
+{
+    if (!_modes) {
+        _modes = @[
+            @{
+            @"title": @"Standard Mode",
+            @"desc": @"Floor + Wall + Waterline \n multi-clean mode",
+            @"icon": @"standard_mode",
+            @"bTitle": @"Preference",
+            @"preferences": @[@{@"title":@"ECO",@"icon":@""},@{@"title":@"Normal",@"icon":@""},@{@"title":@"Turbo",@"icon":@""}],
+            @"bDesc": @"Normal gear will take average cleaning time."
+        },@{
+            @"title": @"Floor Mode",
+            @"desc": @"Floor single clean mode",
+            @"icon": @"floor_mode",
+            @"bTitle": @"Preference",
+            @"preferences": @[@{@"title":@"ECO",@"icon":@""},@{@"title":@"Normal",@"icon":@""},@{@"title":@"Turbo",@"icon":@""}],
+            @"bDesc": @"Normal gear will take average cleaning time."
+        },@{
+            @"title": @"Wall Mode",
+            @"desc": @"Wall single clean mode",
+            @"icon": @"wall_mode",
+            @"bTitle": @"Preference",
+            @"preferences": @[@{@"title":@"ECO",@"icon":@""},@{@"title":@"Normal",@"icon":@""},@{@"title":@"Turbo",@"icon":@""}],
+            @"bDesc": @"Normal gear will take average cleaning time."
+        },@{
+            @"title": @"Waterline Mode",
+            @"desc": @"Waterline single clean mode",
+            @"icon": @"waterline_mode",
+            @"bTitle": @"Preference",
+            @"preferences": @[@{@"title":@"ECO",@"icon":@""},@{@"title":@"Normal",@"icon":@""},@{@"title":@"Turbo",@"icon":@""}],
+            @"bDesc": @"Normal gear will take average cleaning time."
+        },@{
+            @"title": @"Max+ Mode",
+            @"desc": @"murky water clean mode",
+            @"icon": @"max+_mode",
+            @"bTitle": @"Round Time Set",
+            @"preferences": @[@{@"title":@"5min",@"icon":@""},@{@"title":@"10min",@"icon":@""},@{@"title":@"15min",@"icon":@""}],
+            @"bDesc": @""
+        },@{
+            @"title": @"Area Mode",
+            @"desc": @"Floor area & edge clean mode",
+            @"icon": @"area_mode",
+            @"bTitle": @"",
+            @"preferences": @[],
+            @"bDesc": @""
+        }];
+    }
+    return _modes;
+}
+
+- (CRModeScrollView*)modeScrollView
+{
+    if (!_modeScrollView) {
+        _modeScrollView = [[CRModeScrollView alloc] initWithModeModels:self.modes];
+        _modeScrollView.delegate = self;
+    }
+    return _modeScrollView;
 }
 
 @end
