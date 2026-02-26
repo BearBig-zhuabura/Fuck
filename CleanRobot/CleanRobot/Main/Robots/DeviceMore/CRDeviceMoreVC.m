@@ -8,10 +8,12 @@
 #import "CRDeviceMoreVC.h"
 #import "CRModifyTextVC.h"
 #import "CRTaskRecordVC.h"
+#import "CRModeInfoVC.h"
 #import "CRRetrievalSetVC.h"
 #import "CRConsumableMgmtVC.h"
 #import "CRAccessoriesVC.h"
 #import "CRDeviceBaseInfoVC.h"
+#import "CRNetworkConfigurationVC.h"
 #import "CRFirmwareUpdateVC.h"
 #import "CRCommonViews.h"
 #import "CRDeviceInfoView.h"
@@ -115,7 +117,7 @@
     }else if(tag == 1001) {
         [MBProgressHUD showTips:@"开发中..."];
     }else if(tag == 1002) {
-        CRConsumableMgmtVC *vc = [CRConsumableMgmtVC new];
+        CRModeInfoVC *vc = [CRModeInfoVC new];
         [self.navigationController pushViewController:vc animated:YES];
     }else if(tag == 1003) {
         CRDeviceBaseInfoVC *vc = [CRDeviceBaseInfoVC new];
@@ -123,8 +125,14 @@
     }else if(tag == 1004) {
         CRAccessoriesVC *vc = [CRAccessoriesVC new];
         [self.navigationController pushViewController:vc animated:YES];
+    }else if(tag == 1005) {
+        CRNetworkConfigurationVC *vc = [CRNetworkConfigurationVC new];
+        [self.navigationController pushViewController:vc animated:YES];
     }else if(tag == 1007) {
         CRFirmwareUpdateVC *vc = [CRFirmwareUpdateVC new];
+        [self.navigationController pushViewController:vc animated:YES];
+    }else if(tag == 1009) {
+        CRConsumableMgmtVC *vc = [CRConsumableMgmtVC new];
         [self.navigationController pushViewController:vc animated:YES];
     }
 }

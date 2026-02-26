@@ -142,29 +142,29 @@
         make.bottom.equalTo(contentView).offset(-20);
     }];
     
-    [self.view addSubview:self.modeScrollView];
-    [self.modeScrollView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.leading.trailing.equalTo(self.view);
-        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
-        make.height.offset(140);
+//    [self.view addSubview:self.modeScrollView];
+//    [self.modeScrollView mas_makeConstraints:^(MASConstraintMaker *make) {
+//        make.leading.trailing.equalTo(self.view);
+//        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
+//        make.height.offset(140);
+//    }];
+    
+    [self.view addSubview:self.modeView];
+    [self.modeView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.right.equalTo(self.view).inset(20);
+        make.height.offset(80);
+        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom).offset(-66);
     }];
     
-//    [self.view addSubview:self.modeView];
-//    [self.modeView mas_makeConstraints:^(MASConstraintMaker *make) {
-//        make.left.right.equalTo(self.view).inset(20);
-//        make.height.offset(80);
-//        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom).offset(-66);
-//    }];
-//    
-//    WPSegmentedControl *segmentedControl = [[WPSegmentedControl alloc] initWithFrame:CGRectZero radios:12.f selectedBgColor:Color_Theme_131F27 selectedColor:Color_White];
-//    segmentedControl.segmentTitles = @[@{@"title":@"Map",@"icon":@"map"}, @{@"title":@"Area",@"icon":@"area"}];
-//    [segmentedControl addTarget:self action:@selector(segmentValueChanged:) forControlEvents:UIControlEventValueChanged];
-//    [self.view addSubview:segmentedControl];
-//    [segmentedControl mas_makeConstraints:^(MASConstraintMaker *make) {
-//        make.height.offset(56);
-//        make.left.right.equalTo(self.view).inset(20);
-//        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
-//    }];
+    WPSegmentedControl *segmentedControl = [[WPSegmentedControl alloc] initWithFrame:CGRectZero radios:12.f selectedBgColor:Color_Theme_131F27 selectedColor:Color_White];
+    segmentedControl.segmentTitles = @[@{@"title":@"Map",@"icon":@"map"}, @{@"title":@"Area",@"icon":@"area"}];
+    [segmentedControl addTarget:self action:@selector(segmentValueChanged:) forControlEvents:UIControlEventValueChanged];
+    [self.view addSubview:segmentedControl];
+    [segmentedControl mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.height.offset(56);
+        make.left.right.equalTo(self.view).inset(20);
+        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
+    }];
 }
 
 #pragma mark - System Delegate

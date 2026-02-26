@@ -150,7 +150,8 @@
         @"bTitle": @"Round Time Set",
         @"preferences": @[@{@"title":@"5min",@"icon":@""},@{@"title":@"10min",@"icon":@""},@{@"title":@"15min",@"icon":@""}],
         @"bDesc": @""
-    },@{
+    },
+     @{
         @"title": @"Area Mode",
         @"desc": @"Floor area & edge clean mode",
         @"icon": @"area_mode",

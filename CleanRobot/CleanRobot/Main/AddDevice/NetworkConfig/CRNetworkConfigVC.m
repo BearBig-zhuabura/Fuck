@@ -59,7 +59,7 @@
         make.edges.equalTo(scrollView);
         make.width.equalTo(scrollView);
     }];
-    UILabel *descLabel1 = [CRCommonViews createDescLabelWithText:@"Enter the new home Wi-Fi information, then taponfirm” to apply the changes " textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize14)];
+    UILabel *descLabel1 = [CRCommonViews createDescLabelWithText:@"Enter the new home Wi-Fi information, then tap “confirm” to apply the changes" textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize14)];
     [contentView addSubview:descLabel1];
     
     [descLabel1 mas_makeConstraints:^(MASConstraintMaker *make) {

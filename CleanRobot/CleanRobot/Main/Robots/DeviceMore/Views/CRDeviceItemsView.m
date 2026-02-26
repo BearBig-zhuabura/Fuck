@@ -104,8 +104,8 @@
                     @"tag": @1001
                 },
                 @{
-                    @"icon": @"consumable_mgmt",
-                    @"title": @"Consumable Mgmt",
+                    @"icon": @"mode_info",
+                    @"title": @"Mode Info",
                     @"subTitle": @"",
                     @"isShowLine": @0,
                     @"tag": @1002
@@ -126,6 +126,13 @@
                     @"subTitle": @"",
                     @"isShowLine": @1,
                     @"tag": @1004
+                },
+                @{
+                    @"icon": @"consumable_mgmt",
+                    @"title": @"Consumable Mgmt",
+                    @"subTitle": @"",
+                    @"isShowLine": @0,
+                    @"tag": @1009
                 },
                 @{
                     @"icon": @"wifi",
