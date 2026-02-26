@@ -11,7 +11,7 @@
 {
     BOOL _isConnectSuccess;
 }
-@property(nonatomic, strong)UIView *animationView;
+@property(nonatomic, strong)UIImageView *animationImgV;
 @property(nonatomic, strong)UILabel *titleLabel;
 @property(nonatomic, strong)UILabel *descLabel;
 @property(nonatomic, strong)UIButton *opBtn;
@@ -34,17 +34,17 @@
 #pragma mark - Layout SubViews
 - (void)layoutCustomViews
 {
-    [self addSubview:self.animationView];
-    [self.animationView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.offset(220);
-        make.height.offset(134);
+    [self addSubview:self.animationImgV];
+    [self.animationImgV mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.width.offset(375);
+        make.height.offset(300);
         make.top.equalTo(self).offset(40);
         make.centerX.equalTo(self.mas_centerX);
     }];
     
     [self addSubview:self.titleLabel];
     [self.titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(self.animationView.mas_bottom).offset(40);
+        make.top.equalTo(self.animationImgV.mas_bottom);
         make.width.offset(220);
         make.centerX.equalTo(self.mas_centerX);
     }];
@@ -79,11 +79,11 @@
             [self.delegate crConnectDeviceViewDelegateWithStartClick];
         }
     }else{
+        self.animationImgV.image = Image(@"wifi_connect");
         if ([self.delegate respondsToSelector:@selector(crConnectDeviceViewDelegateWithTryAgainClick)]) {
             [self.delegate crConnectDeviceViewDelegateWithTryAgainClick];
         }
     }
-    
 }
 
 
@@ -102,6 +102,7 @@
         self.titleLabel.font = PoppinsFontMedium(FontSize40);
         [self.opBtn setTitle:NSLocalizedString(@"start", nil) forState:UIControlStateNormal];
     }else{
+        self.animationImgV.image = Image(@"wifi_connect_fail");
         self.titleLabel.textColor = Color_Theme_FF4433;
         self.titleLabel.font = PoppinsFontRegular(FontSize16);
         [self.opBtn setTitle:NSLocalizedString(@"tryAgain", nil) forState:UIControlStateNormal];
@@ -116,14 +117,15 @@
 
 
 #pragma mark - Getters
-- (UIView*)animationView
+- (UIImageView*)animationImgV
 {
-    if (!_animationView) {
-        _animationView = [[UIView alloc] initWithFrame:CGRectZero];
-        _animationView.backgroundColor = Color_White;
+    if (!_animationImgV) {
+        _animationImgV = [[UIImageView alloc] initWithFrame:CGRectZero];
+        _animationImgV.image = Image(@"wifi_connect");
     }
-    return _animationView;
+    return _animationImgV;
 }
+
 
 - (UILabel*)titleLabel
 {

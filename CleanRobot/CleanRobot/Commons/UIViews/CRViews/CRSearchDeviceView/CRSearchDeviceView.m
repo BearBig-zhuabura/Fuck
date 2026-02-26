@@ -8,7 +8,7 @@
 #import "CRSearchDeviceView.h"
 #import "CRCommonViews.h"
 @interface CRSearchDeviceView()
-@property(nonatomic, strong)UIView *animationView;
+@property(nonatomic, strong)UIImageView *animationImgV;
 @property(nonatomic, strong)UILabel *titleLabel;
 @property(nonatomic, strong)UILabel *descLabel;
 @property(nonatomic, strong)UIButton *tryAgainBtn;
@@ -30,17 +30,17 @@
 #pragma mark - Layout SubViews
 - (void)layoutCustomViews
 {
-    [self addSubview:self.animationView];
-    [self.animationView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.offset(220);
-        make.height.offset(134);
+    [self addSubview:self.animationImgV];
+    [self.animationImgV mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.width.offset(375);
+        make.height.offset(300);
         make.top.equalTo(self).offset(40);
         make.centerX.equalTo(self.mas_centerX);
     }];
     
     [self addSubview:self.titleLabel];
     [self.titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(self.animationView.mas_bottom).offset(40);
+        make.top.equalTo(self.animationImgV.mas_bottom);
         make.width.offset(220);
         make.centerX.equalTo(self.mas_centerX);
     }];
@@ -70,6 +70,7 @@
 #pragma mark - Event Response
 - (void)tryAgainClick
 {
+    self.animationImgV.image = Image(@"bluetooth_search");
     if ([self.delegate respondsToSelector:@selector(crSearchDeviceViewDelegateWithTryAgainClick)]) {
         [self.delegate crSearchDeviceViewDelegateWithTryAgainClick];
     }
@@ -84,6 +85,9 @@
     self.titleLabel.text = title;
     self.descLabel.text = desc;
     self.tryAgainBtn.hidden = isHiddenBtn;
+    if (!isHiddenBtn) {
+        self.animationImgV.image = Image(@"bluetooth_search_fail");
+    }
 }
 
 #pragma mark - Private Methods
@@ -94,13 +98,13 @@
 
 #pragma mark - Getters
 
-- (UIView*)animationView
+- (UIImageView*)animationImgV
 {
-    if (!_animationView) {
-        _animationView = [[UIView alloc] initWithFrame:CGRectZero];
-        _animationView.backgroundColor = Color_White;
+    if (!_animationImgV) {
+        _animationImgV = [[UIImageView alloc] initWithFrame:CGRectZero];
+        _animationImgV.image = Image(@"bluetooth_search");
     }
-    return _animationView;
+    return _animationImgV;
 }
 
 - (UILabel*)titleLabel
