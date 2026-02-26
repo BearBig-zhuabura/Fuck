@@ -1,0 +1,110 @@
+/* 
+  Localizable.strings
+  CleanRobot
+
+  Created by weaponChen on 2026/1/12.
+  
+*/
+
+//标题
+"createAnAccount" = "Create an Account";
+"login" = "Log in";
+"emailin" = "Email Login";
+"enterEmail" = "Enter Email";
+"selectCountryRegion" = "Select Country/Region";
+"changeCountryRegion" = "Change Country/Region";
+"newEmail" = "New\nEmail Address";
+
+"connectDevices" = "Connect Devices";
+"modifyProductName" = "Modify Product Name";
+"taskRecord" = "Task Record";
+"connectToWifi" = "Connect to Wi-Fi";
+
+"more" = "More";
+"modeChose" = "Mode Chose";
+"networkConfiguration" = "Network Configuration";
+"devices" = "Devices";
+"consumableMgmt" = "Consumable Mgmt";
+"deviceInfomation" = "Device Infomation";
+"firmwareUpdate" = "Firmware Update";
+"retrievalSet" =  "Retrieval Set";
+
+"personalinfo" = "Personal Infomation";
+"notificationCenter" = "Notification Center";
+"accountManagement" = "Account Management";
+"changeLanguage" = "Change Language";
+"changeEmail" = "Change Email";
+"changePassword" = "Change Password";
+"setting" = "Setting";
+"notificationSetting" = "Notification Settings";
+"unitSetting" = "Unit Settings";
+
+"privacySecurity" = "Privacy & Security";
+
+"support" = "Support";
+"verification" = "Verification";
+
+"aboutus" = "About Us";
+
+
+
+//form表单placeholder
+"enterYourEmail" = "Enter Your Email";
+"enterPassword" = "Enter Password";
+"confirmPassword" = "Confirm Password";
+"enterWifiName" = "Enter Wi-Fi Name";
+"normalPlaceholder" = "Input Please";
+"enterYourNickName" = "Enter Your NickName";
+
+//form表单验证提示
+"invalidEmailFormat" = "Invalid email format";
+"passwordLength" = "Password should be no less than 6 characters";
+"passwordsDonotMatch" = "Passwords do not match";
+"accountNotfound" = "Account not found. Please register first";
+"invalidPassword" = "Invalid password";
+"nickNameLength" = "Input a maximum of 20 characters";
+
+//按钮
+"next" = "Next";
+"save" = "Save";
+"resend" = "Resend";
+"confirm" = "Confirm";
+"cancel" = "Cancel";
+"connect" = "Connect";
+"continue" = "Continue";
+"tryAgain" = "Try Again";
+"emailOTPLogin" = "Email OTP Login";
+"passwordLogin" = "Password Login";
+"logOut" = "Log Out";
+"unbindDevice" = "Unbind Device";
+"clearHistory" = "Clear History";
+"start" = "Start";
+"send" = "Send";
+"loginAgain" = "Log in again";
+"setting" = "Setting";
+"abort" = "Abort";
+
+//其他
+"forgetPassword" = "Forgot Password?";
+"forgetPasswordTitle" = "Forgot Password";
+
+"searching" = "Searching";
+"searchingDesc" = "Keep your device powered on Phone Bluetooth is enabled Place your phone near the device";
+"connectionFailed" = "Connection failed";
+"connectionFailedDesc" = "Please verify that you have entered the correct Wi-Fi password";
+"bound" = "The device has been bound. Please confirm";
+"update" = "Update";
+"updateAlertTip" = "Update to the latest version";
+
+//接口请求
+"requestFailed" = "Request failed";
+"networkError" = "Network error. Please check your network connection";
+"serveError" = "Server Error. Please try again later";
+
+"loginSuccess" = "Login successfully";
+"codeSendSuccess" = "successfully! Please check for it";
+"registerSuccess" = "Registration successfully. Please log in";
+"updateSuccess" = "Update successfully. Please log in";
+"updateSuccess" = "Update successfully";
+"updatedEmailSuccess" = "Email updated successfully";
+"unBind" = "UnBind successfully";
