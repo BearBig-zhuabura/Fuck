@@ -21,8 +21,10 @@
 {
     NSString *_selectDeviceName;
     NSDictionary *_selectDevice;
+    
+    NSTimer *_countdownTimer;
+    NSInteger _countdownSeconds;
 }
-
 @property(nonatomic, strong)WPBluetoothUtil *bluetoothUtil;
 @property(nonatomic, strong)CRConnectTipView *connectTipView; //打开设备蓝牙提示
 @property(nonatomic, strong)CRSearchDeviceView *searchView; //扫描设备
@@ -44,6 +46,12 @@
 //    [self setNav];
     [self setSubView];
     [self initWPBluetoothUtil];
+}
+
+- (void)dealloc
+{
+    [_countdownTimer invalidate];
+    _countdownTimer = nil;
 }
 
 
@@ -167,6 +175,9 @@
         [self.searchView configViewWithText:NSLocalizedString(@"connectionFailed", nil) desc:NSLocalizedString(@"connectionFailedDesc", nil) isHiddenBtn:NO];
     }
     
+    [_countdownTimer invalidate];
+    _countdownTimer = nil;
+    [self.bluetoothUtil stopScan];
 }
 
 
@@ -184,6 +195,9 @@
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
             [self.bluetoothUtil checkBluetoothWithType:1 deviceSN:@""];
         });
+        
+        _countdownSeconds = 120;
+        [self startCountdown];
     }
 }
 
@@ -195,9 +209,6 @@
     self.searchView.hidden = YES;
     self.singleDeviceView.hidden = YES;
     self.btnsView.hidden = YES;
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        [self.bluetoothUtil checkBluetoothWithType:1 deviceSN:@""];
-    });
 }
 
 #pragma CRDoubleBtnViewDelegate
@@ -218,6 +229,9 @@
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
             [self.bluetoothUtil checkBluetoothWithType:1 deviceSN:@""];
         });
+        
+        _countdownSeconds = 120;
+        [self startCountdown];
     }
     
 }
@@ -270,10 +284,41 @@
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [self.bluetoothUtil checkBluetoothWithType:1 deviceSN:@""];
     });
+    
+    _countdownSeconds = 120;
+    [self startCountdown];
 }
 
 #pragma mark - Private Methods
+//扫描倒计时逻辑
+- (void)startCountdown
+{
+    // 先销毁旧定时器
+    if (_countdownTimer != nil) {
+        [_countdownTimer invalidate];
+    }
+    _countdownTimer = [NSTimer scheduledTimerWithTimeInterval:1.0 target:self selector:@selector(updateCountdown) userInfo:nil repeats:YES];
+    [[NSRunLoop mainRunLoop] addTimer:_countdownTimer forMode:NSRunLoopCommonModes];
+}
 
+- (void)updateCountdown
+{
+    _countdownSeconds--;
+    if (_countdownSeconds <= 0) {
+        
+        self.connectTipView.hidden = YES;
+        self.tableView.hidden = YES;
+        self.searchView.hidden = NO;
+        self.singleDeviceView.hidden = YES;
+        self.btnsView.hidden = YES;
+        [self.searchView configViewWithText:NSLocalizedString(@"connectionFailed", nil) desc:NSLocalizedString(@"connectionFailedDesc", nil) isHiddenBtn:NO];
+        
+        [self.bluetoothUtil stopScan];
+        
+        [_countdownTimer invalidate];
+        _countdownTimer = nil;
+    }
+}
 
 #pragma mark - Setters
 
