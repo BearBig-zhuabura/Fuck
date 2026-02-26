@@ -186,6 +186,7 @@
 {
     if (step == 2) {
         self.connectTipView.hidden = YES;
+        [self.connectTipView configViewWithStep:1];
         self.tableView.hidden = YES;
         self.searchView.hidden = NO;
         [self.searchView configViewWithText:NSLocalizedString(@"searching", nil) desc:NSLocalizedString(@"searchingDesc", nil) isHiddenBtn:YES];
