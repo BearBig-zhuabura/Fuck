@@ -9,7 +9,7 @@
 
 @protocol CRModeItemCellDelegate <NSObject>
 
-- (void)crModeItemCellDelegateWithIndexPath:(NSIndexPath*)indexPath;
+- (void)crModeItemCellDelegateWithData:(NSDictionary*)data;
 
 @end
 

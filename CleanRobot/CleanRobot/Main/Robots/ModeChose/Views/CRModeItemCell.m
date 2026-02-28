@@ -19,6 +19,7 @@
 @property (nonatomic, strong)WPSegmentedControl *segmentControl;
 @property (nonatomic, strong)UILabel *bDescLabel;
 @property (nonatomic, strong)NSIndexPath *indexPath;
+@property (nonatomic, strong)NSDictionary *data;
 @end
 
 @implementation CRModeItemCell
@@ -133,8 +134,16 @@ static NSString * const kCellID = @"CRModeItemCell";
 #pragma mark - Event Response
 - (void)selectedClick
 {
-    if ([self.delegate respondsToSelector:@selector(crModeItemCellDelegateWithIndexPath:)]) {
-        [self.delegate crModeItemCellDelegateWithIndexPath:self.indexPath];
+    NSMutableDictionary *selectModeData = [NSMutableDictionary dictionary];
+    selectModeData[@"title"] = self.data[@"title"];
+    selectModeData[@"icon"] = self.data[@"icon"];
+    selectModeData[@"modeValue"] = self.data[@"value"];
+    NSArray *preferences = self.data[@"preferences"];
+    NSDictionary *pre = preferences[self.segmentControl.selectedSegmentIndex];
+    selectModeData[@"preTitle"] = pre[@"title"];
+    selectModeData[@"preValue"] = pre[@"value"];
+    if ([self.delegate respondsToSelector:@selector(crModeItemCellDelegateWithData:)]) {
+        [self.delegate crModeItemCellDelegateWithData:selectModeData];
     }
 }
 
@@ -155,6 +164,7 @@ static NSString * const kCellID = @"CRModeItemCell";
 - (void)configCellWithIndexPath:(NSIndexPath*)indexPath data:(NSDictionary*)data selectedMode:(NSString*)selectedMode
 {
     self.indexPath = indexPath;
+    self.data = data;
     self.modeImgv.image = Image(data[@"icon"]);
     self.titleLabel.text = data[@"title"];
     self.descLabel.text = data[@"desc"];
@@ -163,6 +173,7 @@ static NSString * const kCellID = @"CRModeItemCell";
     if (!self.bView.hidden) {
         self.subLabel.text = data[@"bTitle"];
         self.segmentControl.segmentTitles = data[@"preferences"];
+        self.segmentControl.selectedSegmentIndex = [data[@"preSelectedIdx"] integerValue];
         self.bDescLabel.text = data[@"bDesc"];
     }
     [self setCellEnabled:![data[@"title"] isEqualToString:@"Area Mode"]];

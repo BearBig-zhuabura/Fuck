@@ -25,7 +25,7 @@
 
 #import "WPBluetoothUtil.h"
 
-@interface CRDeviceInfoVC ()<CRModeScrollViewDelegate>
+@interface CRDeviceInfoVC ()<CRModeScrollViewDelegate, CRModeChoseVCDelegate>
 @property(nonatomic, strong)CRDeviceStatesView *statesView;
 @property(nonatomic, strong)CRNoDeviceView *noDeviceView;
 @property(nonatomic, strong)CRDeviceModeView *modeView;
@@ -182,6 +182,13 @@
     
 }
 
+#pragma CRModeChoseVCDelegate
+- (void)CRModeChoseVCDelegateSetMode:(NSDictionary *)mode
+{
+    WPLog(@"切换的模式数据%@",mode);
+    [self.modeView configViewWithData:mode];
+}
+
 #pragma mark - Event Response
 - (void)alarmClick
 {
@@ -205,6 +212,7 @@
 - (void)modeTap:(UITapGestureRecognizer*)sender
 {
     CRModeChoseVC *vc = [CRModeChoseVC new];
+    vc.delegate = self;
     [self.navigationController pushViewController: vc animated:YES];
 }
 
@@ -226,7 +234,6 @@
     WPWeakSelf(self);
     [[NSNotificationCenter defaultCenter] addObserverForName:kDeviceBaseInfoNotification object:nil queue:[NSOperationQueue mainQueue] usingBlock:^(NSNotification * _Nonnull notification) {
         NSDictionary *userInfo = notification.userInfo;
-        WPLog(@"设备详情获取到设备信息----》%@", userInfo);
         [weakself.statesView configViewWithData:userInfo];
     }];
 }

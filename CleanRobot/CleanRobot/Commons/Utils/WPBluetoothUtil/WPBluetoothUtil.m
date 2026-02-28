@@ -126,6 +126,12 @@
     [self sendSetWiFiDataWithSSID:wifiSSId pwd:wifiPwd did: did uid: uid];
 }
 
+#pragma 设备模式切换
+- (void)setDeviceModeWithData:(NSDictionary *)data
+{
+    [self sendSettingData:data];
+}
+
 #pragma 写入数据给外设
 - (void)writeData:(NSData *)data toCharacteristic:(CBCharacteristic *)characteristic
 {
@@ -365,16 +371,32 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
             return;
         }
 
-        NSString *hexStr = [WPParseDataUtil bytesToHex:receivedData];
-        WPLog(@"✅ 接收到普通模式原始16进制字符串数据：%@", hexStr);
-        NSDictionary *infoRes = [self parseDeviceStatusFromHexString: hexStr];
-        
-        if (infoRes) {
-            WPLog(@"✅ 普通模式提取的有效JSON：%@", infoRes);
-            [[NSNotificationCenter defaultCenter] postNotificationName:kDeviceBaseInfoNotification object:self userInfo:infoRes];
-//            if ([self.delegate respondsToSelector:@selector(wpBluetoothUtilDelegateWithDeviceBaseInfo:)]) {
-//                [self.delegate wpBluetoothUtilDelegateWithDeviceBaseInfo:infoRes];
-//            }
+        if (receivedData.length == 22) {
+            NSString *hexStr = [WPParseDataUtil bytesToHex:receivedData];
+            WPLog(@"✅ 接收到普通模式原始16进制字符串数据：%@", hexStr);
+            NSDictionary *infoRes = [self parseDeviceStatusFromHexString: hexStr];
+            if (infoRes) {
+                WPLog(@"✅ 普通模式基本信息提取的有效JSON：%@", infoRes);
+                [[NSNotificationCenter defaultCenter] postNotificationName:kDeviceBaseInfoNotification object:self userInfo:infoRes];
+            }
+        }else{
+            NSData *validJsonData = [self extractValidJsonDataFromRawData:receivedData];
+            if (!validJsonData) {
+                WPLog(@"❌ 提取配网有效JSON数据失败");
+                return;
+            }
+            ///转成字典
+            NSError *jsonerror = nil;
+            NSDictionary *modeRes = [NSJSONSerialization JSONObjectWithData:validJsonData
+                                                                 options:NSJSONReadingMutableContainers
+                                                                    error:&jsonerror];
+            
+            WPLog(@"✅ 普通模式切换模式提取的有效JSON：%@", modeRes);
+            if (modeRes) {
+                if ([modeRes[@"code"] isEqual:@(0)]) {
+                    [[NSNotificationCenter defaultCenter] postNotificationName:kDeviceSetModeNotification object:self userInfo:modeRes];
+                }
+            }
         }
     }
 }
@@ -673,7 +695,7 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     }
     
     // 创建定时器（主队列，避免子线程操作蓝牙）
-    _heartbeatTimer = [NSTimer scheduledTimerWithTimeInterval:5.0
+    _heartbeatTimer = [NSTimer scheduledTimerWithTimeInterval:15.0
                                                       target:self
                                                     selector:@selector(sendHeartData)
                                                     userInfo:nil
@@ -718,14 +740,53 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
         return;
     }
 
-    NSData *networkPduData = [WPParseDataUtil packTransPduForRequestWithJson:[[NSString alloc] initWithData:paramsData encoding:NSUTF8StringEncoding]
+    NSData *pduData = [WPParseDataUtil packTransPduForRequestWithJson:[[NSString alloc] initWithData:paramsData encoding:NSUTF8StringEncoding]
                                                               opcode:0x84
                                                      identification:0x01];
-    WPLog(@"✅ 心跳包Pdu数据：%@", networkPduData);
-    [self writeData:networkPduData toCharacteristic:self.writeCharacteristic];
-    WPLog(@"✅ 心跳包已发送，长度：%lu字节", (unsigned long)networkPduData.length);
+    WPLog(@"✅ 心跳包Pdu数据：%@", pduData);
+    [self writeData:pduData toCharacteristic:self.writeCharacteristic];
+    WPLog(@"✅ 心跳包已发送，长度：%lu字节", (unsigned long)pduData.length);
 }
 ///======================心跳设置结束========================
+
+
+#pragma mark - 设备设置数据发送管理
+///====================设备设置数据开始======================
+- (void)sendSettingData:(NSDictionary*)data
+{
+    if (!self.writeCharacteristic) {
+        WPLog(@"❌ 写入特征值未初始化，无法发送数据");
+        return;
+    }
+    
+    WPLog(@"✅ 切换的模型数据--->%@",data);
+
+    NSDictionary *params = @{
+        @"payload": data,
+    };
+
+    NSJSONWritingOptions options = NSJSONWritingWithoutEscapingSlashes;
+    NSError *error = nil;
+    NSData *paramsData = [NSJSONSerialization dataWithJSONObject:params
+                                                           options:options
+                                                             error:&error];
+    WPLog(@"✅ 切换模型的json数据：%@", paramsData);
+    if (error) {
+        WPLog(@"❌ 构造切换模型数据失败：%@", error.localizedDescription);
+        return;
+    }
+
+    NSData *pduData = [WPParseDataUtil packTransPduForRequestWithJson:[[NSString alloc] initWithData:paramsData encoding:NSUTF8StringEncoding]
+                                                              opcode:0x84
+                                                     identification:0x01];
+    WPLog(@"✅ 切换模型Pdu数据：%@", pduData);
+    [self writeData:pduData toCharacteristic:self.writeCharacteristic];
+    WPLog(@"✅ 切换模型数据包已发送，长度：%lu字节", (unsigned long)pduData.length);
+}
+
+
+
+///====================设备设置数据结束======================
 
 
 #pragma mark - 处理外设广播数据

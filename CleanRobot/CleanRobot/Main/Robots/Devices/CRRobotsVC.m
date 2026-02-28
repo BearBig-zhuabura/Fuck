@@ -34,7 +34,6 @@
     WPWeakSelf(self);
     [[NSNotificationCenter defaultCenter] addObserverForName:kDeviceBaseInfoNotification object:nil queue:[NSOperationQueue mainQueue] usingBlock:^(NSNotification * _Nonnull notification) {
         NSDictionary *userInfo = notification.userInfo;
-        WPLog(@"首页获取到设备信息----》%@", userInfo);
         [weakself.devicesView configViewWithDeviceData:userInfo];
     
     }];

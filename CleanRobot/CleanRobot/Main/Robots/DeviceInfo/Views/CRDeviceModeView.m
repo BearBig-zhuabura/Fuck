@@ -77,9 +77,11 @@
 
 
 #pragma mark - Public Methods
-- (void)configView
+- (void)configViewWithData:(NSDictionary*)data
 {
-    
+    self.modeImgv.image = Image(data[@"icon"]);
+    self.modeNameLabel.text = data[@"title"];
+    self.statesLabel.text = data[@"preTitle"];
 }
 
 #pragma mark - Private Methods

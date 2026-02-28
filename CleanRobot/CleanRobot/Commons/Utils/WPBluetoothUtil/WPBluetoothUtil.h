@@ -26,9 +26,6 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)wpBluetoothUtilDelegateWithSendSetWifiDataSuccess:(BOOL)isSuccess;
 
 
-///设备基本信息
-//- (void)wpBluetoothUtilDelegateWithDeviceBaseInfo:(NSDictionary*)data;
-
 @end
 
 @interface WPBluetoothUtil : NSObject
@@ -38,9 +35,14 @@ NS_ASSUME_NONNULL_BEGIN
 ///检测蓝牙的状态
 ///type  1表示握手/配网模式  2表示普通模式
 - (void)checkBluetoothWithType:(NSInteger)type deviceSN:(NSString*)deviceSN;
+///停止扫描设备
 - (void)stopScan;
+///连接设备
 - (void)connectDeviceWithPeripheral:(CBPeripheral *)peripheral;
+///设备配网
 - (void)setDeviceWifiWithPeripheral:(CBPeripheral *)peripheral did:(NSString*)did wifiSSId:(NSString*)wifiSSId wifiPwd:(NSString*)wifiPwd uid:(NSString*)uid;
+///设置设备模式
+- (void)setDeviceModeWithData:(NSDictionary*)data;
 @property(nonatomic, weak)id<WPBluetoothUtilDelegate>delegate;
 
 @end
