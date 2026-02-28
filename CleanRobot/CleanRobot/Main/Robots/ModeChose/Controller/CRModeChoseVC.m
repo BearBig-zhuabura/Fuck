@@ -30,9 +30,11 @@
     
     WPWeakSelf(self);
     [[NSNotificationCenter defaultCenter] addObserverForName:kDeviceSetModeNotification object:nil queue:[NSOperationQueue mainQueue] usingBlock:^(NSNotification * _Nonnull notification) {
-        [weakself.navigationController popViewControllerAnimated:YES];
-        if ([weakself.delegate respondsToSelector:@selector(CRModeChoseVCDelegateSetMode:)]) {
-            [weakself.delegate CRModeChoseVCDelegateSetMode:self->_modeData];
+        WPStrongSelf(self);
+        if (!strongself) return;
+        [strongself.navigationController popViewControllerAnimated:YES];
+        if ([strongself.delegate respondsToSelector:@selector(CRModeChoseVCDelegateSetMode:)]) {
+            [strongself.delegate CRModeChoseVCDelegateSetMode:strongself->_modeData];
         }
     }];
 }

@@ -34,8 +34,9 @@
     WPWeakSelf(self);
     [[NSNotificationCenter defaultCenter] addObserverForName:kDeviceBaseInfoNotification object:nil queue:[NSOperationQueue mainQueue] usingBlock:^(NSNotification * _Nonnull notification) {
         NSDictionary *userInfo = notification.userInfo;
-        [weakself.devicesView configViewWithDeviceData:userInfo];
-    
+        WPStrongSelf(self);
+        if (!strongself) return;
+        [strongself.devicesView configViewWithDeviceData:userInfo];
     }];
 }
 
