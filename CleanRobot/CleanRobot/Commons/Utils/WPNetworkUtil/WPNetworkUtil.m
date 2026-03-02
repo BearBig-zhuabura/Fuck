@@ -351,7 +351,7 @@
             // 业务错误，包装成NSError
             NSError *error = [NSError errorWithDomain:@"CR"
                                                 code:code
-                                            userInfo:@{NSLocalizedDescriptionKey:responseObject[@"Message"] ?: NSLocalizedString(@"requestFailed", nil)}];
+                                            userInfo:@{NSLocalizedDescriptionKey:responseObject[@"Message"] ?: [[WPLanguageUtil sharedManager]localizedStringForKey:@"requestFailed"]}];
             [self handleError:error uri:uri failure:nil];
         }
     } else {
@@ -367,7 +367,7 @@
     WPRequestErrorType errorType = WPRequestErrorTypeNetwork;
     
     // 解析服务器返回的错误信息
-    NSString *errorMessage = NSLocalizedString(@"requestFailed", nil);
+    NSString *errorMessage = [[WPLanguageUtil sharedManager]localizedStringForKey:@"requestFailed"];
     NSInteger errorCode = error.code;
     NSDictionary *errorDict;
     NSData *errorData = error.userInfo[@"com.alamofire.serialization.response.error.data"];
@@ -402,17 +402,17 @@
     // 分类错误类型
     if (error.code == NSURLErrorNotConnectedToInternet || error.code == NSURLErrorTimedOut) {
         errorType = WPRequestErrorTypeNetwork;
-        errorMessage = NSLocalizedString(@"networkError", nil);
+        errorMessage = [[WPLanguageUtil sharedManager]localizedStringForKey:@"networkError"];
     } else if (error.domain == AFURLResponseSerializationErrorDomain) {
         errorType = WPRequestErrorTypeDataParse;
     } else if (error.code >= 400 && error.code < 500) {
         errorType = WPRequestErrorTypeClient;
     } else if (error.code >= 500 && error.code < 600) {
         errorType = WPRequestErrorTypeServer;
-        errorMessage = NSLocalizedString(@"serveError", nil);
+        errorMessage = [[WPLanguageUtil sharedManager]localizedStringForKey:@"serveError"];
     } else if ([error.domain isEqualToString:@"CR"]) {
         errorType = WPRequestErrorTypeBusiness;
-        errorMessage = error.userInfo[@"Message"]?:@"Request failed";
+        errorMessage = error.userInfo[@"Message"]?:[[WPLanguageUtil sharedManager]localizedStringForKey:@"requestFailed"];
     }
     
     if (errorCode == 401) {

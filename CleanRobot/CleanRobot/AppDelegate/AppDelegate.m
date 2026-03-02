@@ -15,6 +15,8 @@
 
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+    // 初始化语言管理器（触发currentLanguage的get方法，读取保存的语言）
+    [[WPLanguageUtil sharedManager] currentLanguage];
     return YES;
 }
 

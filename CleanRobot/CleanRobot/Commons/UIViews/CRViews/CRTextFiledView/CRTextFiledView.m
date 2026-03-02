@@ -104,7 +104,7 @@
         _textField.delegate = self;
         _textField.textColor = Color_Theme_131F27;
         _textField.font = PoppinsFontRegular(FontSize16);
-        [_textField setAttributedPlaceholder:[[NSAttributedString alloc]initWithString:NSLocalizedString(@"enterWifiName", nil) attributes:@{NSForegroundColorAttributeName:Color_Theme_131F27_40,NSFontAttributeName:PoppinsFontRegular(FontSize16)}]];
+        [_textField setAttributedPlaceholder:[[NSAttributedString alloc]initWithString:[[WPLanguageUtil sharedManager] localizedStringForKey:@"enterWifiName"] attributes:@{NSForegroundColorAttributeName:Color_Theme_131F27_40,NSFontAttributeName:PoppinsFontRegular(FontSize16)}]];
         _textField.textAlignment = NSTextAlignmentLeft;
         _textField.textContentType = UITextContentTypeEmailAddress;
     }

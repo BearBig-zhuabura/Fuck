@@ -73,9 +73,9 @@
     [contentView addSubview:self.surePwdView];
     
     //确认按钮
-    NSString *btnTitle = NSLocalizedString(@"confirm", nil);
+    NSString *btnTitle = [[WPLanguageUtil sharedManager] localizedStringForKey:@"confirm"];
     if ([self.sourcePage isEqualToString:@"changePassword"]) {
-        btnTitle = NSLocalizedString(@"continue", nil);
+        btnTitle = [[WPLanguageUtil sharedManager] localizedStringForKey:@"continue"];
     }
     self.confirmBtn = [CRCommonViews createOpButtonWithTitle:btnTitle titleColor:Color_Theme_131F27_40 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27_10 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27_10];
     [self.confirmBtn addTarget:self action:@selector(confirmClick) forControlEvents:UIControlEventTouchUpInside];
@@ -169,7 +169,7 @@
             if ([self.sourcePage isEqualToString:@"changePassword"]) {
                 [self showAlert];
             }else{
-                [MBProgressHUD showTips:NSLocalizedString(@"updateSuccess", nil)];
+                [MBProgressHUD showTips: [[WPLanguageUtil sharedManager] localizedStringForKey:@"updateSuccess"]];
                 [self gotoLoginPage];
             }
         }
@@ -184,7 +184,7 @@
 
 - (void)showAlert
 {
-    [WPAlertView alertWithTitle:@"Reminder" message:@"Password changed successfully. Please log in with the new password." singleButtonTitle:NSLocalizedString(@"loginAgain", nil) singleAction:^{
+    [WPAlertView alertWithTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"reminder"] message: [[WPLanguageUtil sharedManager] localizedStringForKey:@"passwordChangedSuccess"] singleButtonTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"loginAgain"] singleAction:^{
         [self gotoLoginPage];
     }];
 }
@@ -192,7 +192,7 @@
 - (void)gotoLoginPage
 {
     WPSetUserDefaults(self.email, WP_Account);
-    [MBProgressHUD showTips:NSLocalizedString(@"registerSuccess", nil)];
+    [MBProgressHUD showTips: [[WPLanguageUtil sharedManager] localizedStringForKey:@"registerSuccess"]];
     [[WPKeyWindowManager sharedWindow] showLoginView:self];
 }
 

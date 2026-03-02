@@ -68,7 +68,7 @@
     UIButton *createAccountBtn = [[UIButton alloc]initWithFrame:CGRectZero];
     [createAccountBtn addTarget:self action:@selector(createAccountClick) forControlEvents:UIControlEventTouchUpInside];
     [createAccountBtn setBackgroundColor:Color_Theme_131F27];
-    [createAccountBtn setTitle:NSLocalizedString(@"createAnAccount", nil) forState:UIControlStateNormal];
+    [createAccountBtn setTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"createAnAccount"] forState:UIControlStateNormal];
     [createAccountBtn setTitleColor:Color_White forState:UIControlStateNormal];
     createAccountBtn.titleLabel.font = PoppinsFontRegular(FontSize20);
     createAccountBtn.layer.cornerRadius = 34.f;
@@ -85,7 +85,7 @@
     
     UIButton *loginBtn = [[UIButton alloc]initWithFrame:CGRectZero];
     [loginBtn addTarget:self action:@selector(loginClick) forControlEvents:UIControlEventTouchUpInside];
-    [loginBtn setTitle:NSLocalizedString(@"login", nil) forState:UIControlStateNormal];
+    [loginBtn setTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"login"] forState:UIControlStateNormal];
     [loginBtn setTitleColor:Color_Theme_131F27 forState:UIControlStateNormal];
     loginBtn.titleLabel.font = PoppinsFontRegular(FontSize20);
     loginBtn.layer.cornerRadius = 34.f;

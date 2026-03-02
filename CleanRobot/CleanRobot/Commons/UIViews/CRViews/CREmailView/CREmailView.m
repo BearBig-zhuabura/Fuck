@@ -101,7 +101,7 @@
             }];
         }else{
             self.emailView.backgroundColor = Color_Theme_FF4433_10;
-            self.emailCheckLabel.text = NSLocalizedString(@"invalidEmailFormat", nil);
+            self.emailCheckLabel.text = [[WPLanguageUtil sharedManager] localizedStringForKey:@"invalidEmailFormat"];
             [self.emailCheckLabel mas_updateConstraints:^(MASConstraintMaker *make) {
                 make.height.offset(32);
             }];
@@ -136,7 +136,7 @@
         _emailTextField.delegate = self;
         _emailTextField.textColor = Color_Theme_131F27;
         _emailTextField.font = PoppinsFontRegular(FontSize16);
-        [_emailTextField setAttributedPlaceholder:[[NSAttributedString alloc]initWithString:NSLocalizedString(@"enterYourEmail", nil) attributes:@{NSForegroundColorAttributeName:Color_Theme_131F27_40,NSFontAttributeName:PoppinsFontRegular(FontSize16)}]];
+        [_emailTextField setAttributedPlaceholder:[[NSAttributedString alloc]initWithString: [[WPLanguageUtil sharedManager] localizedStringForKey:@"enterYourEmail"] attributes:@{NSForegroundColorAttributeName:Color_Theme_131F27_40,NSFontAttributeName:PoppinsFontRegular(FontSize16)}]];
         _emailTextField.textAlignment = NSTextAlignmentLeft;
         _emailTextField.textContentType = UITextContentTypeEmailAddress;
     }

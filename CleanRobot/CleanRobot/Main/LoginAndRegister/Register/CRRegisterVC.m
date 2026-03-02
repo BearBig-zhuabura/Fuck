@@ -59,14 +59,14 @@
         make.width.equalTo(scrollView);
     }];
     
-    UILabel *titleLabel = [CRCommonViews createTitleLabelWithText:@"Create\nan Account" textColor:Color_Theme_131F27 textFont:PoppinsFontLight(FontSize40)];
+    UILabel *titleLabel = [CRCommonViews createTitleLabelWithText: [[WPLanguageUtil sharedManager]localizedStringForKey:@"Create\nanAccount"] textColor:Color_Theme_131F27 textFont:PoppinsFontLight(FontSize40)];
     [contentView addSubview:titleLabel];
     [titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.equalTo(contentView).offset(12);
         make.left.right.equalTo(contentView).inset(20);
     }];
     
-    UILabel *descLabel = [CRCommonViews createTitleLabelWithText:@"Select your country/region and enter your email" textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize16)];
+    UILabel *descLabel = [CRCommonViews createTitleLabelWithText: [[WPLanguageUtil sharedManager] localizedStringForKey:@"selectCountry/regionAndEmail"] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize16)];
     [contentView addSubview:descLabel];
     [descLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.equalTo(titleLabel.mas_bottom).offset(8);
@@ -98,7 +98,7 @@
     }];
     
     // Next按钮
-    UIButton *nextBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"next", nil) titleColor:Color_Theme_131F27_40 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27_10 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27_10];
+    UIButton *nextBtn = [CRCommonViews createOpButtonWithTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"next"] titleColor:Color_Theme_131F27_40 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27_10 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27_10];
     [nextBtn addTarget:self action:@selector(nextClick) forControlEvents:UIControlEventTouchUpInside];
     [contentView addSubview:nextBtn];
     self.nextBtn = nextBtn;
@@ -109,12 +109,12 @@
     }];
     
     // 已有账号提示
-    UILabel *loginLabel = [CRCommonViews createCanTapLabelWithText:@"Already have an account? Log in" textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize12)];
+    UILabel *loginLabel = [CRCommonViews createCanTapLabelWithText: [NSString stringWithFormat:@"%@%@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"haveAccount"],[[WPLanguageUtil sharedManager]localizedStringForKey:@"login"]] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize12)];
     [loginLabel wp_setClickableTextStyleWithColor:Color_Theme_131F27
                                                  font:PoppinsFontSemiBold(FontSize12)
                                            isUnderline:YES];
-    [loginLabel wp_addClickableTexts:@[@"Log in"] clickBlock:^(UILabel *label, NSString *tapText, NSRange range) {
-        if ([tapText isEqualToString:@"Log in"]) {
+    [loginLabel wp_addClickableTexts:@[[[WPLanguageUtil sharedManager]localizedStringForKey:@"login"]] clickBlock:^(UILabel *label, NSString *tapText, NSRange range) {
+        if ([tapText isEqualToString:[[WPLanguageUtil sharedManager]localizedStringForKey:@"login"]]) {
             if ([self.sourcePage isEqualToString:@"login"]) {
                 [self.navigationController popViewControllerAnimated:YES];
             }else{

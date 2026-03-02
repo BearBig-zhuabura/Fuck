@@ -11,9 +11,9 @@
 "login" = "Log in";
 "emailin" = "Email Login";
 "enterEmail" = "Enter Email";
+"forgetPasswordTitle" = "Forgot Password";
 "selectCountryRegion" = "Select Country/Region";
 "changeCountryRegion" = "Change Country/Region";
-"newEmail" = "New\nEmail Address";
 
 "connectDevices" = "Connect Devices";
 "modifyProductName" = "Modify Product Name";
@@ -44,7 +44,6 @@
 
 "support" = "Support";
 "verification" = "Verification";
-
 "aboutus" = "About Us";
 
 
@@ -66,6 +65,7 @@
 "nickNameLength" = "Input a maximum of 20 characters";
 
 //按钮
+"createOne" = "Create One";
 "next" = "Next";
 "save" = "Save";
 "resend" = "Resend";
@@ -86,16 +86,42 @@
 "abort" = "Abort";
 
 //其他
+"create\nanAccount" = "Create\nan Account";
+"readUnderstood" = "I have read and understood the ";
+"privacyPolicy" = "Privacy Policy";
+"agree" = " and agree to the ";
+"userAgreement" = "User Agreement";
+"noAccount" = "Don't have an account?";
+"haveAccount" = "Already have an account?";
+"sendVerificationCodeToEmain" = "We'll send a verification code to your email";
+"newEmail" = "New\nEmail Address";
 "forgetPassword" = "Forgot Password?";
-"forgetPasswordTitle" = "Forgot Password";
+"selectCountry/regionAndEmail" = "Select your country/region and enter your email";
+
 
 "searching" = "Searching";
 "searchingDesc" = "Keep your device powered on Phone Bluetooth is enabled Place your phone near the device";
+
 "connectionFailed" = "Connection failed";
 "connectionFailedDesc" = "Please verify that you have entered the correct Wi-Fi password";
+
+"connectingToDevice" = "Connecting to device...";
+"connectingToNetwork" = "Connecting to network...";
+"connectingToWifi" = "Connecting to wifi...";
+"connectSuccess" = "Connect Successfully";
+"bindDevice" = "Bind device...";
+
+
 "bound" = "The device has been bound. Please confirm";
 "update" = "Update";
 "updateAlertTip" = "Update to the latest version";
+
+"bluetoothPermissionNotAuthorized" = "Bluetooth Permission Not Authorized";
+"grantBluetoothPermission" = "Grant Bluetooth permission to complete network setup.";
+
+"reminder" = "Reminder";
+"passwordChangedSuccess" = "Password changed successfully. Please log in with the new password.";
+
 
 //接口请求
 "requestFailed" = "Request failed";

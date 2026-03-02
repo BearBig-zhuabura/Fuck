@@ -43,10 +43,10 @@ typedef NS_ENUM(NSInteger, VerificationState) {
 {
     [super viewDidLoad];
     
-    if ([self.sourcePage isEqualToString:@"changeEmial"]) {
-        self.navigationItem.title = NSLocalizedString(@"changeEmial", nil);
+    if ([self.sourcePage isEqualToString:@"changeEmail"]) {
+        self.navigationItem.title = [[WPLanguageUtil sharedManager] localizedStringForKey:@"changeEmail"];
     }else if ([self.sourcePage isEqualToString:@"changePassword"]){
-        self.navigationItem.title = NSLocalizedString(@"changePassword", nil);
+        self.navigationItem.title = [[WPLanguageUtil sharedManager] localizedStringForKey:@"changePassword"];
     }
     
     _countdownSeconds = 120;

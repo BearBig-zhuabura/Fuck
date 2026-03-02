@@ -9,6 +9,7 @@
 #import "CRVerificationCodeVC.h"
 #import "CRForgetPwdVC.h"
 #import "CRRegisterVC.h"
+#import "CRPrivacySecurityDetailVC.h"
 #import "CREmailView.h"
 #import "CRPasswordView.h"
 #import "CRAgreementView.h"
@@ -53,7 +54,7 @@
 - (void)setNav
 {
     UIButton *button = [UIButton buttonWithType:UIButtonTypeCustom];
-    [button setTitle:NSLocalizedString(@"emailOTPLogin", nil) forState:UIControlStateNormal];
+    [button setTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"emailOTPLogin"] forState:UIControlStateNormal];
     [button setTitleColor:Color_Theme_131F27 forState:UIControlStateNormal];
     button.titleLabel.font = PoppinsFontRegular(FontSize14);
     self.navRBtn = button;
@@ -81,14 +82,14 @@
     }];
     
     // 标题
-    self.titleLabel = [CRCommonViews createTitleLabelWithText:NSLocalizedString(@"login", nil) textColor:Color_Theme_131F27 textFont:PoppinsFontLight(FontSize40)];
+    self.titleLabel = [CRCommonViews createTitleLabelWithText:[[WPLanguageUtil sharedManager] localizedStringForKey:@"login"] textColor:Color_Theme_131F27 textFont:PoppinsFontLight(FontSize40)];
     [contentView addSubview:self.titleLabel];
     [self.titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.equalTo(contentView).offset(12);
         make.left.right.equalTo(contentView).inset(20);
     }];
     
-    self.descLabel = [CRCommonViews createDescLabelWithText:@"We'll send a verification code to your email" textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize16)];
+    self.descLabel = [CRCommonViews createDescLabelWithText:[[WPLanguageUtil sharedManager] localizedStringForKey:@"sendVerificationCodeToEmain"] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize16)];
     [contentView addSubview:self.descLabel];
     self.descLabel.hidden = YES;
     [self.descLabel mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -120,7 +121,7 @@
     }];
     
     //操作按钮
-    self.opBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"login", nil) titleColor:Color_Theme_131F27_40 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27_10 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27_10];
+    self.opBtn = [CRCommonViews createOpButtonWithTitle:[[WPLanguageUtil sharedManager] localizedStringForKey:@"login"] titleColor:Color_Theme_131F27_40 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27_10 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27_10];
     [self.opBtn addTarget:self action:@selector(opBtnClicked) forControlEvents:UIControlEventTouchUpInside];
     self.opBtn.userInteractionEnabled = NO;
     [contentView addSubview:self.opBtn];
@@ -142,12 +143,12 @@
     }];
     
     //建一个新账户
-    UILabel *createLabel = [CRCommonViews createCanTapLabelWithText:@"Don't have an account? Create One" textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize12)];
+    UILabel *createLabel = [CRCommonViews createCanTapLabelWithText:[NSString stringWithFormat:@"%@%@",[[WPLanguageUtil sharedManager] localizedStringForKey:@"noAccount"],[[WPLanguageUtil sharedManager] localizedStringForKey:@"createOne"]] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize12)];
     [createLabel wp_setClickableTextStyleWithColor:Color_Theme_131F27
                                                  font:PoppinsFontSemiBold(FontSize12)
                                            isUnderline:YES];
-    [createLabel wp_addClickableTexts:@[@"Create One"] clickBlock:^(UILabel *label, NSString *tapText, NSRange range) {
-        if ([tapText isEqualToString:@"Create One"]) {
+    [createLabel wp_addClickableTexts:@[[[WPLanguageUtil sharedManager] localizedStringForKey:@"createOne"]] clickBlock:^(UILabel *label, NSString *tapText, NSRange range) {
+        if ([tapText isEqualToString:[[WPLanguageUtil sharedManager] localizedStringForKey:@"createOne"]]) {
             CRRegisterVC *vc = [CRRegisterVC new];
             vc.sourcePage = @"login";
             vc.email = self->_emails;
@@ -189,21 +190,28 @@
     [self updateBtnStates];
 }
 
+- (void)crAgreementViewDelegateWithClick:(NSInteger)tag
+{
+    CRPrivacySecurityDetailVC *vc = [CRPrivacySecurityDetailVC new];
+    vc.tag = tag;
+    [self.navigationController pushViewController:vc animated:YES];
+}
+
 #pragma mark - Event Response
 //切换登录方式
 - (void)changeLoginMethod
 {
     _isChange = !_isChange;
     if (_isChange) {
-        [self.navRBtn setTitle:NSLocalizedString(@"passwordLogin", nil) forState:UIControlStateNormal];
-        self.titleLabel.text = NSLocalizedString(@"emailin", nil);
+        [self.navRBtn setTitle:[[WPLanguageUtil sharedManager] localizedStringForKey:@"passwordLogin"] forState:UIControlStateNormal];
+        self.titleLabel.text = [[WPLanguageUtil sharedManager] localizedStringForKey:@"emailin"];
         
         self.descLabel.hidden = NO;
         self.pwdView.hidden = YES;
         self.agreementView.hidden = YES;
         self.forgetPwdBtn.hidden = YES;
         
-        [self.opBtn setTitle:NSLocalizedString(@"next", nil) forState:UIControlStateNormal];
+        [self.opBtn setTitle:[[WPLanguageUtil sharedManager] localizedStringForKey:@"next"] forState:UIControlStateNormal];
         
         [self.emailView mas_remakeConstraints:^(MASConstraintMaker *make) {
             make.top.equalTo(self.descLabel.mas_bottom).offset(20);
@@ -218,15 +226,15 @@
         }];
         
     }else{
-        [self.navRBtn setTitle:NSLocalizedString(@"emailOTPLogin", nil) forState:UIControlStateNormal];
-        self.titleLabel.text = NSLocalizedString(@"login", nil);
+        [self.navRBtn setTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"emailOTPLogin"] forState:UIControlStateNormal];
+        self.titleLabel.text = [[WPLanguageUtil sharedManager] localizedStringForKey:@"login"];
         
         self.descLabel.hidden = YES;
         self.pwdView.hidden = NO;
         self.agreementView.hidden = NO;
         self.forgetPwdBtn.hidden = NO;
         
-        [self.opBtn setTitle:NSLocalizedString(@"login", nil) forState:UIControlStateNormal];
+        [self.opBtn setTitle:[[WPLanguageUtil sharedManager] localizedStringForKey:@"login"] forState:UIControlStateNormal];
         
         [self.emailView mas_remakeConstraints:^(MASConstraintMaker *make) {
             make.top.equalTo(self.titleLabel.mas_bottom).offset(20);
@@ -272,7 +280,7 @@
     
     [CRLoginAndRegisterApiManager doLoginBySMSEmailPasswordWithParameters:params result:^(NSDictionary * _Nonnull data, NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"]) {
-            [MBProgressHUD showTips:NSLocalizedString(@"loginSuccess", nil)];
+            [MBProgressHUD showTips:[[WPLanguageUtil sharedManager] localizedStringForKey:@"loginSuccess"]];
             WPSetUserDefaults(self->_emails, WP_Account);
             WPSetUserDefaults(data[@"access_token"]?:@"", WP_Token);
             WPSetUserDefaults(data[@"token_type"]?:@"", WP_Token_Type);

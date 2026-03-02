@@ -113,7 +113,7 @@
     if (_type == 1) {
         if (![pwd isEqualToString:self.pwdTextField.text]) {
             self.pwdView.backgroundColor = Color_Theme_FF4433_10;
-            self.pwdCheckLabel.text = NSLocalizedString(@"passwordsDonotMatch", nil);
+            self.pwdCheckLabel.text = [[WPLanguageUtil sharedManager]localizedStringForKey:@"passwordsDonotMatch"];
             [self.pwdCheckLabel mas_updateConstraints:^(MASConstraintMaker *make) {
                 make.height.offset(32);
             }];
@@ -143,7 +143,7 @@
             }];
         }else{
             self.pwdView.backgroundColor = Color_Theme_FF4433_10;
-            self.pwdCheckLabel.text = NSLocalizedString(@"passwordLength", nil);
+            self.pwdCheckLabel.text = [[WPLanguageUtil sharedManager]localizedStringForKey:@"passwordLength"];
             [self.pwdCheckLabel mas_updateConstraints:^(MASConstraintMaker *make) {
                 make.height.offset(32);
             }];
@@ -178,9 +178,9 @@
         _pwdTextField.textColor = Color_Theme_131F27;
         _pwdTextField.font = PoppinsFontRegular(FontSize16);
         if (_type == 1 || _type == 2) {
-            [self.pwdTextField setAttributedPlaceholder:[[NSAttributedString alloc]initWithString:NSLocalizedString(@"confirmPassword", nil) attributes:@{NSForegroundColorAttributeName:Color_Theme_131F27_40,NSFontAttributeName:PoppinsFontRegular(FontSize16)}]];
+            [self.pwdTextField setAttributedPlaceholder:[[NSAttributedString alloc]initWithString: [[WPLanguageUtil sharedManager]localizedStringForKey:@"confirmPassword"] attributes:@{NSForegroundColorAttributeName:Color_Theme_131F27_40,NSFontAttributeName:PoppinsFontRegular(FontSize16)}]];
         }else{
-            [self.pwdTextField setAttributedPlaceholder:[[NSAttributedString alloc]initWithString:NSLocalizedString(@"enterPassword", nil) attributes:@{NSForegroundColorAttributeName:Color_Theme_131F27_40,NSFontAttributeName:PoppinsFontRegular(FontSize16)}]];
+            [self.pwdTextField setAttributedPlaceholder:[[NSAttributedString alloc]initWithString: [[WPLanguageUtil sharedManager]localizedStringForKey:@"enterPassword"] attributes:@{NSForegroundColorAttributeName:Color_Theme_131F27_40,NSFontAttributeName:PoppinsFontRegular(FontSize16)}]];
         }
         _pwdTextField.secureTextEntry = YES;
         _pwdTextField.textAlignment = NSTextAlignmentLeft;

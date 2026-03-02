@@ -42,6 +42,9 @@
 #import "WPRefreshHeader.h"
 #import "WPRefreshFooter.h"
 
+//util
+#import "WPLanguageUtil.h"
+
 //view
 #import "WPAlertView.h"
 

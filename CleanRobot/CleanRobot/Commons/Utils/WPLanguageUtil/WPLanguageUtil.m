@@ -28,8 +28,8 @@
 - (instancetype)init
 {
     if (self = [super init]) {
-        // 初始化支持的语言列表（zh-Hans=简体中文，en=英文，fr=法语，可自行扩展）
-        _supportedLanguages = @[@"en", @"fr"];
+        // 初始化支持的语言列表（zh-Hans=简体中文，en=英文，可自行扩展）
+        _supportedLanguages = @[@"en", @"zh-Hans"];
         _languageKey = @"AppSelectedLanguage";
     }
     return self;
@@ -45,12 +45,12 @@
     }
     
     //无用户设置时，读取系统首选语言
-    NSString *systemLang = [[NSLocale preferredLanguages] firstObject] ?: @"en";
-    for (NSString *lang in self.supportedLanguages) {
-        if ([systemLang hasPrefix:lang]) {
-            return lang;
-        }
-    }
+//    NSString *systemLang = [[NSLocale preferredLanguages] firstObject] ?: @"en";
+//    for (NSString *lang in self.supportedLanguages) {
+//        if ([systemLang hasPrefix:lang]) {
+//            return lang;
+//        }
+//    }
     
     //默认返回en
     return @"en";
@@ -72,7 +72,7 @@
 }
 
 #pragma mark - 读取本地化字符串
-- (NSString *)localizedStringForKey:(NSString *)key comment:(NSString *)comment
+- (NSString *)localizedStringForKey:(NSString *)key
 {
     //获取对应语言的lproj包路径
     NSString *bundlePath = [[NSBundle mainBundle] pathForResource:self.currentLanguage ofType:@"lproj"];
@@ -80,7 +80,7 @@
     
     //优先读取自定义语言包，无则用系统默认
     if (langBundle) {
-        return [langBundle localizedStringForKey:key value:comment table:nil];
+        return [langBundle localizedStringForKey:key value:nil table:nil];
     } else {
         return NSLocalizedString(key, comment);
     }

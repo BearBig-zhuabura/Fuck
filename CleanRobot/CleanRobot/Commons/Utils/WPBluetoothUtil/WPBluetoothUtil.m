@@ -407,7 +407,7 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
 ///蓝牙连接提示
 - (void)showBluetoothSettingTip
 {
-    [WPAlertView alertWithTitle:@"Bluetooth Permission Not Authorized" message:@"Grant Bluetooth permission to complete network setup." primaryButtonTitle:NSLocalizedString(@"setting", nil) secondaryButtonTitle:NSLocalizedString(@"cancel", nil) primaryAction:^{
+    [WPAlertView alertWithTitle:[[WPLanguageUtil sharedManager] localizedStringForKey:@"bluetoothPermissionNotAuthorized"] message:[[WPLanguageUtil sharedManager] localizedStringForKey:@"grantBluetoothPermission"] primaryButtonTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"setting"] secondaryButtonTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"cancel"]  primaryAction:^{
         [self openBluetoothSetting];
     } secondaryAction:^{
         

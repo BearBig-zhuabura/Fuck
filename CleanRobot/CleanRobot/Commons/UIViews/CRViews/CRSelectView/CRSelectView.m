@@ -79,7 +79,7 @@
 - (void)configViewWithText:(NSString*)text
 {
     if ([text isEqualToString:@""]) {
-        self.textLabel.text = NSLocalizedString(@"selectCountryRegion", nil);
+        self.textLabel.text = [[WPLanguageUtil sharedManager] localizedStringForKey:@"selectCountryRegion"];
         self.textLabel.textColor = Color_Theme_131F27_40;
         self.textLabel.font = PoppinsFontRegular(FontSize16);
     }else{

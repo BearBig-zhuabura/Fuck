@@ -6,7 +6,6 @@
 //
 
 #import "CRAgreementView.h"
-
 @interface CRAgreementView()
 @end
 
@@ -34,14 +33,14 @@
     [self addSubview:checkBtn];
     [checkBtn mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.equalTo(self);
-        make.top.equalTo(self).offset(7);
+        make.centerY.equalTo(self);
         make.width.height.offset(16);
     }];
     
     // 协议文本
     UILabel *textLabel = [[UILabel alloc] init];
     textLabel.font = PoppinsFontRegular(FontSize12);
-    textLabel.text = @"I have read and understood the Privacy Policy and agree to the User Agreement";
+    textLabel.text = [NSString stringWithFormat:@"%@%@%@%@", [[WPLanguageUtil sharedManager] localizedStringForKey:@"readUnderstood"],[[WPLanguageUtil sharedManager] localizedStringForKey:@"privacyPolicy"],[[WPLanguageUtil sharedManager] localizedStringForKey:@"agree"],[[WPLanguageUtil sharedManager] localizedStringForKey:@"userAgreement"]];
     textLabel.textColor = Color_Theme_131F27_40;
     textLabel.numberOfLines = 2;
     
@@ -55,11 +54,15 @@
     [textLabel wp_setClickableTextStyleWithColor:Color_Theme_131F27
                                                  font:PoppinsFontSemiBold(FontSize12)
                                            isUnderline:YES];
-    [textLabel wp_addClickableTexts:@[@"Privacy Policy", @"User Agreement"] clickBlock:^(UILabel *label, NSString *tapText, NSRange range) {
-        if ([tapText isEqualToString:@"Privacy Policy"]) {
-            
-        } else if ([tapText isEqualToString:@"User Agreement"]) {
-            
+    [textLabel wp_addClickableTexts:@[[[WPLanguageUtil sharedManager] localizedStringForKey:@"privacyPolicy"], [[WPLanguageUtil sharedManager] localizedStringForKey:@"userAgreement"]] clickBlock:^(UILabel *label, NSString *tapText, NSRange range) {
+        if ([tapText isEqualToString:[[WPLanguageUtil sharedManager] localizedStringForKey:@"privacyPolicy"]]) {
+            if ([self.delegate respondsToSelector:@selector(crAgreementViewDelegateWithClick:)]) {
+                [self.delegate crAgreementViewDelegateWithClick:1001];
+            }
+        } else if ([tapText isEqualToString:[[WPLanguageUtil sharedManager] localizedStringForKey:@"userAgreement"]]) {
+            if ([self.delegate respondsToSelector:@selector(crAgreementViewDelegateWithClick:)]) {
+                [self.delegate crAgreementViewDelegateWithClick:1000];
+            }
         }
     }];
 }

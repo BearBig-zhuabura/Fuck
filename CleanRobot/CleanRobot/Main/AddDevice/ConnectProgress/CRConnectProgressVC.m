@@ -25,7 +25,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"connectToWifi", nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager] localizedStringForKey:@"connectToWifi"];
     self.isPopGestureEnabled = NO;
     [self setSubView];
     [self initWPBluetoothUtil];
@@ -53,9 +53,9 @@
 - (void)wpBluetoothUtilDelegateWithConnectDeviceSuccess:(BOOL)isSuccess
 {
     if (isSuccess) {
-        [self.connectDeviceView configViewWithText:@"30%" desc:@"Connecting to network..." isConnectSuccess:YES isHiddenBtn:YES];
+        [self.connectDeviceView configViewWithText:@"30%" desc: [[WPLanguageUtil sharedManager] localizedStringForKey:@"connectingToNetwork"] isConnectSuccess:YES isHiddenBtn:YES];
     }else{
-        [self.connectDeviceView configViewWithText:NSLocalizedString(@"connectionFailed", nil) desc:@"" isConnectSuccess:NO isHiddenBtn:NO];
+        [self.connectDeviceView configViewWithText:[[WPLanguageUtil sharedManager] localizedStringForKey:@"connectionFailed"] desc:@"" isConnectSuccess:NO isHiddenBtn:NO];
     }
 }
 
@@ -65,17 +65,17 @@
         _deviceId = did;
         [self sendHandSuccessWithDid:did];
     }else{
-        [self.connectDeviceView configViewWithText:NSLocalizedString(@"connectionFailed", nil) desc:@"" isConnectSuccess:NO isHiddenBtn:NO];
+        [self.connectDeviceView configViewWithText:[[WPLanguageUtil sharedManager] localizedStringForKey:@"connectionFailed"] desc:@"" isConnectSuccess:NO isHiddenBtn:NO];
     }
 }
 
 - (void)wpBluetoothUtilDelegateWithSendSetWifiDataSuccess:(BOOL)isSuccess
 {
     if (isSuccess) {
-        [self.connectDeviceView configViewWithText:@"90%" desc:@"Bind device..." isConnectSuccess:YES isHiddenBtn:YES];
+        [self.connectDeviceView configViewWithText:@"90%" desc: [[WPLanguageUtil sharedManager] localizedStringForKey:@"bindDevice"] isConnectSuccess:YES isHiddenBtn:YES];
         [self bindDevice];
     }else{
-        [self.connectDeviceView configViewWithText:NSLocalizedString(@"connectionFailed", nil) desc:@"" isConnectSuccess:NO isHiddenBtn:NO];
+        [self.connectDeviceView configViewWithText:[[WPLanguageUtil sharedManager] localizedStringForKey:@"connectionFailed"] desc:@"" isConnectSuccess:NO isHiddenBtn:NO];
     }
 }
 
@@ -123,11 +123,11 @@
     };
     [CRUserApiManager doGetQueryDeviceBindingStatusWithParameters:params result:^(NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"]) {
-            [self.connectDeviceView configViewWithText:@"60%" desc:@"Connecting to wifi..." isConnectSuccess:YES isHiddenBtn:YES];
+            [self.connectDeviceView configViewWithText:@"60%" desc: [[WPLanguageUtil sharedManager] localizedStringForKey:@"connectingToWifi"] isConnectSuccess:YES isHiddenBtn:YES];
             [self setDeviceWifiWithDid:did];
         }else{
-            [MBProgressHUD showTips:NSLocalizedString(@"bound", nil)];
-            [self.connectDeviceView configViewWithText:NSLocalizedString(@"connectionFailed", nil) desc:@"" isConnectSuccess:NO isHiddenBtn:NO];
+            [MBProgressHUD showTips: [[WPLanguageUtil sharedManager] localizedStringForKey:@"bound"]];
+            [self.connectDeviceView configViewWithText: [[WPLanguageUtil sharedManager] localizedStringForKey:@"connectionFailed"] desc:@"" isConnectSuccess:NO isHiddenBtn:NO];
         }
     }];
 }
@@ -152,9 +152,9 @@
       };
     [CRUserApiManager doBindBluetoothDeviceWithParameters:params result:^(NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"]) {
-            [self.connectDeviceView configViewWithText:@"100%" desc:@"Connect success" isConnectSuccess:YES isHiddenBtn:NO];
+            [self.connectDeviceView configViewWithText:@"100%" desc: [[WPLanguageUtil sharedManager] localizedStringForKey:@"connectSuccess"] isConnectSuccess:YES isHiddenBtn:NO];
         }else{
-            [self.connectDeviceView configViewWithText:NSLocalizedString(@"connectionFailed", nil) desc:@"" isConnectSuccess:NO isHiddenBtn:NO];
+            [self.connectDeviceView configViewWithText: [[WPLanguageUtil sharedManager] localizedStringForKey:@"connectionFailed"] desc:@"" isConnectSuccess:NO isHiddenBtn:NO];
         }
     }];
 }
@@ -174,7 +174,7 @@
 {
     if (!_connectDeviceView) {
         _connectDeviceView = [[CRConnectDeviceView alloc] initWithFrame:CGRectZero];
-        [_connectDeviceView configViewWithText:@"0%" desc:@"Connecting to device..." isConnectSuccess:YES isHiddenBtn:YES];
+        [_connectDeviceView configViewWithText:@"0%" desc: [[WPLanguageUtil sharedManager] localizedStringForKey:@"connectingToDevice"] isConnectSuccess:YES isHiddenBtn:YES];
         _connectDeviceView.delegate = self;
     }
     return _connectDeviceView;

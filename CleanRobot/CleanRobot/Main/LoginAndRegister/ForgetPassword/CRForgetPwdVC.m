@@ -25,7 +25,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"forgetPasswordTitle", nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager] localizedStringForKey:@"forgetPasswordTitle"];
     _emails = @"";
     _isVaild = NO;
     [self setSubView];
@@ -51,14 +51,14 @@
     }];
     
     // 标题
-    UILabel *titleLabel = [CRCommonViews createTitleLabelWithText:NSLocalizedString(@"enterEmail", nil) textColor:Color_Theme_131F27 textFont:PoppinsFontLight(FontSize40)];
+    UILabel *titleLabel = [CRCommonViews createTitleLabelWithText: [[WPLanguageUtil sharedManager] localizedStringForKey:@"enterEmail"] textColor:Color_Theme_131F27 textFont:PoppinsFontLight(FontSize40)];
     [contentView addSubview:titleLabel];
     [titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.equalTo(contentView).offset(12);
         make.left.right.equalTo(contentView).inset(20);
     }];
     
-    UILabel *descLabel = [CRCommonViews createDescLabelWithText:@"We will send the verification code to your email" textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize16)];
+    UILabel *descLabel = [CRCommonViews createDescLabelWithText: [[WPLanguageUtil sharedManager] localizedStringForKey:@"sendVerificationCodeToEmain"] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize16)];
     [contentView addSubview:descLabel];
     [descLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.equalTo(titleLabel.mas_bottom).offset(8);
@@ -73,7 +73,7 @@
     }];
     
     // Next按钮
-    self.nextBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"next", nil) titleColor:Color_Theme_131F27_40 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27_10 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27_10];
+    self.nextBtn = [CRCommonViews createOpButtonWithTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"next"] titleColor:Color_Theme_131F27_40 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27_10 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27_10];
     [self.nextBtn addTarget:self action:@selector(nextClick) forControlEvents:UIControlEventTouchUpInside];
     [contentView addSubview:self.nextBtn];
     [self.nextBtn mas_makeConstraints:^(MASConstraintMaker *make) {

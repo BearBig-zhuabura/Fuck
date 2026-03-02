@@ -8,6 +8,7 @@
 #import <UIKit/UIKit.h>
 @protocol CRAgreementViewDelegate <NSObject>
 - (void)crAgreementViewDelegateWithIsCheck:(BOOL)isCheck;
+- (void)crAgreementViewDelegateWithClick:(NSInteger)tag;
 @end
 @interface CRAgreementView : UIView
 

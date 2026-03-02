@@ -42,7 +42,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"connectDevices", nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager] localizedStringForKey:@"connectDevices"];
 //    [self setNav];
     [self setSubView];
     [self initWPBluetoothUtil];
@@ -172,7 +172,7 @@
         self.searchView.hidden = NO;
         self.singleDeviceView.hidden = YES;
         self.btnsView.hidden = YES;
-        [self.searchView configViewWithText:NSLocalizedString(@"connectionFailed", nil) desc:NSLocalizedString(@"connectionFailedDesc", nil) isHiddenBtn:NO];
+        [self.searchView configViewWithText: [[WPLanguageUtil sharedManager] localizedStringForKey:@"connectionFailed"] desc: [[WPLanguageUtil sharedManager] localizedStringForKey:@"connectionFailedDesc"] isHiddenBtn:NO];
     }
     
     [_countdownTimer invalidate];
@@ -189,7 +189,7 @@
         [self.connectTipView configViewWithStep:1];
         self.tableView.hidden = YES;
         self.searchView.hidden = NO;
-        [self.searchView configViewWithText:NSLocalizedString(@"searching", nil) desc:NSLocalizedString(@"searchingDesc", nil) isHiddenBtn:YES];
+        [self.searchView configViewWithText: [[WPLanguageUtil sharedManager] localizedStringForKey:@"searching"] desc: [[WPLanguageUtil sharedManager] localizedStringForKey:@"searchingDesc"] isHiddenBtn:YES];
         self.singleDeviceView.hidden = YES;
         self.btnsView.hidden = YES;
         [self.mData removeAllObjects];
@@ -223,7 +223,7 @@
         self.connectTipView.hidden = YES;
         self.tableView.hidden = YES;
         self.searchView.hidden = NO;
-        [self.searchView configViewWithText:NSLocalizedString(@"searching", nil) desc:NSLocalizedString(@"searchingDesc", nil) isHiddenBtn:YES];
+        [self.searchView configViewWithText: [[WPLanguageUtil sharedManager] localizedStringForKey:@"searching"] desc: [[WPLanguageUtil sharedManager] localizedStringForKey:@"searchingDesc"] isHiddenBtn:YES];
         self.singleDeviceView.hidden = YES;
         self.btnsView.hidden = YES;
         
@@ -278,7 +278,7 @@
     self.connectTipView.hidden = YES;
     self.tableView.hidden = YES;
     self.searchView.hidden = NO;
-    [self.searchView configViewWithText:NSLocalizedString(@"searching", nil) desc:NSLocalizedString(@"searchingDesc", nil) isHiddenBtn:YES];
+    [self.searchView configViewWithText: [[WPLanguageUtil sharedManager] localizedStringForKey:@"searching"] desc:[[WPLanguageUtil sharedManager] localizedStringForKey:@"searchingDesc"] isHiddenBtn:YES];
     self.singleDeviceView.hidden = YES;
     self.btnsView.hidden = YES;
     
@@ -312,7 +312,7 @@
         self.searchView.hidden = NO;
         self.singleDeviceView.hidden = YES;
         self.btnsView.hidden = YES;
-        [self.searchView configViewWithText:NSLocalizedString(@"connectionFailed", nil) desc:NSLocalizedString(@"connectionFailedDesc", nil) isHiddenBtn:NO];
+        [self.searchView configViewWithText: [[WPLanguageUtil sharedManager] localizedStringForKey:@"connectionFailed"] desc: [[WPLanguageUtil sharedManager] localizedStringForKey:@"connectionFailedDesc"] isHiddenBtn:NO];
         
         [self.bluetoothUtil stopScan];
         

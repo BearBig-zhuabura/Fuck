@@ -74,7 +74,7 @@
 - (UIButton*)btn1
 {
     if (!_btn1) {
-        _btn1 = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"cancel", nil) titleColor:Color_Theme_131F27_40 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Clear radius:34.f borderWidth:1.f borderColor:Color_Theme_131F27_10];
+        _btn1 = [CRCommonViews createOpButtonWithTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"cancel"] titleColor:Color_Theme_131F27_40 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Clear radius:34.f borderWidth:1.f borderColor:Color_Theme_131F27_10];
         _btn1.tag = 0;
         [_btn1 addTarget:self action:@selector(btnClick:) forControlEvents:UIControlEventTouchUpInside];
     }
@@ -84,7 +84,7 @@
 - (UIButton*)btn2
 {
     if (!_btn2) {
-        _btn2 = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"connect", nil) titleColor:Color_White titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27];
+        _btn2 = [CRCommonViews createOpButtonWithTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"connect"] titleColor:Color_White titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27];
         _btn2.tag = 1;
         [_btn2 addTarget:self action:@selector(btnClick:) forControlEvents:UIControlEventTouchUpInside];
     }

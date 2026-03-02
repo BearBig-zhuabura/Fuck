@@ -75,7 +75,7 @@
 + (UIButton*)createForgetPwdBtn
 {
     UIButton *btn = [[UIButton alloc] initWithFrame:CGRectZero];
-    NSString *text = NSLocalizedString(@"forgetPassword", nil);
+    NSString *text = [[WPLanguageUtil sharedManager] localizedStringForKey:@"forgetPassword"];
     NSMutableAttributedString *attrStr = [[NSMutableAttributedString alloc] initWithString:text];
     [attrStr addAttribute:NSFontAttributeName
                          value:PoppinsFontSemiBold(FontSize12)

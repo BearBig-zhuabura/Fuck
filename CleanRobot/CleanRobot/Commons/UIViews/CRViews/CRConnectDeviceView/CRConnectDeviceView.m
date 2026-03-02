@@ -100,12 +100,12 @@
     if (isConnectSuccess) {
         self.titleLabel.textColor = Color_Theme_131F27;
         self.titleLabel.font = PoppinsFontMedium(FontSize40);
-        [self.opBtn setTitle:NSLocalizedString(@"start", nil) forState:UIControlStateNormal];
+        [self.opBtn setTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"start"] forState:UIControlStateNormal];
     }else{
         self.animationImgV.image = Image(@"wifi_connect_fail");
         self.titleLabel.textColor = Color_Theme_FF4433;
         self.titleLabel.font = PoppinsFontRegular(FontSize16);
-        [self.opBtn setTitle:NSLocalizedString(@"tryAgain", nil) forState:UIControlStateNormal];
+        [self.opBtn setTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"tryAgain"] forState:UIControlStateNormal];
     }
     
 }
@@ -130,7 +130,7 @@
 - (UILabel*)titleLabel
 {
     if (!_titleLabel) {
-        _titleLabel = [CRCommonViews createTitleLabelWithText:NSLocalizedString(@"connectionFailed", nil) textColor:Color_Theme_FF4433 textFont:PoppinsFontRegular(FontSize16)];
+        _titleLabel = [CRCommonViews createTitleLabelWithText:[[WPLanguageUtil sharedManager]localizedStringForKey:@"connectionFailed"] textColor:Color_Theme_FF4433 textFont:PoppinsFontRegular(FontSize16)];
         _titleLabel.textAlignment = NSTextAlignmentCenter;
     }
     return _titleLabel;
@@ -148,7 +148,7 @@
 - (UIButton*)opBtn
 {
     if (!_opBtn) {
-        _opBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"tryAgain", nil) titleColor:Color_White titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27];
+        _opBtn = [CRCommonViews createOpButtonWithTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"tryAgain"] titleColor:Color_White titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27];
         [_opBtn addTarget:self action:@selector(opClick) forControlEvents:UIControlEventTouchUpInside];
     }
     return _opBtn;

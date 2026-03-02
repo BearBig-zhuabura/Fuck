@@ -31,7 +31,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"networkConfiguration", nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager] localizedStringForKey:@"networkConfiguration"];
     _wifiNameIsVaild = NO;
     _wifiPwdIsVaild = NO;
     _wifiName = @"";
@@ -88,7 +88,7 @@
         make.height.offset(64);
     }];
     
-    self.continueBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"continue", nil) titleColor:Color_Theme_131F27_40 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27_10 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27_10];
+    self.continueBtn = [CRCommonViews createOpButtonWithTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"continue"] titleColor:Color_Theme_131F27_40 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27_10 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27_10];
     [self.continueBtn addTarget:self action:@selector(continueClick) forControlEvents:UIControlEventTouchUpInside];
     self.continueBtn.userInteractionEnabled = NO;
     [contentView addSubview:self.continueBtn];

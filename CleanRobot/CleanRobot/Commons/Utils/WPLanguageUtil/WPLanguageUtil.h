@@ -8,8 +8,7 @@
 #import <Foundation/Foundation.h>
 
 NS_ASSUME_NONNULL_BEGIN
-// 语言切换通知名称
-static NSString *const kAppLanguageDidChangeNotification = @"kAppLanguageDidChangeNotification";
+
 @interface WPLanguageUtil : NSObject
 
 // 单例方法
@@ -22,7 +21,7 @@ static NSString *const kAppLanguageDidChangeNotification = @"kAppLanguageDidChan
 @property (nonatomic, copy) NSString *currentLanguage;
 
 // 读取本地化字符串（替代系统的NSLocalizedString）
-- (NSString *)localizedStringForKey:(NSString *)key comment:(NSString *)comment;
+- (NSString *)localizedStringForKey:(NSString *)key;
 @end
 
 NS_ASSUME_NONNULL_END

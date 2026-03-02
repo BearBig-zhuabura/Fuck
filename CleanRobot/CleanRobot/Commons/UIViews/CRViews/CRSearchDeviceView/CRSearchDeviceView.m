@@ -110,7 +110,7 @@
 - (UILabel*)titleLabel
 {
     if (!_titleLabel) {
-        _titleLabel = [CRCommonViews createTitleLabelWithText:NSLocalizedString(@"searching", nil) textColor:Color_Theme_EB813B textFont:PoppinsFontRegular(FontSize16)];
+        _titleLabel = [CRCommonViews createTitleLabelWithText:[[WPLanguageUtil sharedManager]localizedStringForKey:@"searching"] textColor:Color_Theme_EB813B textFont:PoppinsFontRegular(FontSize16)];
         _titleLabel.textAlignment = NSTextAlignmentCenter;
     }
     return _titleLabel;
@@ -119,7 +119,7 @@
 - (UILabel*)descLabel
 {
     if (!_descLabel) {
-        _descLabel = [CRCommonViews createDescLabelWithText:NSLocalizedString(@"searchingDesc", nil) textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize14)];
+        _descLabel = [CRCommonViews createDescLabelWithText:[[WPLanguageUtil sharedManager]localizedStringForKey:@"searchingDesc"] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize14)];
         _descLabel.textAlignment = NSTextAlignmentCenter;
     }
     return _descLabel;
@@ -128,7 +128,7 @@
 - (UIButton*)tryAgainBtn
 {
     if (!_tryAgainBtn) {
-        _tryAgainBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"tryAgain", nil) titleColor:Color_White titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27];
+        _tryAgainBtn = [CRCommonViews createOpButtonWithTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:@"tryAgain"] titleColor:Color_White titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27];
         [_tryAgainBtn addTarget:self action:@selector(tryAgainClick) forControlEvents:UIControlEventTouchUpInside];
     }
     return _tryAgainBtn;
