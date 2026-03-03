@@ -26,7 +26,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"changeEmail", nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager] localizedStringForKey:@"changeEmail"];
     _emails = @"";
     _isVaild = NO;
     [self setSubView];
@@ -52,14 +52,14 @@
     }];
     
     // 标题
-    UILabel *titleLabel = [CRCommonViews createTitleLabelWithText:NSLocalizedString(@"newEmail", nil) textColor:Color_Theme_131F27 textFont:PoppinsFontLight(FontSize40)];
+    UILabel *titleLabel = [CRCommonViews createTitleLabelWithText: [[WPLanguageUtil sharedManager] localizedStringForKey:@"newEmail"] textColor:Color_Theme_131F27 textFont:PoppinsFontLight(FontSize40)];
     [contentView addSubview:titleLabel];
     [titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.equalTo(contentView).offset(12);
         make.left.right.equalTo(contentView).inset(20);
     }];
     
-    UILabel *descLabel = [CRCommonViews createDescLabelWithText:[NSString stringWithFormat:@"Current Account is Bound to this Email:\n%@\nTo change your email, enter a new email below and verify.",self.email] textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize16) specialText:self.email specialTextColor:Color_Theme_131F27 specialTextFont:PoppinsFontRegular(FontSize16)];
+    UILabel *descLabel = [CRCommonViews createDescLabelWithText:[NSString stringWithFormat:@"%@\n%@\n%@", [[WPLanguageUtil sharedManager] localizedStringForKey:@"currentBoundEmail"], self.email, [[WPLanguageUtil sharedManager] localizedStringForKey:@"toChangeEmail"]] textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize16) specialText:self.email specialTextColor:Color_Theme_131F27 specialTextFont:PoppinsFontRegular(FontSize16)];
     [contentView addSubview:descLabel];
     [descLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.equalTo(titleLabel.mas_bottom).offset(8);
@@ -74,7 +74,7 @@
     }];
     
     // Next按钮
-    self.nextBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"next", nil) titleColor:Color_Theme_131F27_40 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27_10 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27_10];
+    self.nextBtn = [CRCommonViews createOpButtonWithTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"next"] titleColor:Color_Theme_131F27_40 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27_10 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27_10];
     [self.nextBtn addTarget:self action:@selector(nextClick) forControlEvents:UIControlEventTouchUpInside];
     [contentView addSubview:self.nextBtn];
     [self.nextBtn mas_makeConstraints:^(MASConstraintMaker *make) {

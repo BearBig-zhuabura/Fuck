@@ -35,7 +35,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"more", nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager]localizedStringForKey:@"more"];
     [self setSubView];
 }
 
@@ -81,7 +81,7 @@
     }];
     
     
-    UIButton *opBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"unbindDevice", nil) titleColor:Color_Theme_FF4433 titleFont:PoppinsFontRegular(20) bgColor:Color_Clear radius:34.f borderWidth:1.f borderColor:Color_Theme_FF4433];
+    UIButton *opBtn = [CRCommonViews createOpButtonWithTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:@"unbindDevice"] titleColor:Color_Theme_FF4433 titleFont:PoppinsFontRegular(20) bgColor:Color_Clear radius:34.f borderWidth:1.f borderColor:Color_Theme_FF4433];
     [opBtn addTarget:self action:@selector(opClick) forControlEvents:UIControlEventTouchUpInside];
     [self.view addSubview:opBtn];
     [opBtn mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -148,7 +148,7 @@
 
 - (void)opClick
 {
-    [WPAlertView alertWithTitle:@"UnBind Tips" message:@"Are you sure you want to unbind the device？" primaryButtonTitle:NSLocalizedString(@"confirm", nil) secondaryButtonTitle:NSLocalizedString(@"cancel", nil) primaryAction:^{
+    [WPAlertView alertWithTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"unBindTips"] message:[[WPLanguageUtil sharedManager]localizedStringForKey:@"sureUnbindDevice"] primaryButtonTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"confirm"] secondaryButtonTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:@"cancel"] primaryAction:^{
         [self unBindDevice];
     } secondaryAction:^{
         
@@ -161,7 +161,7 @@
     NSDictionary *params = @{@"did": [NSString stringWithFormat:@"%@",self.model.BluetoothDid]};
     [CRUserApiManager doUnbindBluetoothDeviceWithParameters:params result:^(NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"]) {
-            [MBProgressHUD showTips: NSLocalizedString(@"unBind", nil)];
+            [MBProgressHUD showTips: [[WPLanguageUtil sharedManager]localizedStringForKey:@"unBind"]];
             [self.navigationController popToRootViewControllerAnimated:YES];
         }
     }];

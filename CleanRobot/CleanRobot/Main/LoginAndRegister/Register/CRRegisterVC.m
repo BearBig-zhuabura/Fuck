@@ -9,6 +9,7 @@
 #import "CRLoginVC.h"
 #import "CRRegionVC.h"
 #import "CRVerificationCodeVC.h"
+#import "CRPrivacySecurityDetailVC.h"
 #import "CRSelectView.h"
 #import "CREmailView.h"
 #import "CRAgreementView.h"
@@ -59,7 +60,7 @@
         make.width.equalTo(scrollView);
     }];
     
-    UILabel *titleLabel = [CRCommonViews createTitleLabelWithText: [[WPLanguageUtil sharedManager]localizedStringForKey:@"Create\nanAccount"] textColor:Color_Theme_131F27 textFont:PoppinsFontLight(FontSize40)];
+    UILabel *titleLabel = [CRCommonViews createTitleLabelWithText: [[WPLanguageUtil sharedManager]localizedStringForKey:@"create\nanAccount"] textColor:Color_Theme_131F27 textFont:PoppinsFontLight(FontSize40)];
     [contentView addSubview:titleLabel];
     [titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.equalTo(contentView).offset(12);
@@ -157,6 +158,13 @@
 {
     _isCheck = isCheck;
     [self updateBtnStates];
+}
+
+- (void)crAgreementViewDelegateWithClick:(NSInteger)tag
+{
+    CRPrivacySecurityDetailVC *vc = [CRPrivacySecurityDetailVC new];
+    vc.tag = tag;
+    [self.navigationController pushViewController:vc animated:YES];
 }
 
 #pragma mark - Event Response

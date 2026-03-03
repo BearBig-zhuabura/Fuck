@@ -64,13 +64,13 @@
     }];
     
     if (self.tag != 1001) {
-        NSString *opBtnTitle = @"Revoke User Agreement";
+        NSString *opBtnTitle = [[WPLanguageUtil sharedManager]localizedStringForKey:@"revokeUserAgreement"];
         UIColor *textColor = Color_Theme_131F27;
         UIColor *bgColor = Color_White;
         UIColor *borderColor = Color_Theme_131F27_4;
         CGFloat borderWidth = 1.f;
         if (self.tag == 1002) {
-            opBtnTitle = @"Join the Program";
+            opBtnTitle = [[WPLanguageUtil sharedManager]localizedStringForKey:@"joinTheProgram"];
             textColor = Color_White;
             bgColor = Color_Theme_131F27;
             borderColor = Color_Clear;

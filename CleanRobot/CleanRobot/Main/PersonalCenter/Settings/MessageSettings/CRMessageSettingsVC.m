@@ -24,7 +24,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"notificationSetting", nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager]localizedStringForKey:@"notificationSetting"];
     [self setSubView];
 //    [self getNotificationStatus];
 }
@@ -45,9 +45,9 @@
     }];
     
     UIView *settingView = [CRCommonViews createCircleViewWithBgColor:Color_White radius:16.f];
-    UILabel *titleLabel = [CRCommonViews createTitleLabelWithText:@"Notification Permission" textColor:Color_Theme_131F27 textFont:PoppinsFontMedium(FontSize16)];
+    UILabel *titleLabel = [CRCommonViews createTitleLabelWithText: [[WPLanguageUtil sharedManager]localizedStringForKey:@"notificationPermission"] textColor:Color_Theme_131F27 textFont:PoppinsFontMedium(FontSize16)];
     
-    UILabel *descLabel = [CRCommonViews createDescLabelWithText:@"System notification permissions are not enabled, and you may miss important information. Please go to Settings - Allow Notifications to enable this permission" textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize12)];
+    UILabel *descLabel = [CRCommonViews createDescLabelWithText:[[WPLanguageUtil sharedManager]localizedStringForKey:@"notificationPermissionTip"] textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize12)];
     descLabel.textAlignment = NSTextAlignmentCenter;
     
     [self.noEenableView addSubview:settingView];
@@ -93,7 +93,7 @@
     UIView *msgSettingView = [CRCommonViews createCircleViewWithBgColor:Color_Clear radius:16.f];
     [self.enableView addSubview:msgSettingView];
     
-    UILabel *msgTitleLabel = [CRCommonViews createTitleLabelWithText:@"Message Setting" textColor:Color_Theme_131F27 textFont:PoppinsFontMedium(FontSize16)];
+    UILabel *msgTitleLabel = [CRCommonViews createTitleLabelWithText: [[WPLanguageUtil sharedManager]localizedStringForKey:@"messageSetting"] textColor:Color_Theme_131F27 textFont:PoppinsFontMedium(FontSize16)];
     
     [self.enableView addSubview:msgSettingView];
     [msgSettingView addSubview:msgTitleLabel];
@@ -129,7 +129,7 @@
     UIView *systemSettingView = [CRCommonViews createCircleViewWithBgColor:Color_Clear radius:16.f];
     [self.enableView addSubview:systemSettingView];
     
-    UILabel *systemTitleLabel = [CRCommonViews createTitleLabelWithText:@"System Notification" textColor:Color_Theme_131F27 textFont:PoppinsFontMedium(FontSize16)];
+    UILabel *systemTitleLabel = [CRCommonViews createTitleLabelWithText: [[WPLanguageUtil sharedManager]localizedStringForKey:@"systemNotification"] textColor:Color_Theme_131F27 textFont:PoppinsFontMedium(FontSize16)];
     
     [self.enableView addSubview:systemSettingView];
     [systemSettingView addSubview:systemTitleLabel];
@@ -154,7 +154,7 @@
         make.centerY.equalTo(systemSettingView);
     }];
     
-    UILabel *systemDescLabel = [CRCommonViews createDescLabelWithText:@"System messages such as app version updates, protocol updates" textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize12)];
+    UILabel *systemDescLabel = [CRCommonViews createDescLabelWithText: [[WPLanguageUtil sharedManager]localizedStringForKey:@"systemNotificationTip"] textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize12)];
     [self.enableView addSubview:systemDescLabel];
     [systemDescLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.right.equalTo(self.enableView).inset(16);
@@ -173,7 +173,7 @@
     UIView *deviceSettingView = [CRCommonViews createCircleViewWithBgColor:Color_Clear radius:16.f];
     [self.enableView addSubview:deviceSettingView];
     
-    UILabel *deviceTitleLabel = [CRCommonViews createTitleLabelWithText:@"Devices Notification" textColor:Color_Theme_131F27 textFont:PoppinsFontMedium(FontSize16)];
+    UILabel *deviceTitleLabel = [CRCommonViews createTitleLabelWithText:[[WPLanguageUtil sharedManager]localizedStringForKey:@"devicesNotification"] textColor:Color_Theme_131F27 textFont:PoppinsFontMedium(FontSize16)];
     
     [self.enableView addSubview:deviceSettingView];
     [deviceSettingView addSubview:deviceTitleLabel];
@@ -198,7 +198,7 @@
         make.centerY.equalTo(deviceSettingView);
     }];
     
-    UILabel *deviceDescLabel = [CRCommonViews createDescLabelWithText:@"Device-related messages such as device alarms,task status, firmware updates" textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize12)];
+    UILabel *deviceDescLabel = [CRCommonViews createDescLabelWithText: [[WPLanguageUtil sharedManager]localizedStringForKey:@"devicesNotificationTip"] textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize12)];
     [self.enableView addSubview:deviceDescLabel];
     [deviceDescLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.right.equalTo(self.enableView).inset(16);
@@ -228,7 +228,7 @@
     [self getNotificationAuthorizationStatusWithCompletion:^(BOOL isEnabled, NSString *statusDesc, NSInteger statusCode) {
         self.permissionSwitchBtn.enabled = isEnabled;
         if (!isEnabled) {
-            [WPAlertView alertWithTitle:@"Notification Permission" message:@"System notification permissions are not enabled, and you may miss important information. Please go to Settings - Allow Notifications to enable this permission" primaryButtonTitle:NSLocalizedString(@"setting", nil) secondaryButtonTitle:NSLocalizedString(@"cancel", nil) primaryAction:^{
+            [WPAlertView alertWithTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"notificationPermission"] message:[[WPLanguageUtil sharedManager]localizedStringForKey:@"notificationPermissionTip"] primaryButtonTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"setting"] secondaryButtonTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"cancel"] primaryAction:^{
                 [self openNotificationSettings];
             } secondaryAction:^{
                 

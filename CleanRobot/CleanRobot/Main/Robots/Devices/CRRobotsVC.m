@@ -127,7 +127,7 @@
 #pragma mark - Event Response
 - (void)alarmClick
 {
-    [MBProgressHUD showWarning:@"Murky Water Cleaning cycle complete: Please empty the dust bag"];
+    [MBProgressHUD showWarning:[[WPLanguageUtil sharedManager]localizedStringForKey:@"murkyWaterCleaningcomplete"]];
 }
 
 - (void)addClick

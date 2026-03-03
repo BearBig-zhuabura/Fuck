@@ -55,15 +55,15 @@
     //标题
     NSString *title = @"";
     if ([self.sourcePage isEqualToString:@"register"]) {
-        title = @"Set Password";
+        title = [[WPLanguageUtil sharedManager] localizedStringForKey:@"setPassword"];
     }else{
-        title = @"Set\nNew Password";
+        title = [[WPLanguageUtil sharedManager] localizedStringForKey:@"setNewPassword"];
     }
     UILabel *titleLabel = [CRCommonViews createTitleLabelWithText:title textColor:Color_Theme_131F27 textFont:PoppinsFontLight(FontSize40)];
     [contentView addSubview:titleLabel];
     
     //描述
-    UILabel *descLabel = [CRCommonViews createDescLabelWithText:@"Please set your password and re-enter it to confirm." textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize16)];
+    UILabel *descLabel = [CRCommonViews createDescLabelWithText:[[WPLanguageUtil sharedManager] localizedStringForKey:@"setYourPasswordConfirm"] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize16)];
     [contentView addSubview:descLabel];
     
     // 新密码

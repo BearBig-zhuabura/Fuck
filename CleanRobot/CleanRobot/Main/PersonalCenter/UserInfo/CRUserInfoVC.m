@@ -30,7 +30,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"personalinfo", nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager] localizedStringForKey:@"personalinfo"];
     [self setSubView];
 }
 
@@ -116,7 +116,7 @@
         make.left.right.equalTo(nickView);
     }];
     
-    UIButton *confirmBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"confirm", nil) titleColor:Color_White titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27 radius:34.f borderWidth:0 borderColor:Color_Clear];
+    UIButton *confirmBtn = [CRCommonViews createOpButtonWithTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"confirm"] titleColor:Color_White titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27 radius:34.f borderWidth:0 borderColor:Color_Clear];
     [confirmBtn addTarget:self action:@selector(confirmClick) forControlEvents:UIControlEventTouchUpInside];
     [self.view addSubview:confirmBtn];
     [confirmBtn mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -176,7 +176,7 @@
 - (void)confirmClick
 {
     if (!WPStrIsNotEmpty(self.nickNameText.text)) {
-        [MBProgressHUD showTips: NSLocalizedString(@"enterYourNickName", nil)];
+        [MBProgressHUD showTips: [[WPLanguageUtil sharedManager] localizedStringForKey:@"enterYourNickName"]];
         return;
     }
     
@@ -195,7 +195,7 @@
     
     [CRUserApiManager doUpdateUserInfoWithParameters:params result:^(NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"]) {
-            [MBProgressHUD showTips:NSLocalizedString(@"updateSuccess", nil)];
+            [MBProgressHUD showTips: [[WPLanguageUtil sharedManager] localizedStringForKey:@"updateSuccess"]];
             [self.navigationController popViewControllerAnimated:YES];
         }
     }];
@@ -270,7 +270,7 @@
         _nickNameText.delegate = self;
         _nickNameText.textColor = Color_Theme_131F27;
         _nickNameText.font = PoppinsFontRegular(FontSize16);
-        [_nickNameText setAttributedPlaceholder:[[NSAttributedString alloc]initWithString:NSLocalizedString(@"enterYourNickName", nil) attributes:@{NSForegroundColorAttributeName:Color_Theme_131F27_40,NSFontAttributeName:PoppinsFontRegular(FontSize16)}]];
+        [_nickNameText setAttributedPlaceholder:[[NSAttributedString alloc]initWithString:[[WPLanguageUtil sharedManager] localizedStringForKey:@"enterYourNickName"] attributes:@{NSForegroundColorAttributeName:Color_Theme_131F27_40,NSFontAttributeName:PoppinsFontRegular(FontSize16)}]];
         _nickNameText.textAlignment = NSTextAlignmentLeft;
         if (WPStrIsNotEmpty(self.model.NiciName)) {
             _nickNameText.text = self.model.NiciName;

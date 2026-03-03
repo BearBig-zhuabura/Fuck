@@ -21,7 +21,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"support", nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager]localizedStringForKey:@"support"];
     [self setSubView];
 }
 

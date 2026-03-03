@@ -84,6 +84,70 @@
 "loginAgain" = "Log in again";
 "setting" = "Setting";
 "abort" = "Abort";
+"revokeUserAgreement" = "Revoke User Agreement";
+"joinTheProgram" = "Join the Program";
+"addAccessories" = "Add Accessories";
+"copyAll" = "Copy All";
+
+
+//设置密码
+"setPassword" = "Set Password";
+"setNewPassword" = "Set\nNew Password";
+"setYourPasswordConfirm" = "Please set your password and re-enter it to confirm.";
+
+//验证码
+"emailVerification" = "Email\nVerification";
+"accountVerification" = "Account\nVerification";
+"tapSentCodeToEmail" = "Tap to have the verification code sent to the email below.";
+"codeWillBeSentTo" = "Verification code will be sent to";
+"codeExpires" = "Verification code expires in 15 minutes.";
+
+
+//关于
+"version" = "Version：";
+"rate" = "Please rate";
+
+//账号设置
+"accountCancellation" = "Account Cancellation";
+"accountCancellationTip" = "Dear user,If you confirm this request, your account will be deactivated in 7days, and your personal date will be deleted. To retract the cancellation, simply log back into the App before the deadline to cancel the process. Are you sure you want to proceed?";
+"sureLogOut" = "Are you sure you want to log out?";
+
+
+//更换邮箱
+"currentBoundEmail" = "Current Account is Bound to this Email:";
+"toChangeEmail" = "To change your email, enter a new email below and verify.";
+
+//消息设置
+"notificationPermission" = "Notification Permission";
+"notificationPermissionTip" = "System notification permissions are not enabled, and you may miss important information. Please go to Settings - Allow Notifications to enable this permission";
+"messageSetting" = "Message Setting";
+"systemNotification" = "System Notification";
+"systemNotificationTip" = "System messages such as app version updates, protocol updates";
+"devicesNotification" = "Devices Notification";
+"devicesNotificationTip" = "Device-related messages such as device alarms,task status, firmware updates";
+
+//设置页面
+"clearCache" = "Clear Cache";
+"clearCacheTip" = "Do you want to clear all cache?";
+
+//支持
+"authentication" = "Authentication";
+"warranty" = "Warranty";
+"enterProductSN" = "Enter product SN";
+"enterOrderNumber" = "Enter order number";
+
+//配件
+"connectedAccessories" = "Connected Accessories";
+"availableAccessories" = "Available Accessories";
+
+//任务记录
+"taskUnfinished" = "Task Unfinished";
+"taskHistory" = "Task History";
+"taskClearHistory" = "Confirm Clear History?";
+"taskClearHistoryTip" = "This action will permanently delete all historical data (including task records, time/area statistics). The data cannot be recovered after deletion. Are you sure you want to proceed?";
+
+"abortTask" = "Abort this task?";
+"abortTaskTip" = "If the task abort ,task location info will be lost. Do you want to abort and finish this task?";
 
 //其他
 "create\nanAccount" = "Create\nan Account";
@@ -111,6 +175,9 @@
 "connectSuccess" = "Connect Successfully";
 "bindDevice" = "Bind device...";
 
+"enterTheNewHomeWi-FiInformation" = "Enter the new home Wi-Fi information, then tap “confirm” to apply the changes";
+"supportsOnly2.4" = "Supports only 2.4GHz Wi-Fi";
+
 
 "bound" = "The device has been bound. Please confirm";
 "update" = "Update";
@@ -122,12 +189,20 @@
 "reminder" = "Reminder";
 "passwordChangedSuccess" = "Password changed successfully. Please log in with the new password.";
 
+"automaticUpdate" = "Automatic Update";
+"uptoDate" = "Robot is up to date";
+"currentVersion" = "Current Version:";
+
+"currentWiFi" = "Currently connected Wi-Fi:";
+
 
 //接口请求
 "requestFailed" = "Request failed";
 "networkError" = "Network error. Please check your network connection";
 "serveError" = "Server Error. Please try again later";
 
+//tip
+"codeSent" = "Verification code has been sent";
 "loginSuccess" = "Login successfully";
 "codeSendSuccess" = "successfully! Please check for it";
 "registerSuccess" = "Registration successfully. Please log in";
@@ -135,3 +210,7 @@
 "updateSuccess" = "Update successfully";
 "updatedEmailSuccess" = "Email updated successfully";
 "unBind" = "UnBind successfully";
+
+"unBindTips" = "UnBind Tips";
+"sureUnbindDevice" = "Are you sure you want to unbind the device?";
+"murkyWaterCleaningcomplete" = "Murky Water Cleaning cycle complete: Please empty the dust bag";

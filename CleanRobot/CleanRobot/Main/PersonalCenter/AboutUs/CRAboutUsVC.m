@@ -25,7 +25,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"aboutus", nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager]localizedStringForKey:@"aboutus"];
     self.cellViewDict = [NSMutableDictionary dictionary];
     [self setSubView];
 }
@@ -41,7 +41,7 @@
         make.centerX.equalTo(self.view.mas_centerX);
     }];
     
-    self.versionLabel = [CRCommonViews createTitleLabelWithText:@"Version：" textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize14)];
+    self.versionLabel = [CRCommonViews createTitleLabelWithText:[[WPLanguageUtil sharedManager]localizedStringForKey:@"version"] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize14)];
     self.versionLabel.textAlignment = NSTextAlignmentCenter;
     [self.view addSubview:self.versionLabel];
     [self.versionLabel mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -105,7 +105,7 @@
 {
     if(sender.view.tag == 1000) {
         
-        [WPAlertView alertAppRatingWithTitle:@"Please rate\nBluetaniX App" message:@"" primaryButtonTitle:NSLocalizedString(@"confirm", nil) secondaryButtonTitle:NSLocalizedString(@"cancel", nil) primaryAction:^(NSInteger score) {
+        [WPAlertView alertAppRatingWithTitle:[NSString stringWithFormat:@"%@\nBluetaniX App",[[WPLanguageUtil sharedManager]localizedStringForKey:@"rate"]] message:@"" primaryButtonTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"confirm"] secondaryButtonTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"cancel"] primaryAction:^(NSInteger score) {
             WPLog(@"分数---->%ld",score);
         } secondaryAction:^{
                 
@@ -113,9 +113,9 @@
         
     }else if(sender.view.tag == 1001) {
         
-        NSString *version = [NSString stringWithFormat:@"%@\nv%@",NSLocalizedString(@"updateAlertTip", nil), _currentVersion];
+        NSString *version = [NSString stringWithFormat:@"%@\nv%@", [[WPLanguageUtil sharedManager]localizedStringForKey:@"updateAlertTip"], _currentVersion];
         
-        [WPAlertView alertWithTitle:NSLocalizedString(@"update", nil) message:version primaryButtonTitle:NSLocalizedString(@"confirm", nil) secondaryButtonTitle:NSLocalizedString(@"cancel", nil) primaryAction:^{
+        [WPAlertView alertWithTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"update"] message:version primaryButtonTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"confirm"] secondaryButtonTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"cancel"] primaryAction:^{
                     
         } secondaryAction:^{
             

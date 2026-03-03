@@ -28,7 +28,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"setting", nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager] localizedStringForKey:@"setting"];
     self.cellViewDict = [NSMutableDictionary dictionary];
     _language = @"English";
     [self setSubView];
@@ -98,7 +98,7 @@
 - (void)itemTap:(UITapGestureRecognizer*)sender
 {
     if (sender.view.tag == 1003) {
-        [WPAlertView alertWithTitle:@"Clear Cache" message:@"Do you want to clear all cache?" primaryButtonTitle:NSLocalizedString(@"confirm", nil) secondaryButtonTitle:NSLocalizedString(@"cancel", nil) primaryAction:^{
+        [WPAlertView alertWithTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"clearCache"] message:[[WPLanguageUtil sharedManager] localizedStringForKey:@"clearCacheTip"] primaryButtonTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"confirm"] secondaryButtonTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"cancel"] primaryAction:^{
             [WPCacheUtil clearAllCacheWithCompletion:^(BOOL success, NSError * _Nullable error) {
                 if (success) {
                     [self refreshCellViewWithTag: 1003 title:@"Clear Cache" subTitle:@"0Mb"];

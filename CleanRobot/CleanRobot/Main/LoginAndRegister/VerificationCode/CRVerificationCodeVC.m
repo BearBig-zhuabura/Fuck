@@ -89,27 +89,27 @@ typedef NS_ENUM(NSInteger, VerificationState) {
     }];
     
     //标题
-    NSString *titleLabelText = @"Email\nVerification";
+    NSString *titleLabelText = [[WPLanguageUtil sharedManager]localizedStringForKey:@"emailVerification"];
     if ([self.sourcePage isEqualToString:@"changeEmail"] || [self.sourcePage isEqualToString:@"changePassword"]) {
-        titleLabelText = @"Account\nVerification";
+        titleLabelText = [[WPLanguageUtil sharedManager]localizedStringForKey:@"accountVerification"];
     }
     self.titleLabel = [CRCommonViews createTitleLabelWithText:titleLabelText textColor:Color_Theme_131F27 textFont:PoppinsFontLight(40)];
     [contentView addSubview:self.titleLabel];
     
     //描述文本
     if ([self.sourcePage isEqualToString:@"changeEmail"]) {
-        self.descLabel = [CRCommonViews createDescLabelWithText:[NSString stringWithFormat:@"Tap to have the verification code sent to the email below.\n%@",self.emails] textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize16) specialText:self.emails specialTextColor:Color_Theme_131F27 specialTextFont:PoppinsFontRegular(FontSize16)];
+        self.descLabel = [CRCommonViews createDescLabelWithText:[NSString stringWithFormat:@"%@\n%@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"tapSentCodeToEmail"],self.emails] textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize16) specialText:self.emails specialTextColor:Color_Theme_131F27 specialTextFont:PoppinsFontRegular(FontSize16)];
         [self.descLabel wp_addClickableTexts:@[self.emails] clickBlock:^(UILabel *label, NSString *tapText, NSRange range) {
             if ([tapText isEqualToString:self.emails]) {
                 if (self->_countdownSeconds >0 && self->_countdownSeconds < 120) {
-                    [MBProgressHUD showTips:@"Verification code has been sent"];
+                    [MBProgressHUD showTips:[[WPLanguageUtil sharedManager]localizedStringForKey:@"codeSent"]];
                 }else{
                     [self reGetCode];
                 }
             }
         }];
     }else{
-        self.descLabel = [CRCommonViews createDescLabelWithText:[NSString stringWithFormat:@"Verification code will be sent to\n%@\nVerification code expires in 15 minutes.",self.emails] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize16)];
+        self.descLabel = [CRCommonViews createDescLabelWithText:[NSString stringWithFormat:@"%@\n%@\n%@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"codeWillBeSentTo"],self.emails,[[WPLanguageUtil sharedManager]localizedStringForKey:@"codeExpires"]] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize16)];
     }
     
     [contentView addSubview:self.descLabel];
@@ -117,7 +117,7 @@ typedef NS_ENUM(NSInteger, VerificationState) {
     //重新发送按钮
     self.resendBtn = [[UIButton alloc] init];
     [self.resendBtn setBackgroundColor: Color_Theme_131F27_4];
-    [self.resendBtn setTitle:[NSString stringWithFormat:@"%@ %lds", NSLocalizedString(@"resend", nil),self->_countdownSeconds] forState:UIControlStateNormal];
+    [self.resendBtn setTitle:[NSString stringWithFormat:@"%@ %lds", [[WPLanguageUtil sharedManager]localizedStringForKey:@"resend"],self->_countdownSeconds] forState:UIControlStateNormal];
     [self.resendBtn setTitleColor:Color_Theme_131F27_40 forState:UIControlStateNormal];
     self.resendBtn.titleLabel.font = PoppinsFontMedium(FontSize12);
     [self.resendBtn addTarget:self action:@selector(resendBtnClicked:) forControlEvents:UIControlEventTouchUpInside];
@@ -153,7 +153,7 @@ typedef NS_ENUM(NSInteger, VerificationState) {
     }
     
     //确认按钮
-    self.confirmBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"confirm", nil) titleColor:Color_Theme_131F27_40 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27_10 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27_10];
+    self.confirmBtn = [CRCommonViews createOpButtonWithTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:@"confirm"] titleColor:Color_Theme_131F27_40 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27_10 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27_10];
     [self.confirmBtn addTarget:self action:@selector(confirmBtnClicked) forControlEvents:UIControlEventTouchUpInside];
     [contentView addSubview:self.confirmBtn];
     
@@ -292,7 +292,7 @@ typedef NS_ENUM(NSInteger, VerificationState) {
     };
     [CRCommonApiManager doGetSendEmailCodeWithParameters:params result:^(NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"]) {
-            [MBProgressHUD showTips:NSLocalizedString(@"codeSendSuccess", nil)];
+            [MBProgressHUD showTips: [[WPLanguageUtil sharedManager]localizedStringForKey:@"codeSendSuccess"]];
             [self startCountdown];
             // 延迟唤起键盘
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
@@ -328,7 +328,7 @@ typedef NS_ENUM(NSInteger, VerificationState) {
     };
     [CRLoginAndRegisterApiManager doLoginBySMSEmailCodeWithParameters:params result:^(NSDictionary * _Nonnull data, NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"]) {
-            [MBProgressHUD showTips:NSLocalizedString(@"loginSuccess", nil)];
+            [MBProgressHUD showTips: [[WPLanguageUtil sharedManager]localizedStringForKey:@"loginSuccess"]];
             WPSetUserDefaults(self.emails, WP_Account);
             WPSetUserDefaults(data[@"access_token"]?:@"", WP_Token);
             WPSetUserDefaults(data[@"token_type"]?:@"", WP_Token_Type);
@@ -350,7 +350,7 @@ typedef NS_ENUM(NSInteger, VerificationState) {
     [CRUserApiManager doUpdateUserInfoWithParameters:params result:^(NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"]) {
             WPSetUserDefaults(self.emails, WP_Account);
-            [MBProgressHUD showTips:NSLocalizedString(@"updatedEmailSuccess", nil)];
+            [MBProgressHUD showTips: [[WPLanguageUtil sharedManager]localizedStringForKey:@"updatedEmailSuccess"]];
             [[WPKeyWindowManager sharedWindow] showLoginView:self];
         }
     }];
@@ -364,7 +364,7 @@ typedef NS_ENUM(NSInteger, VerificationState) {
 {
     _countdownSeconds = 120;
     [self startCountdown];
-    [self.resendBtn setTitle:[NSString stringWithFormat:@"%@ %lds", NSLocalizedString(@"resend", nil),_countdownSeconds] forState:UIControlStateNormal];
+    [self.resendBtn setTitle:[NSString stringWithFormat:@"%@ %lds", [[WPLanguageUtil sharedManager]localizedStringForKey:@"resend"],_countdownSeconds] forState:UIControlStateNormal];
     [self.resendBtn setTitleColor:Color_Theme_131F27_40 forState:UIControlStateNormal];
     self.resendBtn.userInteractionEnabled = NO;
     
@@ -406,11 +406,11 @@ typedef NS_ENUM(NSInteger, VerificationState) {
     if (_countdownSeconds <= 0) {
         [_countdownTimer invalidate];
         _countdownTimer = nil;
-        [self.resendBtn setTitle:NSLocalizedString(@"resend", nil) forState:UIControlStateNormal];
+        [self.resendBtn setTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:@"resend"] forState:UIControlStateNormal];
         [self.resendBtn setTitleColor:Color_Theme_EB813B forState:UIControlStateNormal];
         self.resendBtn.userInteractionEnabled = YES;
     } else {
-        [self.resendBtn setTitle:[NSString stringWithFormat:@"%@ %lds", NSLocalizedString(@"resend", nil),_countdownSeconds] forState:UIControlStateNormal];
+        [self.resendBtn setTitle:[NSString stringWithFormat:@"%@ %lds", [[WPLanguageUtil sharedManager]localizedStringForKey:@"resend"],_countdownSeconds] forState:UIControlStateNormal];
     }
 }
 

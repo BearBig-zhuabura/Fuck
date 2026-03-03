@@ -31,7 +31,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"accountManagement", nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager]localizedStringForKey:@"accountManagement"];
     _regionId = self.model.CountryID;
     self.cellViewDict = [NSMutableDictionary dictionary];
     [self setSubView];
@@ -52,7 +52,7 @@
     [self rebuildItemViews];
     
     // 退出按钮
-    UIButton *confirmBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"logOut", nil) titleColor:Color_Theme_131F27 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_White radius:34.f borderWidth:1.f borderColor:Color_Theme_131F27_4];
+    UIButton *confirmBtn = [CRCommonViews createOpButtonWithTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"logOut"] titleColor:Color_Theme_131F27 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_White radius:34.f borderWidth:1.f borderColor:Color_Theme_131F27_4];
     [confirmBtn addTarget:self action:@selector(logoutClick) forControlEvents:UIControlEventTouchUpInside];
     [self.view addSubview:confirmBtn];
     [confirmBtn mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -116,10 +116,10 @@
 - (void)itemTap:(UITapGestureRecognizer*)sender
 {
     if (sender.view.tag == 1003) {
-        [WPAlertView alertWithTitle:@"Account Cancellation"
-                            message:@"Dear user,If you confirm this request, your account will be deactivated in 7days, and your personal date will be deleted. To retract the cancellation, simply log back into the App before the deadline to cancel the process. Are you sure you want to proceed?"
-                 primaryButtonTitle:NSLocalizedString(@"confirm", nil)
-               secondaryButtonTitle:NSLocalizedString(@"cancel", nil)
+        [WPAlertView alertWithTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"accountCancellation"]
+                            message: [[WPLanguageUtil sharedManager] localizedStringForKey:@"accountCancellationTip"]
+                 primaryButtonTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"confirm"]
+               secondaryButtonTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"cancel"]
                     primaryAction:^{
             [self deleteAccount];
         } secondaryAction:^{
@@ -147,10 +147,10 @@
 
 - (void)logoutClick
 {
-    [WPAlertView alertWithTitle:@"Are you sure you want to log out?"
+    [WPAlertView alertWithTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"sureLogOut"]
                         message:@""
-             primaryButtonTitle:NSLocalizedString(@"logOut", nil)
-           secondaryButtonTitle:NSLocalizedString(@"cancel", nil)
+             primaryButtonTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"logOut"]
+           secondaryButtonTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"cancel"]
                 primaryAction:^{
         [self logoutAccount];
     } secondaryAction:^{
@@ -169,7 +169,7 @@
     
     [CRUserApiManager doUpdateUserInfoWithParameters:params result:^(NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"]) {
-            [MBProgressHUD showTips:NSLocalizedString(@"updateSuccess", nil)];
+            [MBProgressHUD showTips: [[WPLanguageUtil sharedManager] localizedStringForKey:@"updateSuccess"]];
         }
     }];
 }
@@ -178,7 +178,6 @@
 {
     [CRUserApiManager doGetAccountDeletionWithResult:^(NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"]) {
-            [MBProgressHUD showTips:@""];
             WPSetUserDefaults(@"", WP_Account);
             [self logoutAccount];
         }

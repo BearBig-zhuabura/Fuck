@@ -28,7 +28,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"unitSetting", nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager] localizedStringForKey:@"unitSetting"];
     self.cellViewDict = [NSMutableDictionary dictionary];
     _timeFormat = @"24-hour format";
     _temperatureUnit = @"℃";

@@ -21,7 +21,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"changePassword", nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager] localizedStringForKey:@"changePassword"];
     [self setSubView];
 }
 
@@ -45,11 +45,11 @@
     }];
     
     //标题
-    self.titleLabel = [CRCommonViews createTitleLabelWithText:@"Account\nVerification" textColor:Color_Theme_131F27 textFont:PoppinsFontLight(40)];
+    self.titleLabel = [CRCommonViews createTitleLabelWithText: [[WPLanguageUtil sharedManager] localizedStringForKey:@"accountVerification"] textColor:Color_Theme_131F27 textFont:PoppinsFontLight(40)];
     [contentView addSubview:self.titleLabel];
     
     //描述文本
-    self.descLabel = [CRCommonViews createDescLabelWithText:[NSString stringWithFormat:@"Tap to have the verification code sent to the email below.\n%@",self.email] textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize16) specialText:self.email specialTextColor:Color_Theme_131F27 specialTextFont:PoppinsFontRegular(FontSize16)];
+    self.descLabel = [CRCommonViews createDescLabelWithText:[NSString stringWithFormat:@"%@\n%@",[[WPLanguageUtil sharedManager] localizedStringForKey:@"tapSentCodeToEmail"],self.email] textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize16) specialText:self.email specialTextColor:Color_Theme_131F27 specialTextFont:PoppinsFontRegular(FontSize16)];
     [self.descLabel wp_addClickableTexts:@[self.email] clickBlock:^(UILabel *label, NSString *tapText, NSRange range) {
         if ([tapText isEqualToString:self.email]) {
             [self sendClick];
@@ -60,7 +60,7 @@
     
     
     //确认按钮
-    self.sendBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"send", nil) titleColor:Color_White titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27 radius:34.f borderWidth:0 borderColor:Color_Clear];
+    self.sendBtn = [CRCommonViews createOpButtonWithTitle:[[WPLanguageUtil sharedManager] localizedStringForKey:@"send"] titleColor:Color_White titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27 radius:34.f borderWidth:0 borderColor:Color_Clear];
     [self.sendBtn addTarget:self action:@selector(sendClick) forControlEvents:UIControlEventTouchUpInside];
     [contentView addSubview:self.sendBtn];
     

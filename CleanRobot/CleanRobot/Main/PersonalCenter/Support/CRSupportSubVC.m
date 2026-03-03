@@ -71,12 +71,12 @@
 - (void)itemTap:(UITapGestureRecognizer*)sender
 {
     if(sender.view.tag == 1000) {
-        [WPAlertView alertWithTitle:@"Authentication" message:@"" inputTitles:@[@"Enter product SN"] primaryButtonTitle:NSLocalizedString(@"confirm", nil) primaryInputAction:^(NSArray<NSString *> *inputContents) {
+        [WPAlertView alertWithTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"authentication"] message:@"" inputTitles:@[[[WPLanguageUtil sharedManager]localizedStringForKey:@"enterProductSN"]] primaryButtonTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:@"confirm"] primaryInputAction:^(NSArray<NSString *> *inputContents) {
                     
         }];
         
     }else if(sender.view.tag == 1001) {
-        [WPAlertView alertWithTitle:@"Warranty" message:@"" inputTitles:@[@"Enter product SN",@"Enter order number"] primaryButtonTitle:NSLocalizedString(@"confirm", nil)  primaryInputAction:^(NSArray<NSString *> *inputContents) {
+        [WPAlertView alertWithTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:@"warranty"] message:@"" inputTitles:@[[[WPLanguageUtil sharedManager]localizedStringForKey:@"enterProductSN"],[[WPLanguageUtil sharedManager]localizedStringForKey:@"enterOrderNumber"]] primaryButtonTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:@"confirm"] primaryInputAction:^(NSArray<NSString *> *inputContents) {
                     
         }];
     }

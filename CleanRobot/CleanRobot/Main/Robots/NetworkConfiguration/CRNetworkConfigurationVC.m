@@ -32,7 +32,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"networkConfiguration", nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager]localizedStringForKey:@"networkConfiguration"];
     _wifiNameIsVaild = NO;
     _wifiPwdIsVaild = NO;
     _wifiName = @"";
@@ -60,7 +60,7 @@
         make.edges.equalTo(scrollView);
         make.width.equalTo(scrollView);
     }];
-    UILabel *descLabel0 = [CRCommonViews createDescLabelWithText:@"Currently connected Wi-Fi: " textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize14)];
+    UILabel *descLabel0 = [CRCommonViews createDescLabelWithText:[[WPLanguageUtil sharedManager]localizedStringForKey:@"currentWiFi"] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize14)];
     [contentView addSubview:descLabel0];
     
     [descLabel0 mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -74,7 +74,7 @@
         make.top.equalTo(descLabel0.mas_bottom).offset(12);
     }];
     
-    UILabel *descLabel1 = [CRCommonViews createDescLabelWithText:@"Enter the new home Wi-Fi information, then tap “confirm” to apply the changes " textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize14)];
+    UILabel *descLabel1 = [CRCommonViews createDescLabelWithText:[[WPLanguageUtil sharedManager]localizedStringForKey:@"enterTheNewHomeWi-FiInformation"] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize14)];
     [contentView addSubview:descLabel1];
     
     [descLabel1 mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -82,7 +82,7 @@
         make.top.equalTo(self.wifiNameLabel.mas_bottom).offset(12);
     }];
     
-    UILabel *descLabel2 = [CRCommonViews createDescLabelWithText:@"Supports only 2.4GHz Wi-Fi" textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize14)];
+    UILabel *descLabel2 = [CRCommonViews createDescLabelWithText:[[WPLanguageUtil sharedManager]localizedStringForKey:@"supportsOnly2.4"] textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize14)];
     [contentView addSubview:descLabel2];
     [descLabel2 mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.right.equalTo(contentView).inset(20);
@@ -103,7 +103,7 @@
         make.height.offset(64);
     }];
     
-    self.continueBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"continue", nil) titleColor:Color_Theme_131F27_40 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27_10 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27_10];
+    self.continueBtn = [CRCommonViews createOpButtonWithTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"continue.4"] titleColor:Color_Theme_131F27_40 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27_10 radius:34.f borderWidth:0 borderColor:Color_Theme_131F27_10];
     [self.continueBtn addTarget:self action:@selector(continueClick) forControlEvents:UIControlEventTouchUpInside];
     self.continueBtn.userInteractionEnabled = NO;
     [contentView addSubview:self.continueBtn];

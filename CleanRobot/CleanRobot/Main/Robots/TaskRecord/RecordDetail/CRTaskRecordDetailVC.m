@@ -19,7 +19,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"taskRecord", nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager]localizedStringForKey:@"taskRecord"];
     [self setNav];
     [self setSubView];
 }
@@ -28,7 +28,7 @@
 #pragma mark - Layout SubViews
 - (void)setNav
 {
-    UIButton *button = [CRCommonViews createOpButtonWithTitle:@"Abort" titleColor:Color_Theme_131F27 titleFont:PoppinsFontMedium(FontSize14) bgColor:Color_Theme_CFE9EF radius:16.f borderWidth:0 borderColor:Color_Clear];
+    UIButton *button = [CRCommonViews createOpButtonWithTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:@"abort"] titleColor:Color_Theme_131F27 titleFont:PoppinsFontMedium(FontSize14) bgColor:Color_Theme_CFE9EF radius:16.f borderWidth:0 borderColor:Color_Clear];
     button.frame = CGRectMake(0, 0, 72, 32);
     [button addTarget:self action:@selector(abortClick) forControlEvents:UIControlEventTouchUpInside];
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithCustomView:button];
@@ -56,7 +56,7 @@
 #pragma mark - Event Response
 - (void)abortClick
 {
-    [WPAlertView alertWithTitle:@"Abort this task?" message:@"If the task abort ,task location info will be lost. Do you want to abort and finish this task?" primaryButtonTitle:NSLocalizedString(@"abort", nil) secondaryButtonTitle:NSLocalizedString(@"cancel", nil) primaryAction:^{
+    [WPAlertView alertWithTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"abortTask"] message: [[WPLanguageUtil sharedManager]localizedStringForKey:@"abortTaskTip"] primaryButtonTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:@"abort"] secondaryButtonTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:@"cancel"] primaryAction:^{
             
     } secondaryAction:^{
         

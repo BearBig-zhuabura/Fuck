@@ -21,7 +21,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"devices", nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager]localizedStringForKey:@"devices"];
     [self setSubView];
     [self getData];
 }
@@ -37,7 +37,7 @@
         make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom).offset(-68);
     }];
     
-    UIButton *opBtn = [CRCommonViews createOpButtonWithTitle:@"Add Accessories" titleColor:Color_Theme_131F27 titleFont:PoppinsFontRegular(20) bgColor:Color_Theme_CFE9EF radius:34.f borderWidth:0 borderColor:Color_Clear];
+    UIButton *opBtn = [CRCommonViews createOpButtonWithTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"addAccessories"] titleColor:Color_Theme_131F27 titleFont:PoppinsFontRegular(20) bgColor:Color_Theme_CFE9EF radius:34.f borderWidth:0 borderColor:Color_Clear];
     [opBtn addTarget:self action:@selector(opClick) forControlEvents:UIControlEventTouchUpInside];
     [self.view addSubview:opBtn];
     [opBtn mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -92,9 +92,9 @@
         make.centerY.equalTo(view);
     }];
     if (section == 0) {
-        label.text = @"Connected Accessories";
+        label.text = [[WPLanguageUtil sharedManager]localizedStringForKey:@"connectedAccessories"];
     }else{
-        label.text = @"Available Accessories";
+        label.text = [[WPLanguageUtil sharedManager]localizedStringForKey:@"availableAccessories"];
     }
     return view;
 }

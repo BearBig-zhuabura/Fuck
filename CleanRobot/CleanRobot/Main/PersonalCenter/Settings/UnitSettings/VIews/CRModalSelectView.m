@@ -78,7 +78,7 @@
     self.tableView.frame = CGRectMake(0, 60, self.bounds.size.width, 180);
     [contentView addSubview:self.tableView];
     
-    UIButton *cancelBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"cancel", nil) titleColor:Color_Theme_131F27 titleFont:PoppinsFontRegular(FontSize14) bgColor:Color_White radius:0.f borderWidth:0.f borderColor:Color_Clear];
+    UIButton *cancelBtn = [CRCommonViews createOpButtonWithTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"cancel"] titleColor:Color_Theme_131F27 titleFont:PoppinsFontRegular(FontSize14) bgColor:Color_White radius:0.f borderWidth:0.f borderColor:Color_Clear];
     cancelBtn.frame = CGRectMake(0, 235, self.bounds.size.width, 50);
     [cancelBtn addTarget:self action:@selector(cancelClick) forControlEvents:UIControlEventTouchUpInside];
     [contentView addSubview:cancelBtn];

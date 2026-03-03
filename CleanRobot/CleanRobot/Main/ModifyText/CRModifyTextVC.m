@@ -20,7 +20,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(self.titleKey, nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager] localizedStringForKey:self.titleKey];
     [self setSubView];
 }
 
@@ -63,7 +63,7 @@
         make.left.right.equalTo(textView);
     }];
     
-    UIButton *confirmBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"confirm", nil) titleColor:Color_White titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27 radius:34.f borderWidth:0 borderColor:Color_Clear];
+    UIButton *confirmBtn = [CRCommonViews createOpButtonWithTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"confirm"] titleColor:Color_White titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27 radius:34.f borderWidth:0 borderColor:Color_Clear];
     [self.view addSubview:confirmBtn];
     [confirmBtn mas_makeConstraints:^(MASConstraintMaker *make) {
         make.height.offset(68);
@@ -104,7 +104,7 @@
         _inputText.delegate = self;
         _inputText.textColor = Color_Theme_131F27;
         _inputText.font = PoppinsFontRegular(FontSize16);
-        [_inputText setAttributedPlaceholder:[[NSAttributedString alloc]initWithString:NSLocalizedString(@"normalPlaceholder", nil) attributes:@{NSForegroundColorAttributeName:Color_Theme_131F27_40,NSFontAttributeName:PoppinsFontRegular(FontSize16)}]];
+        [_inputText setAttributedPlaceholder:[[NSAttributedString alloc]initWithString: [[WPLanguageUtil sharedManager] localizedStringForKey:@"normalPlaceholder"] attributes:@{NSForegroundColorAttributeName:Color_Theme_131F27_40,NSFontAttributeName:PoppinsFontRegular(FontSize16)}]];
         _inputText.textAlignment = NSTextAlignmentLeft;
     }
     return _inputText;

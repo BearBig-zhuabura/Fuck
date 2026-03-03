@@ -25,7 +25,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"taskRecord", nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager]localizedStringForKey:@"taskRecord"];
     [self setSubView];
     [self getData];
 }
@@ -48,7 +48,7 @@
         make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom).offset(-68);
     }];
     
-    UIButton *opBtn = [CRCommonViews createOpButtonWithTitle:NSLocalizedString(@"clearHistory", nil) titleColor:Color_Theme_FF4433 titleFont:PoppinsFontRegular(20) bgColor:Color_Clear radius:34.f borderWidth:1.f borderColor:Color_Theme_FF4433];
+    UIButton *opBtn = [CRCommonViews createOpButtonWithTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"clearHistory"] titleColor:Color_Theme_FF4433 titleFont:PoppinsFontRegular(20) bgColor:Color_Clear radius:34.f borderWidth:1.f borderColor:Color_Theme_FF4433];
     [opBtn addTarget:self action:@selector(opClick) forControlEvents:UIControlEventTouchUpInside];
     [self.view addSubview:opBtn];
     [opBtn mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -104,9 +104,9 @@
         make.centerY.equalTo(view);
     }];
     if (section == 0) {
-        label.text = @"Task Unfinished";
+        label.text = [[WPLanguageUtil sharedManager]localizedStringForKey:@"taskUnfinished"];
     }else{
-        label.text = @"Task History";
+        label.text = [[WPLanguageUtil sharedManager]localizedStringForKey:@"taskHistory"];
     }
     return view;
 }
@@ -133,7 +133,7 @@
 #pragma mark - Event Response
 - (void)opClick
 {
-    [WPAlertView alertWithTitle:@"Confirm Clear History ?" message:@"This action will permanently delete all historical data (including task records, time/area statistics). The data cannot be recovered after deletion. Are you sure you want to proceed?" primaryButtonTitle:NSLocalizedString(@"confirm", nil) secondaryButtonTitle:NSLocalizedString(@"cancel", nil) primaryAction:^{
+    [WPAlertView alertWithTitle:[[WPLanguageUtil sharedManager] localizedStringForKey:@"taskClearHistory"] message:[[WPLanguageUtil sharedManager] localizedStringForKey:@"taskClearHistoryTip"] primaryButtonTitle:[[WPLanguageUtil sharedManager] localizedStringForKey:@"confirm"] secondaryButtonTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"cancel"] primaryAction:^{
             
     } secondaryAction:^{
         

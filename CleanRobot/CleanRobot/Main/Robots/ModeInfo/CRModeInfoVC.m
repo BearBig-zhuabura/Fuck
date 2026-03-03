@@ -23,7 +23,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"modeInfo", nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager]localizedStringForKey:@"modeInfo"];
     [self setSubView];
     [self getData];
 }
@@ -35,7 +35,7 @@
     UIButton *saveBtn = [[UIButton alloc] init];
     saveBtn.layer.cornerRadius = 34.f;
     [saveBtn setBackgroundColor:Color_Theme_CFE9EF];
-    [saveBtn setTitle:NSLocalizedString(@"save", nil) forState:UIControlStateNormal];
+    [saveBtn setTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:@"save"] forState:UIControlStateNormal];
     [saveBtn setTitleColor:Color_Theme_131F27 forState:UIControlStateNormal];
     saveBtn.titleLabel.font = PoppinsFontRegular(20);
     [saveBtn addTarget:self action:@selector(saveClick) forControlEvents:UIControlEventTouchUpInside];
@@ -181,14 +181,6 @@
         _tableView.delegate = self;
         _tableView.dataSource = self;
         _tableView.showsVerticalScrollIndicator = NO;
-//        LhkhWeakSelf(self);
-//        _tableView.mj_header = [RefreshCatGifHeader headerWithRefreshingBlock:^{
-//            [weakself getItemData];
-//        }];
-//
-//        _tableView.mj_footer = [RefreshCatGifFooter footerWithRefreshingBlock:^{
-//            [weakself loadMoreData];
-//        }];
     }
     return _tableView;
 }

@@ -21,7 +21,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"deviceInfomation", nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager]localizedStringForKey:@"deviceInfomation"];
     [self setSubView];
     [self getData];
 }
@@ -30,7 +30,7 @@
 #pragma mark - Layout SubViews
 - (void)setSubView
 {
-    UIButton *copyBtn = [CRCommonViews createOpButtonWithTitle:@"Copy All" titleColor:Color_Theme_131F27 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_CFE9EF radius:34.f borderWidth:0 borderColor:Color_Clear];
+    UIButton *copyBtn = [CRCommonViews createOpButtonWithTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:@"copyAll"] titleColor:Color_Theme_131F27 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_CFE9EF radius:34.f borderWidth:0 borderColor:Color_Clear];
     [copyBtn addTarget:self action:@selector(copyAllClick) forControlEvents:UIControlEventTouchUpInside];
     [self.view addSubview:copyBtn];
     [copyBtn mas_makeConstraints:^(MASConstraintMaker *make) {

@@ -59,7 +59,7 @@
         make.edges.equalTo(scrollView);
         make.width.equalTo(scrollView);
     }];
-    UILabel *descLabel1 = [CRCommonViews createDescLabelWithText:@"Enter the new home Wi-Fi information, then tap “confirm” to apply the changes" textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize14)];
+    UILabel *descLabel1 = [CRCommonViews createDescLabelWithText:[[WPLanguageUtil sharedManager]localizedStringForKey:@"enterTheNewHomeWi-FiInformation"] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize14)];
     [contentView addSubview:descLabel1];
     
     [descLabel1 mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -67,7 +67,7 @@
         make.top.equalTo(contentView).offset(12);
     }];
     
-    UILabel *descLabel2 = [CRCommonViews createDescLabelWithText:@"Supports only 2.4GHz Wi-Fi" textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize14)];
+    UILabel *descLabel2 = [CRCommonViews createDescLabelWithText:[[WPLanguageUtil sharedManager]localizedStringForKey:@"supportsOnly2.4"] textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize14)];
     [contentView addSubview:descLabel2];
     [descLabel2 mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.right.equalTo(contentView).inset(20);

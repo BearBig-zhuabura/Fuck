@@ -23,7 +23,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = NSLocalizedString(@"firmwareUpdate", nil);
+    self.navigationItem.title = [[WPLanguageUtil sharedManager]localizedStringForKey:@"firmwareUpdate"];
     [self setSubView];
 }
 
@@ -32,7 +32,7 @@
 - (void)setSubView
 {
     UIView *topView = [CRCommonViews createCircleViewWithBgColor:Color_White radius:16.f];
-    UILabel *titleLabel = [CRCommonViews createTitleLabelWithText:@"Automatic Update" textColor:Color_Theme_131F27 textFont:PoppinsFontMedium(FontSize16)];
+    UILabel *titleLabel = [CRCommonViews createTitleLabelWithText: [[WPLanguageUtil sharedManager]localizedStringForKey:@"automaticUpdate"] textColor:Color_Theme_131F27 textFont:PoppinsFontMedium(FontSize16)];
     
     [self.view addSubview:topView];
     [topView addSubview:titleLabel];
@@ -135,7 +135,7 @@
 - (UILabel*)tipLabel
 {
     if (!_tipLabel) {
-        _tipLabel = [CRCommonViews createTitleLabelWithText:@"Robot is up to date" textColor:Color_Theme_131F27 textFont:PoppinsFontMedium(FontSize20)];
+        _tipLabel = [CRCommonViews createTitleLabelWithText:[[WPLanguageUtil sharedManager] localizedStringForKey:@"uptoDate"] textColor:Color_Theme_131F27 textFont:PoppinsFontMedium(FontSize20)];
         _tipLabel.textAlignment = NSTextAlignmentCenter;
     }
     return _tipLabel;
@@ -144,7 +144,7 @@
 - (UILabel*)versionLabel
 {
     if (!_versionLabel) {
-        _versionLabel = [CRCommonViews createTitleLabelWithText:@"Current Version: V1.1.0" textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize16)];
+        _versionLabel = [CRCommonViews createTitleLabelWithText:[NSString stringWithFormat:@"%@ V1.1.0",[[WPLanguageUtil sharedManager] localizedStringForKey:@"currentVersion"]] textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize16)];
         _versionLabel.textAlignment = NSTextAlignmentCenter;
     }
     return _versionLabel;
