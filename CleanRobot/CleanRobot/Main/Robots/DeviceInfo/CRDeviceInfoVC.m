@@ -21,6 +21,8 @@
 
 #import "CRModeScrollView.h"
 
+#import "CRNewVersionView.h"
+
 #import "CRDeviceItemModel.h"
 
 #import "WPBluetoothUtil.h"
@@ -192,7 +194,11 @@
 #pragma mark - Event Response
 - (void)alarmClick
 {
-    
+    [CRNewVersionView showWithData:@{
+        @"version": @"V1.0.0",
+        @"content": @"important reminderimportant reminimportant reminderimportant reminder",
+        @"isMust": @(0),
+    }];
 }
 
 - (void)moreClick

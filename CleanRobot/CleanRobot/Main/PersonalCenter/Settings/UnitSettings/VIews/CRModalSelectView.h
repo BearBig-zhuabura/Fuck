@@ -11,8 +11,6 @@ typedef void(^CRModalSelectCompletion)(NSInteger selectedIndex, NSString *select
 
 @interface CRModalSelectView : UIView
 
-- (void)configView;
-
 /// 快速创建弹窗
 /// @param title 弹窗标题（如"Time Format"）
 /// @param dataSource 选项数据源（如@[@"12-hour format", @"24-hour format"]）

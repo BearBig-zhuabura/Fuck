@@ -21,30 +21,11 @@
 
 @implementation CRModalSelectView
 
-#pragma mark - Public Method
-+ (void)showWithTitle:(NSString *)title
-           dataSource:(NSArray *)dataSource
-                value:(NSString*)value
-           completion:(CRModalSelectCompletion)completion
-{
-    CRModalSelectView *view = [[CRModalSelectView alloc] initWithFrame:[UIScreen mainScreen].bounds title:title dataSource:dataSource value:value completion:completion];
-    UIWindow *keyWindow = nil;
-    for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
-        if ([scene isKindOfClass:[UIWindowScene class]] && scene.activationState == UISceneActivationStateForegroundActive) {
-            UIWindowScene *windowScene = (UIWindowScene *)scene;
-            if (windowScene.windows.count > 0) {
-                keyWindow = windowScene.windows.firstObject;
-                break;
-            }
-        }
-    }
-    [keyWindow addSubview:view];
-
-}
 
 #pragma mark - Life Cycle
 
-- (instancetype)initWithFrame:(CGRect)frame title:(NSString *)title
+- (instancetype)initWithFrame:(CGRect)frame
+                        title:(NSString *)title
                    dataSource:(NSArray *)dataSource
                         value:(NSString*)value
                    completion:(CRModalSelectCompletion)completion
@@ -147,7 +128,8 @@
 
 
 #pragma mark - Event Response
-- (void)cancelClick {
+- (void)cancelClick
+{
     [self dismissAnimation];
 }
 
@@ -155,9 +137,24 @@
 
 
 #pragma mark - Public Methods
-- (void)configView
++ (void)showWithTitle:(NSString *)title
+           dataSource:(NSArray *)dataSource
+                value:(NSString*)value
+           completion:(CRModalSelectCompletion)completion
 {
-    
+    CRModalSelectView *view = [[CRModalSelectView alloc] initWithFrame:[UIScreen mainScreen].bounds title:title dataSource:dataSource value:value completion:completion];
+    UIWindow *keyWindow = nil;
+    for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
+        if ([scene isKindOfClass:[UIWindowScene class]] && scene.activationState == UISceneActivationStateForegroundActive) {
+            UIWindowScene *windowScene = (UIWindowScene *)scene;
+            if (windowScene.windows.count > 0) {
+                keyWindow = windowScene.windows.firstObject;
+                break;
+            }
+        }
+    }
+    [keyWindow addSubview:view];
+
 }
 
 #pragma mark - Private Methods

@@ -23,6 +23,7 @@
 #define FontSize28              28
 #define FontSize40              40
 #define FontSize44              44
+#define FontSize50              50
 
 /*********************************************************************************/
 /*               系统字体             */
