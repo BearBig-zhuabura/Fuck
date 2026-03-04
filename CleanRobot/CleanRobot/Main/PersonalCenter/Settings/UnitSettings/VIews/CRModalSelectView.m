@@ -66,7 +66,12 @@
 {
     self.backgroundColor = [[UIColor blackColor] colorWithAlphaComponent:0.5];
     UIView *contentView = [CRCommonViews createCircleViewWithBgColor:Color_White radius:0.f];
-    contentView.frame = CGRectMake(0, self.bounds.size.height, self.bounds.size.width, 300);
+    if ([self.title isEqualToString:@"Measurement System"]) {
+        contentView.frame = CGRectMake(0, self.bounds.size.height, self.bounds.size.width, 400);
+    }else{
+        contentView.frame = CGRectMake(0, self.bounds.size.height, self.bounds.size.width, 300);
+    }
+    
     [self addSubview:contentView];
     self.contentView = contentView;
     
@@ -75,11 +80,29 @@
     titleLabel.textAlignment = NSTextAlignmentCenter;
     [contentView addSubview:titleLabel];
     
-    self.tableView.frame = CGRectMake(0, 60, self.bounds.size.width, 180);
+    if ([self.title isEqualToString:@"Measurement System"]) {
+        self.tableView.frame = CGRectMake(0, 60, self.bounds.size.width, 280);
+    }else{
+        self.tableView.frame = CGRectMake(0, 60, self.bounds.size.width, 180);
+    }
+    
     [contentView addSubview:self.tableView];
     
+    UIView *lineView = [CRCommonViews createLineViewWithBgColor:Color_MainBg];
+    if ([self.title isEqualToString:@"Measurement System"]) {
+        lineView.frame = CGRectMake(0, 325, self.bounds.size.width, 10);
+    }else{
+        lineView.frame = CGRectMake(0, 225, self.bounds.size.width, 10);
+    }
+    [contentView addSubview:lineView];
+    
     UIButton *cancelBtn = [CRCommonViews createOpButtonWithTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"cancel"] titleColor:Color_Theme_131F27 titleFont:PoppinsFontRegular(FontSize14) bgColor:Color_White radius:0.f borderWidth:0.f borderColor:Color_Clear];
-    cancelBtn.frame = CGRectMake(0, 235, self.bounds.size.width, 50);
+    
+    if ([self.title isEqualToString:@"Measurement System"]) {
+        cancelBtn.frame = CGRectMake(0, 335, self.bounds.size.width, 50);
+    }else{
+        cancelBtn.frame = CGRectMake(0, 235, self.bounds.size.width, 50);
+    }
     [cancelBtn addTarget:self action:@selector(cancelClick) forControlEvents:UIControlEventTouchUpInside];
     [contentView addSubview:cancelBtn];
 }
@@ -141,14 +164,22 @@
 - (void)showAnimation
 {
     [UIView animateWithDuration:0.3 animations:^{
-        self.contentView.frame = CGRectMake(0, self.bounds.size.height - 300, self.bounds.size.width, 300);
+        if ([self.title isEqualToString:@"Measurement System"]) {
+            self.contentView.frame = CGRectMake(0, self.bounds.size.height - 400, self.bounds.size.width, 400);
+        }else{
+            self.contentView.frame = CGRectMake(0, self.bounds.size.height - 300, self.bounds.size.width, 300);
+        }
     }];
 }
 
 - (void)dismissAnimation
 {
     [UIView animateWithDuration:0.3 animations:^{
-        self.contentView.frame = CGRectMake(0, self.bounds.size.height, self.bounds.size.width, 300);
+        if ([self.title isEqualToString:@"Measurement System"]) {
+            self.contentView.frame = CGRectMake(0, self.bounds.size.height, self.bounds.size.width, 400);
+        }else{
+            self.contentView.frame = CGRectMake(0, self.bounds.size.height, self.bounds.size.width, 300);
+        }
         self.alpha = 0;
     } completion:^(BOOL finished) {
         [self removeFromSuperview];
