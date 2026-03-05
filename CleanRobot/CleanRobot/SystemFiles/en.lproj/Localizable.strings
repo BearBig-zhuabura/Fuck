@@ -88,6 +88,8 @@
 "joinTheProgram" = "Join the Program";
 "addAccessories" = "Add Accessories";
 "copyAll" = "Copy All";
+"updateNow" = "Update now";
+"updateLater" = "Update later";
 
 
 //设置密码
@@ -195,6 +197,9 @@
 
 "currentWiFi" = "Currently connected Wi-Fi:";
 
+"newVersionFound" = "New version found";
+"updateContent" = "Update Content:";
+
 
 //接口请求
 "requestFailed" = "Request failed";
@@ -204,7 +209,7 @@
 //tip
 "codeSent" = "Verification code has been sent";
 "loginSuccess" = "Login successfully";
-"codeSendSuccess" = "successfully! Please check for it";
+"codeSendSuccess" = "Successfully! Please check for it";
 "registerSuccess" = "Registration successfully. Please log in";
 "updateSuccess" = "Update successfully. Please log in";
 "updateSuccess" = "Update successfully";
@@ -214,3 +219,4 @@
 "unBindTips" = "UnBind Tips";
 "sureUnbindDevice" = "Are you sure you want to unbind the device?";
 "murkyWaterCleaningcomplete" = "Murky Water Cleaning cycle complete: Please empty the dust bag";
+

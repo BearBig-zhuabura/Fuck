@@ -223,6 +223,7 @@
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "This app uses Bluetooth to connect and communicate with your cleaning robot device.";
 				INFOPLIST_KEY_NSBluetoothPeripheralUsageDescription = "This app uses Bluetooth to connect and communicate with your cleaning robot device.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "This app needs camera access to take photos.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "This app uses network to connect  with your cleaning robot device.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "CleanRobot requires your WIFI to be able to connect devices and complete tasks";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "CleanRobot requires your WIFI to be able to connect devices and complete tasks";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "This app needs photo library access to save photos.";
@@ -273,6 +274,7 @@
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "This app uses Bluetooth to connect and communicate with your cleaning robot device.";
 				INFOPLIST_KEY_NSBluetoothPeripheralUsageDescription = "This app uses Bluetooth to connect and communicate with your cleaning robot device.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "This app needs camera access to take photos.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "This app uses network to connect  with your cleaning robot device.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "CleanRobot requires your WIFI to be able to connect devices and complete tasks";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "CleanRobot requires your WIFI to be able to connect devices and complete tasks";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "This app needs photo library access to save photos.";

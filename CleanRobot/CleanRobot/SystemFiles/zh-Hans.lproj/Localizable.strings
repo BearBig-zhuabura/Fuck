@@ -7,202 +7,208 @@
 //*/
 //
 ////标题
-//"createAnAccount" = "创建账号";
-//"login" = "登录";
-//"emailin" = "邮箱登录";
-//"enterEmail" = "输入邮箱";
-//"selectCountryRegion" = "选择国家/地区";
-//"changeCountryRegion" = "切换国家/地区";
-//"forgetPasswordTitle" = "忘记密码";
-//
-//"connectDevices" = "连接设备";
-//"modifyProductName" = "修改产品名称";
-//"taskRecord" = "任务记录";
-//"connectToWifi" = "连接WiFi";
-//
-//"more" = "更多";
-//"modeChose" = "模式选择";
-//"networkConfiguration" = "网络配置";
-//"devices" = "设备";
-//"consumableMgmt" = "耗材管理";
-//"deviceInfomation" = "设备信息";
-//"firmwareUpdate" = "固件更新";
-//"retrievalSet" =  "检索集";
-//
-//"personalinfo" = "个人信息";
-//"notificationCenter" = "通知中心";
-//"accountManagement" = "账号管理";
-//"changeLanguage" = "更换语言";
-//"changeEmail" = "修改邮箱";
-//"changePassword" = "修改密码";
-//"setting" = "设置";
-//"notificationSetting" = "通知设置";
-//"unitSetting" = "单位设置";
-//
-//"privacySecurity" = "隐私与安全";
-//
-//"support" = "支持";
-//"verification" = "验证";
-//
-//"aboutus" = "关于我们";
-//
-//
-//
-////form表单placeholder
-//"enterYourEmail" = "输入邮箱";
-//"enterPassword" = "输入密码";
-//"confirmPassword" = "确认密码";
-//"enterWifiName" = "输入WiFi名称";
-//"normalPlaceholder" = "请输入";
-//"enterYourNickName" = "输入昵称";
-//
-////form表单验证提示
-//"invalidEmailFormat" = "邮箱格式不正确";
-//"passwordLength" = "密码不低于6位";
-//"passwordsDonotMatch" = "密码不匹配";
-//"accountNotfound" = "账号未注册，请先注册。";
-//"invalidPassword" = "密码无效";
-//"nickNameLength" = "输入不超过20个字符";
-//
-////按钮
-//"createOne" = "创建";
-//"next" = "下一步";
-//"save" = "保存";
-//"resend" = "重新发送";
-//"confirm" = "确认";
-//"cancel" = "取消";
-//"connect" = "连接";
-//"continue" = "继续";
-//"tryAgain" = "再来一次";
-//"emailOTPLogin" = "邮箱登录";
-//"passwordLogin" = "密码登录";
-//"logOut" = "登出";
-//"unbindDevice" = "未绑定设备";
-//"clearHistory" = "清除历史";
-//"start" = "开始";
-//"send" = "发送";
-//"loginAgain" = "再次登录";
-//"setting" = "设置";
-//"abort" = "中止";
-//"revokeUserAgreement" = "撤销用户协议";
-//"joinTheProgram" = "加入该计划";
-//"addAccessories" = "添加配件";
-//"copyAll" = "全部复制";
-//
-/////设置密码
-//"setPassword" = "设置密码";
-//"setNewPassword" = "设置\n新密码";
-//"setYourPasswordConfirm" = "请设置密码并重新输入以确认。";
-//
-////验证码
-//"emailVerification" = "邮箱\n验证";
-//"accountVerification" = "账号\n验证";
-//"tapSentCodeToEmail" = "点击将验证码发送到下面的电子邮件。";
-//"codeWillBeSentTo" = "验证码将发送至";
-//"codeExpires" = "验证码将在15分钟后过期。";
-//
-////关于
-//"version" = "版本号：";
-//"rate" = "请评分";
-//
-////账号设置
-//"accountCancellation" = "账号注销";
-//"accountCancellationTip" = "尊敬的用户，如果您确认此请求，您的帐户将在7天后被停用，您的个人日期也将被删除。要撤销取消，只需在截止日期前重新登录应用程序即可取消流程。您确定要继续吗？";
-//"sureLogOut" = "确认登出吗？";
-//
-////更换邮箱
-//"currentBoundEmail" = "当前账号绑定的邮箱：";
-//"toChangeEmail" = "要更改您的电子邮件，请在下面输入新电子邮件并验证。";
-//
-////消息设置
-//"notificationPermission" = "通知权限";
-//"notificationPermissionTip" = "系统通知权限未启用，您可能会错过重要信息。请转到“设置”-“允许通知”以启用此权限";
-//"messageSetting" = "消息设置";
-//"systemNotification" = "系统通知";
-//"systemNotificationTip" = "系统消息，如应用程序版本更新、协议更新";
-//"devicesNotification" = "设备通知";
-//"devicesNotificationTip" = "设备相关消息，如设备警报、任务状态、固件更新";
-//
-////设置页面
-//"clearCache" = "清除缓存";
-//"clearCacheTip" = "清除所有缓存吗？";
-//
-////支持
-//"authentication" = "认证";
-//"warranty" = "保修";
-//"enterProductSN" = "输入产品序列号";
-//"enterOrderNumber" = "输入订单号";
-//
-////配件
-//"connectedAccessories" = "已连接配件";
-//"availableAccessories" = "可用配件";
-//
-////任务记录
-//"taskUnfinished" = "未完成任务";
-//"taskHistory" = "任务历史";
-//"taskClearHistory" = "确认清楚历史？";
-//"taskClearHistoryTip" = "此操作将永久删除所有历史数据（包括任务记录、时间/区域统计数据）。删除后无法恢复数据。您确定要继续吗？";
-//"abortTask" = "中止任务？";
-//"abortTaskTip" = "如果任务中止，任务位置信息将丢失。您想中止并完成此任务吗？";
-//
-////其他
-//"create\nanAccount" = "创建\n账号";
-//
-//"readUnderstood" = "我已经阅读并理解";
-//"privacyPolicy" = "隐私政策";
-//"agree" = "并且同意";
-//"userAgreement" = "用户协议";
-//"noAccount" = "没有账号？";
-//"haveAccount" = "已有账号？";
-//"sendVerificationCodeToEmain" = "我们将向您的电子邮件发送验证码";
-//"newEmail" = "新\n邮箱地址";
-//"forgetPassword" = "忘记密码？";
-//"selectCountry/regionAndEmail" = "选择国家/区域并输入邮箱地址";
-//"searching" = "搜索...";
-//"searchingDesc" = "保持设备开机,手机蓝牙已启用,将手机靠近设备";
-//"connectionFailed" = "连接失败";
-//"connectionFailedDesc" = "请验证您是否输入了正确的Wi-Fi密码";
-//
-//"connectingToDevice" = "正在连接设备...";
-//"connectingToNetwork" = "正在连接网络...";
-//"connectingToWifi" = "正在连接WiFi...";
-//"connectSuccess" = "连接成功";
-//"bindDevice" = "正在绑定设备...";
-//
-//"bound" = "设备已绑定。请确认";
-//"update" = "更新";
-//"updateAlertTip" = "更新最新版本";
-//
-//"bluetoothPermissionNotAuthorized" = "蓝牙权限未授权";
-//"grantBluetoothPermission" = "授予蓝牙权限以完成网络设置。";
-//
-//"enterTheNewHomeWi-FiInformation" = "输入新的家庭Wi-Fi信息，然后点击“确认”以应用更改";
-//"supportsOnly2.4" = "只支持2.4GHz Wi-Fi";
-//
-//"reminder" = "提醒";
-//"passwordChangedSuccess" = "密码更改成功。请使用新密码登录。";
-//
-//"automaticUpdate" = "自动更新";
-//"uptoDate" = "机器人已过期";
-//"currentVersion" = "当前版本：";
-//
-//"currentWiFi" = "当前连接的WiFi：";
-//
-//
-////接口请求
-//"requestFailed" = "请求失败";
-//"networkError" = "网络错误. 请确认网络连接";
-//"serveError" = "服务错误. 请稍后重试";
-//
-////tip
-//"codeSent" = "已发送验证码";
-//"loginSuccess" = "登录成功";
-//"codeSendSuccess" = "发送成功! 请验证";
-//"registerSuccess" = "注册成功. 请登录";
-//"updateSuccess" = "更新成功. 请登录";
-//"updateSuccess" = "更新成功";
-//"updatedEmailSuccess" = "邮箱更新成功";
-//"unBind" = "解绑成功";
-//"unBindTips" = "解绑提示";
-//"sureUnbindDevice" = "确认解绑该设备吗？";
-//"murkyWaterCleaningcomplete" = "脏水清洗周期完成：请清空集尘袋";
+"createAnAccount" = "创建账号";
+"login" = "登录";
+"emailin" = "邮箱登录";
+"enterEmail" = "输入邮箱";
+"selectCountryRegion" = "选择国家/地区";
+"changeCountryRegion" = "切换国家/地区";
+"forgetPasswordTitle" = "忘记密码";
+
+"connectDevices" = "连接设备";
+"modifyProductName" = "修改产品名称";
+"taskRecord" = "任务记录";
+"connectToWifi" = "连接WiFi";
+
+"more" = "更多";
+"modeChose" = "模式选择";
+"networkConfiguration" = "网络配置";
+"devices" = "设备";
+"consumableMgmt" = "耗材管理";
+"deviceInfomation" = "设备信息";
+"firmwareUpdate" = "固件更新";
+"retrievalSet" =  "检索集";
+
+"personalinfo" = "个人信息";
+"notificationCenter" = "通知中心";
+"accountManagement" = "账号管理";
+"changeLanguage" = "更换语言";
+"changeEmail" = "修改邮箱";
+"changePassword" = "修改密码";
+"setting" = "设置";
+"notificationSetting" = "通知设置";
+"unitSetting" = "单位设置";
+
+"privacySecurity" = "隐私与安全";
+
+"support" = "支持";
+"verification" = "验证";
+
+"aboutus" = "关于我们";
+
+
+
+//form表单placeholder
+"enterYourEmail" = "输入邮箱";
+"enterPassword" = "输入密码";
+"confirmPassword" = "确认密码";
+"enterWifiName" = "输入WiFi名称";
+"normalPlaceholder" = "请输入";
+"enterYourNickName" = "输入昵称";
+
+//form表单验证提示
+"invalidEmailFormat" = "邮箱格式不正确";
+"passwordLength" = "密码不低于6位";
+"passwordsDonotMatch" = "密码不匹配";
+"accountNotfound" = "账号未注册，请先注册。";
+"invalidPassword" = "密码无效";
+"nickNameLength" = "输入不超过20个字符";
+
+//按钮
+"createOne" = "创建";
+"next" = "下一步";
+"save" = "保存";
+"resend" = "重新发送";
+"confirm" = "确认";
+"cancel" = "取消";
+"connect" = "连接";
+"continue" = "继续";
+"tryAgain" = "再来一次";
+"emailOTPLogin" = "邮箱登录";
+"passwordLogin" = "密码登录";
+"logOut" = "登出";
+"unbindDevice" = "解绑设备";
+"clearHistory" = "清除历史";
+"start" = "开始";
+"send" = "发送";
+"loginAgain" = "再次登录";
+"setting" = "设置";
+"abort" = "中止";
+"revokeUserAgreement" = "撤销用户协议";
+"joinTheProgram" = "加入该计划";
+"addAccessories" = "添加配件";
+"copyAll" = "全部复制";
+"updateNow" = "立即更新";
+"updateLater" = "稍后更新";
+
+///设置密码
+"setPassword" = "设置密码";
+"setNewPassword" = "设置\n新密码";
+"setYourPasswordConfirm" = "请设置密码并重新输入以确认。";
+
+//验证码
+"emailVerification" = "邮箱\n验证";
+"accountVerification" = "账号\n验证";
+"tapSentCodeToEmail" = "点击将验证码发送到下面的电子邮件。";
+"codeWillBeSentTo" = "验证码将发送至";
+"codeExpires" = "验证码将在15分钟后过期。";
+
+//关于
+"version" = "版本号：";
+"rate" = "请评分";
+
+//账号设置
+"accountCancellation" = "账号注销";
+"accountCancellationTip" = "尊敬的用户，如果您确认此请求，您的帐户将在7天后被停用，您的个人日期也将被删除。要撤销取消，只需在截止日期前重新登录应用程序即可取消流程。您确定要继续吗？";
+"sureLogOut" = "确认登出吗？";
+
+//更换邮箱
+"currentBoundEmail" = "当前账号绑定的邮箱：";
+"toChangeEmail" = "要更改您的电子邮件，请在下面输入新电子邮件并验证。";
+
+//消息设置
+"notificationPermission" = "通知权限";
+"notificationPermissionTip" = "系统通知权限未启用，您可能会错过重要信息。请转到“设置”-“允许通知”以启用此权限";
+"messageSetting" = "消息设置";
+"systemNotification" = "系统通知";
+"systemNotificationTip" = "系统消息，如应用程序版本更新、协议更新";
+"devicesNotification" = "设备通知";
+"devicesNotificationTip" = "设备相关消息，如设备警报、任务状态、固件更新";
+
+//设置页面
+"clearCache" = "清除缓存";
+"clearCacheTip" = "清除所有缓存吗？";
+
+//支持
+"authentication" = "认证";
+"warranty" = "保修";
+"enterProductSN" = "输入产品序列号";
+"enterOrderNumber" = "输入订单号";
+
+//配件
+"connectedAccessories" = "已连接配件";
+"availableAccessories" = "可用配件";
+
+//任务记录
+"taskUnfinished" = "未完成任务";
+"taskHistory" = "任务历史";
+"taskClearHistory" = "确认清楚历史？";
+"taskClearHistoryTip" = "此操作将永久删除所有历史数据（包括任务记录、时间/区域统计数据）。删除后无法恢复数据。您确定要继续吗？";
+"abortTask" = "中止任务？";
+"abortTaskTip" = "如果任务中止，任务位置信息将丢失。您想中止并完成此任务吗？";
+
+//其他
+"create\nanAccount" = "创建\n账号";
+
+"readUnderstood" = "我已经阅读并理解";
+"privacyPolicy" = "隐私政策";
+"agree" = "并且同意";
+"userAgreement" = "用户协议";
+"noAccount" = "没有账号？";
+"haveAccount" = "已有账号？";
+"sendVerificationCodeToEmain" = "我们将向您的电子邮件发送验证码";
+"newEmail" = "新\n邮箱地址";
+"forgetPassword" = "忘记密码？";
+"selectCountry/regionAndEmail" = "选择国家/区域并输入邮箱地址";
+"searching" = "搜索...";
+"searchingDesc" = "保持设备开机,手机蓝牙已启用,将手机靠近设备";
+"connectionFailed" = "连接失败";
+"connectionFailedDesc" = "请验证您是否输入了正确的Wi-Fi密码";
+
+"connectingToDevice" = "正在连接设备...";
+"connectingToNetwork" = "正在连接网络...";
+"connectingToWifi" = "正在连接WiFi...";
+"connectSuccess" = "连接成功";
+"bindDevice" = "正在绑定设备...";
+
+"bound" = "设备已绑定。请确认";
+"update" = "更新";
+"updateAlertTip" = "更新最新版本";
+
+"bluetoothPermissionNotAuthorized" = "蓝牙权限未授权";
+"grantBluetoothPermission" = "授予蓝牙权限以完成网络设置。";
+
+"enterTheNewHomeWi-FiInformation" = "输入新的家庭Wi-Fi信息，然后点击“确认”以应用更改";
+"supportsOnly2.4" = "只支持2.4GHz Wi-Fi";
+
+"reminder" = "提醒";
+"passwordChangedSuccess" = "密码更改成功。请使用新密码登录。";
+
+"automaticUpdate" = "自动更新";
+"uptoDate" = "机器人已过期";
+"currentVersion" = "当前版本：";
+
+"currentWiFi" = "当前连接的WiFi：";
+
+"newVersionFound" = "发现新版本";
+"updateContent" = "更新内容：";
+
+
+//接口请求
+"requestFailed" = "请求失败";
+"networkError" = "网络错误. 请确认网络连接";
+"serveError" = "服务错误. 请稍后重试";
+
+//tip
+"codeSent" = "已发送验证码";
+"loginSuccess" = "登录成功";
+"codeSendSuccess" = "发送成功! 请验证";
+"registerSuccess" = "注册成功. 请登录";
+"updateSuccess" = "更新成功. 请登录";
+"updateSuccess" = "更新成功";
+"updatedEmailSuccess" = "邮箱更新成功";
+"unBind" = "解绑成功";
+"unBindTips" = "解绑提示";
+"sureUnbindDevice" = "确认解绑该设备吗？";
+"murkyWaterCleaningcomplete" = "脏水清洗周期完成：请清空集尘袋";
+

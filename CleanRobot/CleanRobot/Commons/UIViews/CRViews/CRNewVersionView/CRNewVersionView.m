@@ -37,19 +37,33 @@
     self.contentView = contentView;
     
     UILabel *versionLabel = [CRCommonViews createTitleLabelWithText:self.data[@"version"] textColor:Color_Theme_131F27 textFont:PoppinsFontLight(FontSize50)];
+    versionLabel.frame = CGRectMake(48, 48, self.bounds.size.width-138, 50);
+    [contentView addSubview:versionLabel];
     
-    UILabel *subLabel = [CRCommonViews createTitleLabelWithText:@"New version found" textColor:Color_Theme_131F27 textFont:PoppinsFontSemiBold(FontSize16)];
+    UILabel *subLabel = [CRCommonViews createTitleLabelWithText:[[WPLanguageUtil sharedManager] localizedStringForKey:@"newVersionFound"] textColor:Color_Theme_131F27 textFont:PoppinsFontSemiBold(FontSize16)];
+    subLabel.frame = CGRectMake(48, 108, self.bounds.size.width-138, 16);
+    [contentView addSubview:subLabel];
     
-    UILabel *descLabel = [CRCommonViews createTitleLabelWithText:@"Update Content:" textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize12)];
+    UILabel *descLabel = [CRCommonViews createTitleLabelWithText:[[WPLanguageUtil sharedManager] localizedStringForKey:@"updateContent"] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize12)];
+    descLabel.frame = CGRectMake(48, 144, self.bounds.size.width-138, 12);
+    [contentView addSubview:descLabel];
+    
+    UIImageView *imgV = [[UIImageView alloc] initWithImage:Image(@"version_update")];
+    imgV.frame = CGRectMake(self.bounds.size.width-128, 24, 128, 128);
+    [contentView addSubview:imgV];
     
     UILabel *contentLabel = [CRCommonViews createDescLabelWithText:self.data[@"content"] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize12)];
+    contentLabel.frame = CGRectMake(48, 166, self.bounds.size.width-96, contentView.size.height - 208 - 166);
+    [contentView addSubview:contentLabel];
     
-    UIButton *updateNowBtn = [CRCommonViews createOpButtonWithTitle:@"Update now" titleColor:Color_White titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27 radius:34.f borderWidth:0 borderColor:Color_Clear];
+    UIButton *updateNowBtn = [CRCommonViews createOpButtonWithTitle:[[WPLanguageUtil sharedManager] localizedStringForKey:@"updateNow"] titleColor:Color_White titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_Theme_131F27 radius:34.f borderWidth:0 borderColor:Color_Clear];
     updateNowBtn.frame = CGRectMake(40, contentView.size.height - 198, self.bounds.size.width-80, 68);
+    [updateNowBtn addTarget:self action:@selector(updateNowClick) forControlEvents:UIControlEventTouchUpInside];
     [contentView addSubview:updateNowBtn];
     
-    UIButton *updateLaterBtn = [CRCommonViews createOpButtonWithTitle:@"Update later" titleColor:Color_Theme_131F27 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_White radius:34.f borderWidth:1.f borderColor:Color_Theme_131F27_10];
+    UIButton *updateLaterBtn = [CRCommonViews createOpButtonWithTitle:[[WPLanguageUtil sharedManager] localizedStringForKey:@"updateLater"] titleColor:Color_Theme_131F27 titleFont:PoppinsFontRegular(FontSize20) bgColor:Color_White radius:34.f borderWidth:1.f borderColor:Color_Theme_131F27_10];
     updateLaterBtn.frame = CGRectMake(40, contentView.size.height - 114, self.bounds.size.width-80, 68);
+    [updateLaterBtn addTarget:self action:@selector(updateLaterClick) forControlEvents:UIControlEventTouchUpInside];
     [contentView addSubview:updateLaterBtn];
 }
 
@@ -61,7 +75,15 @@
 
 
 #pragma mark - Event Response
+- (void)updateNowClick
+{
+    [self dismissAnimation];
+}
 
+- (void)updateLaterClick
+{
+    [self dismissAnimation];
+}
 
 #pragma mark - Network Requests
 
