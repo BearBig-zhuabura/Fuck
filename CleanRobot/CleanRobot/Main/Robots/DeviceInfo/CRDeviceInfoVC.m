@@ -26,6 +26,7 @@
 #import "CRDeviceItemModel.h"
 
 #import "WPBluetoothUtil.h"
+#import "WPMQTTClientUtil.h"
 
 @interface CRDeviceInfoVC ()<CRModeScrollViewDelegate, CRModeChoseVCDelegate>
 @property(nonatomic, strong)CRDeviceStatesView *statesView;
@@ -51,6 +52,7 @@
     [self setNav];
     [self setSubView];
     [self initWPBluetoothUtil];
+    [self initWPWebSocketUtil];
 }
 
 - (void)dealloc
@@ -242,6 +244,30 @@
         NSDictionary *userInfo = notification.userInfo;
         [weakself.statesView configViewWithData:userInfo];
     }];
+}
+
+- (void)initWPWebSocketUtil
+{
+    WPMQTTClientUtil *mqtt = [WPMQTTClientUtil sharedClient];
+    // 核心配置
+    mqtt.clientId = @"AAAA0004";
+    mqtt.host = @"124.71.207.93";
+    mqtt.port = 9603;
+    mqtt.webSocketPath = @"/mqtt";
+    mqtt.deviceNo = @"10000052";
+    mqtt.userNo = @"AAAA0004";
+    mqtt.region = @"cn";
+    
+    // 回调
+    mqtt.onStateChanged = ^(WPOCMQTTConnectState state) {
+        WPLog(@"状态：%ld", state);
+    };
+    mqtt.onMessageReceived = ^(NSString *topic, NSString *message) {
+        WPLog(@"收到消息：%@ -> %@", topic, message);
+    };
+    
+    // 连接
+    [mqtt connect];
 }
 
 

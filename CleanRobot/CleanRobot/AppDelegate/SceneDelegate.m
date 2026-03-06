@@ -32,6 +32,12 @@
         self.window = [[UIWindow alloc] initWithWindowScene:windowScene];
         self.window.frame = CGRectMake(0, 0, [UIScreen mainScreen].bounds.size.width, [UIScreen mainScreen].bounds.size.height);
         [self initWithKeyWindow];
+        
+        NSString *first = WPGetUserDefaults(WP_FirstInstallApp);
+        if (!WPStrIsNotEmpty(first)) {
+            [self triggerNetworkPermissionRequest];
+        }
+        
         //通用链接相关代码，用于App被杀死后一键拉起后传递动态参数
         //for (NSUserActivity *userActivity in connectionOptions.userActivities) {
         //
@@ -78,5 +84,13 @@
     [[WPKeyWindowManager sharedWindow] showKeyWindowRootVC:self.window];
 }
 
+//触发一次
+- (void)triggerNetworkPermissionRequest
+{
+    NSURL *url = [NSURL URLWithString:@"http://124.71.207.93:9603"];
+    NSURLRequest *request = [NSURLRequest requestWithURL:url];
+    NSURLSessionDataTask *task = [[NSURLSession sharedSession] dataTaskWithRequest:request completionHandler:^(NSData * _Nullable data, NSURLResponse * _Nullable response, NSError * _Nullable error) {}];
+    [task resume];
+}
 
 @end

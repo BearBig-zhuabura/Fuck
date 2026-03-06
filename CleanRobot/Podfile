@@ -1,4 +1,7 @@
 platform :ios,'15.0'
+
+use_modular_headers!
+
 target "CleanRobot" do
   
   inhibit_all_warnings!
@@ -12,7 +15,7 @@ target "CleanRobot" do
   pod 'IQKeyboardManager'
   pod 'ZXingObjC'
   pod 'FMDB'
-  pod 'SocketRocket'
+  pod 'CocoaMQTT/WebSockets' #CocoaMQTT 2.2.2 Starscream (4.0.8)
   post_install do |installer|
     installer.pods_project.targets.each do |target|
    target.build_configurations.each do |config|

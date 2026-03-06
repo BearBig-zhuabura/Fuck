@@ -7,7 +7,9 @@
 
 #import "WPFMDBUtil.h"
 #import "CRDeviceModel.h"
-#import <FMDB/FMDB.h>
+#import <FMDB/FMDatabase.h>
+#import <FMDB/FMDatabaseQueue.h>
+#import <FMDB/FMResultSet.h>
 
 // 数据库当前版本（新增字段时升级此版本号，如从1→2）
 static NSInteger const kCurrentDBVersion = 1;
