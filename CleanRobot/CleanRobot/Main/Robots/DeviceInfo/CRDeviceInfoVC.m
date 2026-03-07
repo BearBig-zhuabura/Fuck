@@ -146,6 +146,17 @@
         make.bottom.equalTo(contentView).offset(-20);
     }];
     
+    //动态画线视图
+//    [contentView addSubview:self.dynamicDrawView];
+//    [self.dynamicDrawView mas_makeConstraints:^(MASConstraintMaker *make) {
+//        make.left.right.equalTo(contentView).inset(20);
+//        make.top.equalTo(self.statesView.mas_bottom).offset(20);
+//        make.height.offset(400);
+//        make.bottom.equalTo(contentView).offset(-20);
+//    }];
+//    [self drawView];
+    
+     //滚动mode视图
 //    [self.view addSubview:self.modeScrollView];
 //    [self.modeScrollView mas_makeConstraints:^(MASConstraintMaker *make) {
 //        make.leading.trailing.equalTo(self.view);
@@ -175,16 +186,16 @@
 
 
 #pragma mark - Custom Delegate
-#pragma CRModeScrollViewDelegate
-
-- (void)cleanModeScrollView:(CRModeScrollView *)scrollView didSwitchToIndex:(NSInteger)index mode:(NSDictionary *)mode
-{
-    
-}
-- (void)cleanModeScrollView:(CRModeScrollView *)scrollView didChangeModeAtCardIndex:(NSInteger)index mode:(NSInteger)mode
-{
-    
-}
+//#pragma CRModeScrollViewDelegate
+//
+//- (void)cleanModeScrollView:(CRModeScrollView *)scrollView didSwitchToIndex:(NSInteger)index mode:(NSDictionary *)mode
+//{
+//    
+//}
+//- (void)cleanModeScrollView:(CRModeScrollView *)scrollView didChangeModeAtCardIndex:(NSInteger)index mode:(NSInteger)mode
+//{
+//    
+//}
 
 #pragma CRModeChoseVCDelegate
 - (void)CRModeChoseVCDelegateSetMode:(NSDictionary *)mode
@@ -231,6 +242,49 @@
 
 #pragma mark - Network Requests
 
+- (void)drawView
+{
+    
+    // 2. 模拟外围轮廓点（设备返回的原始坐标）
+    NSArray *outlinePoints = @[
+        [NSValue valueWithCGPoint:CGPointMake(109, 21)],
+        [NSValue valueWithCGPoint:CGPointMake(315, 21)],
+        [NSValue valueWithCGPoint:CGPointMake(315, 326)],
+        [NSValue valueWithCGPoint:CGPointMake(109, 326)]
+    ];
+    // 绘制外围轮廓（自动适配视图大小）
+    [self.dynamicDrawView drawOutlineWithPoints:outlinePoints mappingMode:WPCoordinateMappingModeFitView];
+    
+    // 3. 模拟实时路径点
+    NSArray *pathPoints = @[
+        [NSValue valueWithCGPoint:CGPointMake(100, 100)],
+        [NSValue valueWithCGPoint:CGPointMake(300, 200)],
+        [NSValue valueWithCGPoint:CGPointMake(500, 150)],
+        [NSValue valueWithCGPoint:CGPointMake(700, 400)]
+    ];
+    // 绘制实时路径（蓝色）
+    [self.dynamicDrawView drawRealTimePathWithPoints:pathPoints color:[UIColor blueColor] mappingMode:WPCoordinateMappingModeFitView];
+    
+    // 4. 模拟批量打点（1000个点，测试性能）
+    NSMutableArray *batchPoints = [NSMutableArray array];
+    NSMutableArray *batchColors = [NSMutableArray array];
+    for (NSInteger i = 0; i < 1000; i++) {
+        CGPoint randomPoint = CGPointMake(arc4random() % 1000, arc4random() % 800);
+        [batchPoints addObject:[NSValue valueWithCGPoint:randomPoint]];
+        
+        // 随机颜色（红/绿/黄）
+        NSArray *colors = @[[UIColor redColor], [UIColor greenColor], [UIColor yellowColor]];
+        [batchColors addObject:colors[arc4random() % 3]];
+    }
+    // 批量绘制点（自动适配视图）
+    [self.dynamicDrawView drawBatchPoints:batchPoints colors:batchColors mappingMode:WPCoordinateMappingModeFitView];
+    
+    // 5. 绘制单个点（手动指定坐标映射）
+    [self.dynamicDrawView setCustomMappingScale:0.8 offset:CGPointMake(50, 50)];
+    [self.dynamicDrawView drawSinglePoint:CGPointMake(500, 400) color:[UIColor purpleColor] mappingMode:WPCoordinateMappingModeCustom];
+}
+
+
 ///获取蓝牙管理器
 - (void)initWPBluetoothUtil
 {
@@ -275,24 +329,7 @@
 
 
 #pragma mark - Private Methods
-- (void)addLine
-{
-    // 随机生成起点和终点
-    CGPoint start = CGPointMake(arc4random() % (NSInteger)(self.dynamicDrawView.bounds.size.width - 40) + 20,
-                                arc4random() % (NSInteger)(self.dynamicDrawView.bounds.size.height - 40) + 20);
-    CGPoint end = CGPointMake(arc4random() % (NSInteger)(self.dynamicDrawView.bounds.size.width - 40) + 20,
-                              arc4random() % (NSInteger)(self.dynamicDrawView.bounds.size.height - 40) + 20);
-    // 添加线（橙色，宽度2）
-    [self.dynamicDrawView addLineFromPoint:start toPoint:end lineColor:[UIColor orangeColor] lineWidth:2.0];
-}
 
-- (void)addPoint
-{
-    CGPoint point = CGPointMake(arc4random() % (NSInteger)(self.dynamicDrawView.bounds.size.width - 20) + 10,
-                                arc4random() % (NSInteger)(self.dynamicDrawView.bounds.size.height - 20) + 10);
-    // 添加点（紫色，半径5）
-    [self.dynamicDrawView addPointAt:point pointColor:[UIColor purpleColor] radius:5.0];
-}
 
 #pragma mark - Setters
 
@@ -314,6 +351,15 @@
     }
     return _noDeviceView;
 }
+
+- (WPDynamicDrawView*)dynamicDrawView
+{
+    if (!_dynamicDrawView) {
+        _dynamicDrawView = [[WPDynamicDrawView alloc] init];
+    }
+    return _dynamicDrawView;
+}
+
 
 - (CRDeviceModeView*)modeView
 {

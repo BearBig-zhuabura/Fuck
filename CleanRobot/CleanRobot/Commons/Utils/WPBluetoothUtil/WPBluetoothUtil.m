@@ -75,9 +75,7 @@
     }
     self.deviceArr = [NSMutableArray array];
     [self stopHeartbeatTimer];
-    if (_managerState != CBManagerStatePoweredOn) {
-        [self showBluetoothSettingTip];
-    }else{
+    if (_managerState == CBManagerStatePoweredOn && type > 0) {
         [self startScanWithType:type];
     }
 }
@@ -146,12 +144,20 @@
 {
     //记录一下当前中心管理器连接状态
     _managerState = central.state;
+    NSString *firstAuth = WPGetUserDefaults(WP_FirstAuthBluetooth);
+    BOOL isFirstAuthed = WPStrIsNotEmpty(firstAuth);
+    BOOL isAuthed = [firstAuth isEqualToString:@"1"];
     switch (central.state) {
         case CBManagerStatePoweredOn:
             WPLog(@"蓝牙已开启，开始扫描设备");
+            if (!isFirstAuthed || !isAuthed) {
+                [self checkBluetoothWithType:_type deviceSN:_deviceSN];
+                WPSetUserDefaults(@"1", WP_FirstAuthBluetooth);
+            }
             break;
         case CBManagerStatePoweredOff:
             WPLog(@"蓝牙未开启");
+            WPSetUserDefaults(@"0", WP_FirstAuthBluetooth);
             [self showBluetoothSettingTip];
             break;
         case CBManagerStateUnsupported:
@@ -160,6 +166,7 @@
             break;
         case CBManagerStateUnauthorized:
             WPLog(@"蓝牙权限未授权");
+            WPSetUserDefaults(@"0", WP_FirstAuthBluetooth);
             [self showBluetoothSettingTip];
             break;
         case CBManagerStateResetting:
@@ -167,6 +174,7 @@
             break;
         case CBManagerStateUnknown:
             WPLog(@"蓝牙状态未知");
+            WPSetUserDefaults(@"0", WP_FirstAuthBluetooth);
             break;
         default:
             WPLog(@"蓝牙不可用，状态：%ld", (long)central.state);
