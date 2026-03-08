@@ -45,12 +45,12 @@
     }
     
     //无用户设置时，读取系统首选语言
-//    NSString *systemLang = [[NSLocale preferredLanguages] firstObject] ?: @"en";
-//    for (NSString *lang in self.supportedLanguages) {
-//        if ([systemLang hasPrefix:lang]) {
-//            return lang;
-//        }
-//    }
+    NSString *systemLang = [[NSLocale preferredLanguages] firstObject] ?: @"en";
+    for (NSString *lang in self.supportedLanguages) {
+        if ([systemLang hasPrefix:lang]) {
+            return lang;
+        }
+    }
     
     //默认返回en
     return @"en";
