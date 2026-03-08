@@ -76,7 +76,7 @@
     [self.deviceItemsView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.equalTo(self.timeAndAreaView.mas_bottom).offset(12);
         make.left.right.equalTo(contentView).inset(20);
-        make.bottom.equalTo(contentView).offset(-20);
+        make.bottom.equalTo(contentView).offset(-88);
         make.height.offset(612);
     }];
     
@@ -181,6 +181,7 @@
 {
     if (!_deviceInfoView) {
         _deviceInfoView = [[CRDeviceInfoView alloc] initWithFrame:CGRectZero];
+        [_deviceInfoView configViewWithModel:self.model];
         _deviceInfoView.delegate = self;
     }
     return _deviceInfoView;
