@@ -194,7 +194,7 @@
         self.btnsView.hidden = YES;
         [self.mData removeAllObjects];
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-            [self.bluetoothUtil checkBluetoothWithType:1 deviceSN:@""];
+            [self.bluetoothUtil checkBluetoothWithService:WPNETWORK_SERVICE deviceSN:@""];
         });
         
         _countdownSeconds = 120;
@@ -228,7 +228,7 @@
         self.btnsView.hidden = YES;
         
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-            [self.bluetoothUtil checkBluetoothWithType:1 deviceSN:@""];
+            [self.bluetoothUtil checkBluetoothWithService:WPNETWORK_SERVICE deviceSN:@""];
         });
         
         _countdownSeconds = 120;
@@ -283,7 +283,7 @@
     self.btnsView.hidden = YES;
     
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        [self.bluetoothUtil checkBluetoothWithType:1 deviceSN:@""];
+        [self.bluetoothUtil checkBluetoothWithService:WPNETWORK_SERVICE deviceSN:@""];
     });
     
     _countdownSeconds = 120;

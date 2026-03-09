@@ -34,6 +34,7 @@
 @property(nonatomic, strong)CRDeviceModeView *modeView;
 @property(nonatomic, strong)WPDynamicDrawView *dynamicDrawView;
 @property(nonatomic, strong)WPBluetoothUtil *bluetoothUtil;
+@property(nonatomic, strong)WPMQTTClientUtil *mqttUtil;
 
 @property(nonatomic, strong)CRModeScrollView *modeScrollView;
 
@@ -221,7 +222,10 @@
 
 - (void)backClick
 {
-    
+    [self.bluetoothUtil stopScan];
+    [self.bluetoothUtil stopConnectDevice];
+    [self.mqttUtil disconnect];
+    [self.navigationController popViewControllerAnimated:YES];
 }
 
 - (void)alarmClick
@@ -309,7 +313,7 @@
 {
     self.bluetoothUtil = [WPBluetoothUtil sharedUtil];
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        [self.bluetoothUtil checkBluetoothWithType:2 deviceSN:self.model.BluetoothSN];
+        [self.bluetoothUtil checkBluetoothWithService:WPCOMMUNICATION_SERVICE deviceSN:self.model.BluetoothSN];
     });
     
     WPWeakSelf(self);
@@ -321,26 +325,26 @@
 
 - (void)initWPWebSocketUtil
 {
-    WPMQTTClientUtil *mqtt = [WPMQTTClientUtil sharedClient];
+    self.mqttUtil = [WPMQTTClientUtil sharedClient];
     // 核心配置
-    mqtt.clientId = @"AAAA0004";
-    mqtt.host = @"124.71.207.93";
-    mqtt.port = 9603;
-    mqtt.webSocketPath = @"/mqtt";
-    mqtt.deviceNo = @"10000052";
-    mqtt.userNo = @"AAAA0004";
-    mqtt.region = @"cn";
+    self.mqttUtil.clientId = @"AAAA0004";
+    self.mqttUtil.host = @"124.71.207.93";
+    self.mqttUtil.port = 9603;
+    self.mqttUtil.webSocketPath = @"/mqtt";
+    self.mqttUtil.deviceNo = @"10000052";
+    self.mqttUtil.userNo = @"AAAA0004";
+    self.mqttUtil.region = @"cn";
     
     // 回调
-    mqtt.onStateChanged = ^(WPOCMQTTConnectState state) {
+    self.mqttUtil.onStateChanged = ^(WPOCMQTTConnectState state) {
         WPLog(@"状态：%ld", state);
     };
-    mqtt.onMessageReceived = ^(NSString *topic, NSString *message) {
+    self.mqttUtil.onMessageReceived = ^(NSString *topic, NSString *message) {
         WPLog(@"收到消息：%@ -> %@", topic, message);
     };
     
     // 连接
-    [mqtt connect];
+    [self.mqttUtil connect];
 }
 
 

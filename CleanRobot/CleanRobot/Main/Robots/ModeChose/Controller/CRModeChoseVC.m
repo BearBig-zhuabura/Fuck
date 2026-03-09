@@ -129,7 +129,7 @@
         }
     };
     WPBluetoothUtil *bluetoothUtil = [WPBluetoothUtil sharedUtil];
-    [bluetoothUtil setDeviceModeWithData:payload];
+    [bluetoothUtil deviceSwitchModeWithData:payload];
 }
 
 #pragma mark - Network Requests

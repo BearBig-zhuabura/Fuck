@@ -23,7 +23,8 @@
 @interface WPBluetoothUtil ()<CBCentralManagerDelegate, CBPeripheralDelegate>
 {
     CBManagerState _managerState;
-    NSInteger _type; //1 配网模式  2 普通模式
+    WPBluetoothConnectService _service; //当前服务
+    WPMethod _method; //当前主动发送的指令的method
     NSString *_deviceSN; //已绑定设备的SN 普通模式 做匹配作用
     NSTimer *_heartbeatTimer; //心跳定时器
     
@@ -68,28 +69,28 @@
 #pragma mark - 公开方法
 #pragma 检测蓝牙状态
 ///deviceSN  当为普通模式时 使用设备的sn比对连接设备
-- (void)checkBluetoothWithType:(NSInteger)type deviceSN:(NSString *)deviceSN
+- (void)checkBluetoothWithService:(WPBluetoothConnectService)service deviceSN:(NSString *)deviceSN
 {
-    _type = type;
-    if (type == 2) {
+    _service = service;
+    if (service == WPCOMMUNICATION_SERVICE) {
         _deviceSN = deviceSN;
     }
     self.deviceArr = [NSMutableArray array];
     [self stopHeartbeatTimer];
-    if (_managerState == CBManagerStatePoweredOn && type > 0) {
-        [self startScanWithType:type];
+    if (_managerState == CBManagerStatePoweredOn) {
+        [self startScanWithService:service];
     }
 }
 
 #pragma 开始扫描设备
-- (void)startScanWithType:(NSInteger)type
+- (void)startScanWithService:(NSInteger)service
 {
     self.connectedPeripheral = nil;
     self.writeCharacteristic = nil;
     self.readCharacteristic = nil;
     self->_isScanning = YES;
     [self.deviceArr removeAllObjects];
-    if (type == 1) {
+    if (service == WPNETWORK_SERVICE) {
         WPLog(@"扫描设备-配网模式");
         [self.centralManager scanForPeripheralsWithServices:@[[CBUUID UUIDWithString:UUID_NETWORK_SERVICE]] options:nil];
     }else{
@@ -140,13 +141,55 @@
 #pragma 断开连接
 - (void)cancelConnectDeviceWithData:(NSDictionary *)data
 {
-    [self sendSettingData:data];
+    _method = WPMethodStopConnect;
+    [self sendToDeviceData:data methods:@"stop_connect"];
 }
 
-#pragma 设备模式切换
-- (void)setDeviceModeWithData:(NSDictionary *)data
+#pragma 设备开始清洁
+- (void)deviceStartCleaningWithData:(NSDictionary *)data
 {
-    [self sendSettingData:data];
+    _method = WPMethodStartCleaning;
+    [self sendToDeviceData:data methods:@"start_cleaning"];
+}
+
+#pragma 设备停止清洁
+- (void)deviceStopCleaning
+{
+    _method = WPMethodStopConnect;
+    [self sendToDeviceData:@{@"clean_stop": @{}} methods:@"stop_cleaning"];
+}
+
+#pragma 设备清洁模式切换
+- (void)deviceSwitchModeWithData:(NSDictionary *)data
+{
+    _method = WPMethodSwitchMode;
+    [self sendToDeviceData:data methods:@"switch_mode"];
+}
+
+#pragma 获取设备清洁偏好
+- (void)getDeviceCleanPre
+{
+    _method = WPMethodGetCleanPre;
+    [self sendToDeviceData:@{@"get_clean_pre": @{}} methods:@"get_clean_pre"];
+}
+
+#pragma 获取/设置设备出水挂岸参数
+- (void)getDeviceCleanParams
+{
+    _method = WPMethodGetCleanParams;
+    [self sendToDeviceData:@{@"clean_params": @{}} methods:@"get_clean_params"];
+}
+- (void)setDeviceCleanParamsWithData:(NSDictionary*)data
+{
+    _method = WPMethodSetCleanParams;
+    [self sendToDeviceData:data methods:@"set_clean_params"];
+}
+
+#pragma 获取设备清洁日志
+- (void)getDeviceCleanLog
+{
+    _method = WPMethodSetCleanLog;
+    [self sendToDeviceData:@{@"get_clean_log": @{}} methods:@"get_clean_log"];
 }
 
 #pragma 写入数据给外设
@@ -170,7 +213,7 @@
         case CBManagerStatePoweredOn:
             WPLog(@"蓝牙已开启，开始扫描设备");
             if (!isFirstAuthed || !isAuthed) {
-                [self checkBluetoothWithType:_type deviceSN:_deviceSN];
+                [self checkBluetoothWithService:_service deviceSN:_deviceSN];
                 WPSetUserDefaults(@"1", WP_FirstAuthBluetooth);
             }
             break;
@@ -211,7 +254,7 @@
 
     WPLog(@"发现设备：%@ - RSSI: %@ - advertisementData: %@", peripheral.name, RSSI, advertisementData);
     
-    if (_type == 2 && advertisementData[@"kCBAdvDataLocalName"]!=nil) {
+    if (_service == WPCOMMUNICATION_SERVICE && advertisementData[@"kCBAdvDataLocalName"]!=nil) {
         if ([_deviceSN isEqualToString:advertisementData[@"kCBAdvDataLocalName"]]) {
             [self connectDeviceWithPeripheral:peripheral];
         }
@@ -271,7 +314,7 @@
     if ([self.delegate respondsToSelector:@selector(wpBluetoothUtilDelegateWithConnectDeviceSuccess:)]) {
         [self.delegate wpBluetoothUtilDelegateWithConnectDeviceSuccess:YES];
     }
-    if (_type == 1) {
+    if (_service == WPNETWORK_SERVICE) {
         ///配网服务
         [peripheral discoverServices: @[[CBUUID UUIDWithString:UUID_NETWORK_SERVICE]]];
     }else{
@@ -675,8 +718,6 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     NSString *hexStr = [WPParseDataUtil bytesToHex:rawData];
     WPLog(@"🔍 原始16进制数据：%@", hexStr);
 
-//    NSString *startFlag = @"c0";
-//    NSString *endFlag = @"b2c0";
     NSString *jsonStartMark = @"7b";
     NSString *jsonEndMark = @"7d";
 
@@ -716,7 +757,7 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     [self stopHeartbeatTimer];
     
     // 仅在普通模式+设备已连接时启动
-    if (_type != 2 || !self.connectedPeripheral) {
+    if (_service != WPCOMMUNICATION_SERVICE || !self.connectedPeripheral) {
         WPLog(@"⚠️ 非普通模式/设备未连接，不启动心跳定时器");
         return;
     }
@@ -745,75 +786,50 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
 /// 发送心跳数据
 - (void)sendHeartData
 {
-    if (!self.writeCharacteristic) {
-        WPLog(@"❌ 写入特征值未初始化，无法发送数据");
-        return;
-    }
-
     NSDictionary *params = @{
         @"method": @"heartbeat",
         @"value": @"",
         @"length": @"0"
     };
 
-    NSJSONWritingOptions options = NSJSONWritingWithoutEscapingSlashes;
-    NSError *error = nil;
-    NSData *paramsData = [NSJSONSerialization dataWithJSONObject:params
-                                                           options:options
-                                                             error:&error];
-    WPLog(@"✅ 心跳包json数据：%@", paramsData);
-    if (error) {
-        WPLog(@"❌ 构造心跳包失败：%@", error.localizedDescription);
-        return;
-    }
-
-    NSData *pduData = [WPParseDataUtil packTransPduForRequestWithJson:[[NSString alloc] initWithData:paramsData encoding:NSUTF8StringEncoding]
-                                                              opcode:0x84
-                                                     identification:0x01];
-    WPLog(@"✅ 心跳包Pdu数据：%@", pduData);
-    [self writeData:pduData toCharacteristic:self.writeCharacteristic];
-    WPLog(@"✅ 心跳包已发送，长度：%lu字节", (unsigned long)pduData.length);
+    [self sendToDeviceData:params methods:@"heartbeat"];
 }
 ///======================心跳设置结束========================
 
 
-#pragma mark - 设备设置数据发送管理
-///====================设备设置数据开始======================
-- (void)sendSettingData:(NSDictionary*)data
+#pragma mark - 主动发送指令数据给设备
+- (void)sendToDeviceData:(NSDictionary*)data methods:(NSString*)methods
 {
     if (!self.writeCharacteristic) {
         WPLog(@"❌ 写入特征值未初始化，无法发送数据");
         return;
     }
     
-    WPLog(@"✅ 切换的模型数据--->%@",data);
-
     NSDictionary *params = @{
         @"payload": data,
     };
-
+    
+    WPLog(@"主动发送指令给设备，指令方法为：%@ \n发送原始数据为：%@", methods, params);
+    
     NSJSONWritingOptions options = NSJSONWritingWithoutEscapingSlashes;
     NSError *error = nil;
     NSData *paramsData = [NSJSONSerialization dataWithJSONObject:params
                                                            options:options
                                                              error:&error];
-    WPLog(@"✅ 切换模型的json数据：%@", paramsData);
+    WPLog(@"✅ 发送数据：%@", paramsData);
     if (error) {
-        WPLog(@"❌ 构造切换模型数据失败：%@", error.localizedDescription);
+        WPLog(@"❌ 构造发送数据失败：%@", error.localizedDescription);
         return;
     }
 
     NSData *pduData = [WPParseDataUtil packTransPduForRequestWithJson:[[NSString alloc] initWithData:paramsData encoding:NSUTF8StringEncoding]
                                                               opcode:0x84
                                                      identification:0x01];
-    WPLog(@"✅ 切换模型Pdu数据：%@", pduData);
+    WPLog(@"✅ 发送Pdu数据：%@", pduData);
     [self writeData:pduData toCharacteristic:self.writeCharacteristic];
-    WPLog(@"✅ 切换模型数据包已发送，长度：%lu字节", (unsigned long)pduData.length);
+    WPLog(@"✅ 发送数据包已发送，长度：%lu字节", (unsigned long)pduData.length);
 }
 
-
-
-///====================设备设置数据结束======================
 
 
 #pragma mark - 处理外设广播数据
