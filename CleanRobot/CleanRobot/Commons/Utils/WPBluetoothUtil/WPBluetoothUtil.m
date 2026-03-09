@@ -25,8 +25,9 @@
     CBManagerState _managerState;
     NSInteger _type; //1 配网模式  2 普通模式
     NSString *_deviceSN; //已绑定设备的SN 普通模式 做匹配作用
-    BOOL _isScanning;
     NSTimer *_heartbeatTimer; //心跳定时器
+    
+    BOOL _isScanning;
 }
 @property (nonatomic, strong) CBCentralManager *centralManager;
 @property (nonatomic, strong) CBPeripheral *connectedPeripheral;
@@ -106,6 +107,18 @@
     WPLog(@"蓝牙扫描已停止");
 }
 
+#pragma 断开连接设备
+- (void)stopConnectDevice
+{
+    if (self.connectedPeripheral) {
+        [self.centralManager cancelPeripheralConnection:self.connectedPeripheral];
+        self.connectedPeripheral = nil;
+        self.writeCharacteristic = nil;
+        self.readCharacteristic = nil;
+        [self stopHeartbeatTimer];
+    }
+}
+
 #pragma 握手时连接设备
 - (void)connectDeviceWithPeripheral:(CBPeripheral *)peripheral
 {
@@ -122,6 +135,12 @@
     self.connectedPeripheral = peripheral;
     self.connectedPeripheral.delegate = self;
     [self sendSetWiFiDataWithSSID:wifiSSId pwd:wifiPwd did: did uid: uid];
+}
+
+#pragma 断开连接
+- (void)cancelConnectDeviceWithData:(NSDictionary *)data
+{
+    [self sendSettingData:data];
 }
 
 #pragma 设备模式切换

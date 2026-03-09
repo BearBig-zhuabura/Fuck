@@ -49,20 +49,33 @@
 {
     [super viewDidLoad];
     self.navigationItem.title = self.model.DeviceName;
+    self.isPopGestureEnabled = NO;
     [self setNav];
     [self setSubView];
     [self initWPBluetoothUtil];
     [self initWPWebSocketUtil];
 }
 
+
 - (void)dealloc
 {
     [[NSNotificationCenter defaultCenter] removeObserver:self];
+    [self.bluetoothUtil stopScan];
+    [self.bluetoothUtil stopConnectDevice];
 }
 
 #pragma mark - Layout SubViews
 - (void)setNav
 {
+    UIButton *backBtn = [UIButton buttonWithType:UIButtonTypeCustom];
+    [backBtn addTarget:self action:@selector(backClick) forControlEvents:UIControlEventTouchUpInside];
+    [backBtn setImage:Image(@"back") forState:UIControlStateNormal];
+    [backBtn sizeToFit];
+    UIBarButtonItem *backBar = [[UIBarButtonItem alloc] initWithCustomView:backBtn];
+    
+    self.navigationItem.leftBarButtonItem = backBar;
+    
+    
     UIButton *alarmBtn = [UIButton buttonWithType:UIButtonTypeCustom];
     [alarmBtn addTarget:self action:@selector(alarmClick) forControlEvents:UIControlEventTouchUpInside];
     [alarmBtn setImage:Image(@"alarm_normal") forState:UIControlStateNormal];
@@ -205,6 +218,12 @@
 }
 
 #pragma mark - Event Response
+
+- (void)backClick
+{
+    
+}
+
 - (void)alarmClick
 {
     [CRNewVersionView showWithData:@{

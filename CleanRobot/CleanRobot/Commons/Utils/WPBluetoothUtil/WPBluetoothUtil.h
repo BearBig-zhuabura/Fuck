@@ -10,6 +10,16 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// 当前执行的操作method
+typedef NS_ENUM(NSInteger, WPMethod) {
+    WPMethodHandShake = 0,  // 握手
+    WPMethodSetNetwork = 1, // 配网
+    WPMethodChangeMode = 2,  // 切换主模式
+    WPMethodChangeCleanMode = 3,  // 切换清洁模式
+    WPMethodCancelConnect = 99, //断开连接
+};
+
+
 @protocol WPBluetoothUtilDelegate <NSObject>
 
 @optional
@@ -39,6 +49,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)stopScan;
 ///连接设备
 - (void)connectDeviceWithPeripheral:(CBPeripheral *)peripheral;
+///断开连接
+- (void)stopConnectDevice;
 ///设备配网
 - (void)setDeviceWifiWithPeripheral:(CBPeripheral *)peripheral did:(NSString*)did wifiSSId:(NSString*)wifiSSId wifiPwd:(NSString*)wifiPwd uid:(NSString*)uid;
 ///设置设备模式
