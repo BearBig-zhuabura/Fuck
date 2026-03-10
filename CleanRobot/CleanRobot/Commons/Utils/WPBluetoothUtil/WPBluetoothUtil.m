@@ -508,6 +508,14 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     } else {
         WPLog(@"✅ 写入数据成功，特征值：%@", characteristic.UUID);
         [self.connectedPeripheral readValueForCharacteristic:self.readCharacteristic];
+        
+        if (_method == WPMethodStopConnect) {
+            [self disConnnect];
+        }
+        if (_resCallBack) {
+            _resCallBack(@{});
+            _resCallBack = nil;
+        }
     }
 }
 
@@ -568,7 +576,7 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
         }else{
             NSData *validJsonData = [self extractValidJsonDataFromRawData:receivedData];
             if (!validJsonData) {
-                WPLog(@"❌ 提取配网有效JSON数据失败");
+                WPLog(@"❌ 提取主动发送指令的有效JSON数据失败");
                 return;
             }
             ///转成字典
@@ -577,12 +585,9 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
                                                                  options:NSJSONReadingMutableContainers
                                                                     error:&jsonerror];
             
-            WPLog(@"✅ 普通模式切换模式提取的有效JSON：%@", modeRes);
+            WPLog(@"✅ 提取主动发送指令的有效JSON：%@", modeRes);
             if (modeRes) {
                 if ([modeRes[@"code"] isEqual:@(0)]) {
-                    if (_method == WPMethodStopConnect) {
-                        [self disConnnect];
-                    }
                     if (_resCallBack) {
                         _resCallBack(modeRes);
                         _resCallBack = nil;
@@ -876,7 +881,7 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
 
 #pragma mark - 心跳包管理
 ///======================心跳设置开始========================
-/// 启动心跳定时器（5秒一次）
+/// 启动心跳定时器（30秒一次）
 - (void)startHeartbeatTimer
 {
     // 先销毁已有定时器，避免重复
@@ -889,14 +894,14 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     }
     
     // 创建定时器（主队列，避免子线程操作蓝牙）
-    _heartbeatTimer = [NSTimer scheduledTimerWithTimeInterval:15.0
+    _heartbeatTimer = [NSTimer scheduledTimerWithTimeInterval:30.0
                                                       target:self
                                                     selector:@selector(sendHeartData)
                                                     userInfo:nil
                                                      repeats:YES];
     // 加入主运行循环，确保后台也能触发
     [[NSRunLoop mainRunLoop] addTimer:_heartbeatTimer forMode:NSRunLoopCommonModes];
-    WPLog(@"✅ 心跳定时器已启动（5秒/次）");
+    WPLog(@"✅ 心跳定时器已启动（30秒/次）");
 }
 
 /// 停止心跳定时器
