@@ -94,12 +94,12 @@
 //        make.right.equalTo(label.mas_left).offset(-2);
 //    }];
 //    
-//    [self addSubview:self.dImgv];
-//    [self.dImgv mas_makeConstraints:^(MASConstraintMaker *make) {
-//        make.width.height.offset(287);
-//        make.top.equalTo(self.statesLabel.mas_bottom).offset(7);
-//        make.centerX.equalTo(self);
-//    }];
+    [self addSubview:self.dImgv];
+    [self.dImgv mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.width.height.offset(287);
+        make.top.equalTo(self.statesLabel.mas_bottom).offset(7);
+        make.centerX.equalTo(self);
+    }];
     
     UIButton *enterBtn = [[UIButton alloc] initWithFrame:CGRectZero];
     [enterBtn setImage:Image(@"enter") forState:UIControlStateNormal];
