@@ -28,7 +28,7 @@
 #import "WPBluetoothUtil.h"
 #import "WPMQTTClientUtil.h"
 
-@interface CRDeviceInfoVC ()<CRModeScrollViewDelegate, CRModeChoseVCDelegate>
+@interface CRDeviceInfoVC ()<CRModeScrollViewDelegate, CRModeChoseVCDelegate, WPBluetoothUtilDelegate>
 @property(nonatomic, strong)CRDeviceStatesView *statesView;
 @property(nonatomic, strong)CRNoDeviceView *noDeviceView;
 @property(nonatomic, strong)CRDeviceModeView *modeView;
@@ -55,14 +55,6 @@
     [self setSubView];
     [self initWPBluetoothUtil];
     [self initWPWebSocketUtil];
-}
-
-
-- (void)dealloc
-{
-    [[NSNotificationCenter defaultCenter] removeObserver:self];
-    [self.bluetoothUtil stopScan];
-    [self.bluetoothUtil stopConnectDevice];
 }
 
 #pragma mark - Layout SubViews
@@ -200,6 +192,13 @@
 
 
 #pragma mark - Custom Delegate
+
+#pragma -WPBluetoothUtilDelegate
+- (void)wpBluetoothUtilDelegateWithGetDeviceBaseInfoRes:(NSDictionary *)data
+{
+    [self.statesView configViewWithData:data];
+}
+
 //#pragma CRModeScrollViewDelegate
 //
 //- (void)cleanModeScrollView:(CRModeScrollView *)scrollView didSwitchToIndex:(NSInteger)index mode:(NSDictionary *)mode
@@ -223,9 +222,10 @@
 - (void)backClick
 {
     [self.bluetoothUtil stopScan];
-    [self.bluetoothUtil stopConnectDevice];
-    [self.mqttUtil disconnect];
-    [self.navigationController popViewControllerAnimated:YES];
+    WPWeakSelf(self);
+    [self.bluetoothUtil stopConnectDeviceWithRes:^(NSDictionary * _Nonnull result) {
+        [weakself.navigationController popViewControllerAnimated:YES];
+    }];
 }
 
 - (void)alarmClick
@@ -312,15 +312,10 @@
 - (void)initWPBluetoothUtil
 {
     self.bluetoothUtil = [WPBluetoothUtil sharedUtil];
+    self.bluetoothUtil.delegate = self;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [self.bluetoothUtil checkBluetoothWithService:WPCOMMUNICATION_SERVICE deviceSN:self.model.BluetoothSN];
     });
-    
-    WPWeakSelf(self);
-    [[NSNotificationCenter defaultCenter] addObserverForName:kDeviceBaseInfoNotification object:nil queue:[NSOperationQueue mainQueue] usingBlock:^(NSNotification * _Nonnull notification) {
-        NSDictionary *userInfo = notification.userInfo;
-        [weakself.statesView configViewWithData:userInfo];
-    }];
 }
 
 - (void)initWPWebSocketUtil

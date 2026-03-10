@@ -27,16 +27,6 @@
     self.navigationItem.title = [[WPLanguageUtil sharedManager]localizedStringForKey:@"modeChose"];
     [self setSubView];
     [self getData];
-    
-    WPWeakSelf(self);
-    [[NSNotificationCenter defaultCenter] addObserverForName:kDeviceSetModeNotification object:nil queue:[NSOperationQueue mainQueue] usingBlock:^(NSNotification * _Nonnull notification) {
-        WPStrongSelf(self);
-        if (!strongself) return;
-        [strongself.navigationController popViewControllerAnimated:YES];
-        if ([strongself.delegate respondsToSelector:@selector(CRModeChoseVCDelegateSetMode:)]) {
-            [strongself.delegate CRModeChoseVCDelegateSetMode:strongself->_modeData];
-        }
-    }];
 }
 
 - (void)dealloc
@@ -129,7 +119,13 @@
         }
     };
     WPBluetoothUtil *bluetoothUtil = [WPBluetoothUtil sharedUtil];
-    [bluetoothUtil deviceSwitchModeWithData:payload];
+    WPWeakSelf(self);
+    [bluetoothUtil deviceSwitchModeWithData:payload res:^(NSDictionary * _Nonnull result) {
+        if ([weakself.delegate respondsToSelector:@selector(CRModeChoseVCDelegateSetMode:)]) {
+            [weakself.delegate CRModeChoseVCDelegateSetMode:self->_modeData];
+            [weakself.navigationController popViewControllerAnimated:YES];
+        }
+    }];
 }
 
 #pragma mark - Network Requests

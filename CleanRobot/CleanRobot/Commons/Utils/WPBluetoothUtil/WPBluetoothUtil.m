@@ -27,7 +27,7 @@
     WPMethod _method; //当前主动发送的指令的method
     NSString *_deviceSN; //已绑定设备的SN 普通模式 做匹配作用
     NSTimer *_heartbeatTimer; //心跳定时器
-    
+    WPSendDataToDeviceCallBack _resCallBack; //发送指令给设备时的回调
     BOOL _isScanning;
 }
 @property (nonatomic, strong) CBCentralManager *centralManager;
@@ -107,9 +107,8 @@
     self->_isScanning = NO;
     WPLog(@"蓝牙扫描已停止");
 }
-
-#pragma 断开连接设备
-- (void)stopConnectDevice
+#pragma 断开连接
+- (void)disConnnect
 {
     if (self.connectedPeripheral) {
         [self.centralManager cancelPeripheralConnection:self.connectedPeripheral];
@@ -139,58 +138,173 @@
 }
 
 #pragma 断开连接
-- (void)cancelConnectDeviceWithData:(NSDictionary *)data
+- (void)stopConnectDeviceWithRes:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodStopConnect;
-    [self sendToDeviceData:data methods:@"stop_connect"];
+    _resCallBack = result;
+    [self sendToDeviceData:@{@"disconnect": @{}} methods:@"stop_connect"];
 }
 
 #pragma 设备开始清洁
-- (void)deviceStartCleaningWithData:(NSDictionary *)data
+- (void)deviceStartCleaningWithData:(NSDictionary *)data res:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodStartCleaning;
+    _resCallBack = result;
     [self sendToDeviceData:data methods:@"start_cleaning"];
 }
 
 #pragma 设备停止清洁
-- (void)deviceStopCleaning
+- (void)deviceStopCleaningWithRes:(WPSendDataToDeviceCallBack)result
 {
-    _method = WPMethodStopConnect;
+    _method = WPMethodStopCleaning;
+    _resCallBack = result;
     [self sendToDeviceData:@{@"clean_stop": @{}} methods:@"stop_cleaning"];
 }
 
 #pragma 设备清洁模式切换
-- (void)deviceSwitchModeWithData:(NSDictionary *)data
+- (void)deviceSwitchModeWithData:(NSDictionary *)data res:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodSwitchMode;
+    _resCallBack = result;
     [self sendToDeviceData:data methods:@"switch_mode"];
 }
 
 #pragma 获取设备清洁偏好
-- (void)getDeviceCleanPre
+- (void)getDeviceCleanPreWithRes:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodGetCleanPre;
+    _resCallBack = result;
     [self sendToDeviceData:@{@"get_clean_pre": @{}} methods:@"get_clean_pre"];
 }
 
 #pragma 获取/设置设备出水挂岸参数
-- (void)getDeviceCleanParams
+- (void)getDeviceCleanParamsWithRes:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodGetCleanParams;
+    _resCallBack = result;
     [self sendToDeviceData:@{@"clean_params": @{}} methods:@"get_clean_params"];
 }
-- (void)setDeviceCleanParamsWithData:(NSDictionary*)data
+- (void)setDeviceCleanParamsWithData:(NSDictionary*)data res:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodSetCleanParams;
+    _resCallBack = result;
     [self sendToDeviceData:data methods:@"set_clean_params"];
 }
 
 #pragma 获取设备清洁日志
-- (void)getDeviceCleanLog
+- (void)getDeviceCleanLogWithRes:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodSetCleanLog;
+    _resCallBack = result;
     [self sendToDeviceData:@{@"get_clean_log": @{}} methods:@"get_clean_log"];
 }
+
+#pragma 获取设备信息
+- (void)getDeviceDEVWithRes:(WPSendDataToDeviceCallBack)result
+{
+    _method = WPMethodGetDev;
+    _resCallBack = result;
+    [self sendToDeviceData:@{@"DEV": @{}} methods:@"dev"];
+}
+
+#pragma 地图相关
+- (void)getMapWithRes:(WPSendDataToDeviceCallBack)result
+{
+    _method = WPMethodGetMap;
+    _resCallBack = result;
+    [self sendToDeviceData:@{@"get_map": @{}} methods:@"get_map"];
+}
+- (void)getMapListWithRes:(WPSendDataToDeviceCallBack)result
+{
+    _method = WPMethodGetMapList;
+    _resCallBack = result;
+    [self sendToDeviceData:@{@"get_map": @{@"list_maps":@(true)}} methods:@"get_map_list"];
+}
+- (void)switchMapWithData:(NSDictionary*)data res:(WPSendDataToDeviceCallBack)result
+{
+    _method = WPMethodGetMapSwitchMap;
+    _resCallBack = result;
+    [self sendToDeviceData:data methods:@"switch_map"];
+}
+- (void)deleteMapWithData:(NSDictionary *)data res:(WPSendDataToDeviceCallBack)result
+{
+    _method = WPMethodGetMapDeleteMap;
+    _resCallBack = result;
+    [self sendToDeviceData:data methods:@"delete_map"];
+}
+
+#pragma OTA升级
+- (void)otaUpgradeWithData:(NSDictionary*)data res:(WPSendDataToDeviceCallBack)result
+{
+    _method = WPMethodOTAUpgrade;
+    _resCallBack = result;
+    [self sendToDeviceData:data methods:@"ota_upgrade"];
+}
+
+#pragma 耗材滚刷耐久及更换时间获取
+- (void)getRollerBrushWithRes:(WPSendDataToDeviceCallBack)result
+{
+    _method = WPMethodGetRollerBrush;
+    _resCallBack = result;
+    [self sendToDeviceData:@{@"get_roller_brush": @{}} methods:@"get_roller_brush"];
+}
+
+#pragma 耗材滚刷耐久及当前更换时间重置
+- (void)setRollerBrushWithData:(NSDictionary*)data res:(WPSendDataToDeviceCallBack)result
+{
+    _method = WPMethodResetBrush;
+    _resCallBack = result;
+    [self sendToDeviceData:data methods:@"reset_brush"];
+}
+
+#pragma 超细滤网耐久及更换时间获取
+- (void)getUltraFineFilterWithRes:(WPSendDataToDeviceCallBack)result
+{
+    _method = WPMethodGetUltraFineFilter;
+    _resCallBack = result;
+    [self sendToDeviceData:@{@"get_ultra_fine_filter": @{}} methods:@"get_ultra_fine_filter"];
+}
+
+#pragma 超细滤网耐久及当前更换时间重置
+- (void)setUltraFineFilterWithData:(NSDictionary*)data res:(WPSendDataToDeviceCallBack)result
+{
+    _method = WPMethodResetFilter;
+    _resCallBack = result;
+    [self sendToDeviceData:data methods:@"reset_filter"];
+}
+
+#pragma 履带耐久及更换时间获取
+- (void)getCaterpillarTreadWithRes:(WPSendDataToDeviceCallBack)result
+{
+    _method = WPMethodGetCaterpillarTread;
+    _resCallBack = result;
+    [self sendToDeviceData:@{@"get_caterpillar_tread": @{}} methods:@"get_caterpillar_tread"];
+}
+
+#pragma 履带耐久及当前更换时间重置
+- (void)setCaterpillarTreadWithData:(NSDictionary*)data res:(WPSendDataToDeviceCallBack)result
+{
+    _method = WPMethodResetTread;
+    _resCallBack = result;
+    [self sendToDeviceData:data methods:@"reset_tread"];
+}
+
+#pragma 擦拭雷达次数重置
+- (void)setScanWithRes:(WPSendDataToDeviceCallBack)result
+{
+    _method = WPMethodResetScan;
+    _resCallBack = result;
+    [self sendToDeviceData:@{@"reset_scan": @{}} methods:@"reset_scan"];
+}
+
+#pragma 擦拭摄像头次数重置
+- (void)setCameraWithRes:(WPSendDataToDeviceCallBack)result
+{
+    _method = WPMethodResetCamera;
+    _resCallBack = result;
+    [self sendToDeviceData:@{@"reset_camera": @{}} methods:@"reset_camera"];
+}
+
 
 #pragma 写入数据给外设
 - (void)writeData:(NSData *)data toCharacteristic:(CBCharacteristic *)characteristic
@@ -447,7 +561,9 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
             NSDictionary *infoRes = [self parseDeviceStatusFromHexString: hexStr];
             if (infoRes) {
                 WPLog(@"✅ 普通模式基本信息提取的有效JSON：%@", infoRes);
-                [[NSNotificationCenter defaultCenter] postNotificationName:kDeviceBaseInfoNotification object:self userInfo:infoRes];
+                if ([self.delegate respondsToSelector:@selector(wpBluetoothUtilDelegateWithGetDeviceBaseInfoRes:)]) {
+                    [self.delegate wpBluetoothUtilDelegateWithGetDeviceBaseInfoRes:infoRes];
+                }
             }
         }else{
             NSData *validJsonData = [self extractValidJsonDataFromRawData:receivedData];
@@ -464,8 +580,18 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
             WPLog(@"✅ 普通模式切换模式提取的有效JSON：%@", modeRes);
             if (modeRes) {
                 if ([modeRes[@"code"] isEqual:@(0)]) {
-                    [[NSNotificationCenter defaultCenter] postNotificationName:kDeviceSetModeNotification object:self userInfo:modeRes];
+                    if (_method == WPMethodStopConnect) {
+                        [self disConnnect];
+                    }
+                    if (_resCallBack) {
+                        _resCallBack(modeRes);
+                        _resCallBack = nil;
+                    }
+                }else{
+                    [MBProgressHUD showTips: [[WPLanguageUtil sharedManager]localizedStringForKey:@"requestFailed"]];
                 }
+            }else{
+                [MBProgressHUD showTips: [[WPLanguageUtil sharedManager]localizedStringForKey:@"requestFailed"]];
             }
         }
     }
@@ -925,21 +1051,5 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
 
     return dict;
 }
-
-//- (NSString *)hexStringFromData:(NSData *)data
-//{
-//    if (!data) {
-//        return @"(null)";
-//    }
-//
-//    NSMutableString *hexString = [NSMutableString stringWithCapacity:data.length * 2];
-//    const unsigned char *bytes = data.bytes;
-//
-//    for (NSUInteger i = 0; i < data.length; i++) {
-//        [hexString appendFormat:@"%02X ", bytes[i]];
-//    }
-//
-//    return [hexString stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
-//}
 
 @end

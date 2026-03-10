@@ -30,25 +30,12 @@
     [super viewDidLoad];
     [self setSubView];
     self.isNavBarHidden = YES;
-    
-    WPWeakSelf(self);
-    [[NSNotificationCenter defaultCenter] addObserverForName:kDeviceBaseInfoNotification object:nil queue:[NSOperationQueue mainQueue] usingBlock:^(NSNotification * _Nonnull notification) {
-        NSDictionary *userInfo = notification.userInfo;
-        WPStrongSelf(self);
-        if (!strongself) return;
-        [strongself.devicesView configViewWithDeviceData:userInfo];
-    }];
 }
 
 - (void)viewWillAppear:(BOOL)animated
 {
     [super viewWillAppear: animated];
     [self getData];
-}
-
--(void)dealloc
-{
-    [[NSNotificationCenter defaultCenter] removeObserver:self];
 }
 
 #pragma mark - Layout SubViews
