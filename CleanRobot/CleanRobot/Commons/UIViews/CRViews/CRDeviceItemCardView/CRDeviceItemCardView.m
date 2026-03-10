@@ -57,7 +57,8 @@
     
     [self.nameLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.top.equalTo(self).offset(24);
-        make.width.offset(180);
+        make.right.equalTo(self).offset(-24);
+//        make.width.offset(180);
     }];
     
     [self.statesLabel mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -66,40 +67,39 @@
         make.height.offset(18);
     }];
     
-    UIView *rView = [[UIView alloc] initWithFrame:CGRectZero];
-    [self addSubview:rView];
-    [rView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.right.equalTo(self).inset(24);
-//        make.width.offset(100);
-        make.height.offset(45);
-    }];
-    
-    UILabel *label = [CRCommonViews createDescLabelWithText:@"%" textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize12)];
-    [rView addSubview:label];
-    [label mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.offset(12);
-        make.right.bottom.equalTo(rView);
-    }];
-    [rView addSubview:self.pImgv];
-    [self.pImgv mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.height.offset(24);
-        make.left.bottom.equalTo(rView);
-    }];
-    
-    [rView addSubview:self.powerLabel];
-    [self.powerLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.height.offset(35);
-        make.bottom.equalTo(rView);
-        make.left.equalTo(self.pImgv.mas_right).offset(2);
-        make.right.equalTo(label.mas_left).offset(-2);
-    }];
-    
-    [self addSubview:self.dImgv];
-    [self.dImgv mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.height.offset(287);
-        make.top.equalTo(self.statesLabel.mas_bottom).offset(7);
-        make.centerX.equalTo(self);
-    }];
+//    UIView *rView = [[UIView alloc] initWithFrame:CGRectZero];
+//    [self addSubview:rView];
+//    [rView mas_makeConstraints:^(MASConstraintMaker *make) {
+//        make.top.right.equalTo(self).inset(24);
+//        make.height.offset(45);
+//    }];
+//    
+//    UILabel *label = [CRCommonViews createDescLabelWithText:@"%" textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize12)];
+//    [rView addSubview:label];
+//    [label mas_makeConstraints:^(MASConstraintMaker *make) {
+//        make.width.offset(12);
+//        make.right.bottom.equalTo(rView);
+//    }];
+//    [rView addSubview:self.pImgv];
+//    [self.pImgv mas_makeConstraints:^(MASConstraintMaker *make) {
+//        make.width.height.offset(24);
+//        make.left.bottom.equalTo(rView);
+//    }];
+//    
+//    [rView addSubview:self.powerLabel];
+//    [self.powerLabel mas_makeConstraints:^(MASConstraintMaker *make) {
+//        make.height.offset(35);
+//        make.bottom.equalTo(rView);
+//        make.left.equalTo(self.pImgv.mas_right).offset(2);
+//        make.right.equalTo(label.mas_left).offset(-2);
+//    }];
+//    
+//    [self addSubview:self.dImgv];
+//    [self.dImgv mas_makeConstraints:^(MASConstraintMaker *make) {
+//        make.width.height.offset(287);
+//        make.top.equalTo(self.statesLabel.mas_bottom).offset(7);
+//        make.centerX.equalTo(self);
+//    }];
     
     UIButton *enterBtn = [[UIButton alloc] initWithFrame:CGRectZero];
     [enterBtn setImage:Image(@"enter") forState:UIControlStateNormal];
