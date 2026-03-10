@@ -336,16 +336,8 @@
 - (void)initWPWebSocketUtil
 {
     self.mqttUtil = [WPMQTTClientUtil sharedClient];
-    // 核心配置
-    self.mqttUtil.clientId = @"AAAA0004";
-    self.mqttUtil.host = @"124.71.207.93";
-    self.mqttUtil.port = 9603;
-    self.mqttUtil.webSocketPath = @"/mqtt";
-    self.mqttUtil.deviceNo = @"10000052";
-    self.mqttUtil.userNo = @"AAAA0004";
-    self.mqttUtil.region = @"cn";
+    self.mqttUtil.deviceNo = self.model.BluetoothDid;
     
-    // 回调
     self.mqttUtil.onStateChanged = ^(WPOCMQTTConnectState state) {
         WPLog(@"状态：%ld", state);
     };

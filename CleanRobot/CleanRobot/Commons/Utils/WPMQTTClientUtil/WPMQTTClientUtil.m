@@ -28,6 +28,14 @@
         // 初始化 Swift 核心类
         self.swiftManager = [CocoaMQTTManager shared];
         
+        NSString *userCode = WPGetUserDefaults(WP_UserCode);
+        // 核心配置
+        self.clientId = userCode;
+        self.host = @"124.71.207.93";
+        self.port = 9603;
+        self.webSocketPath = @"/mqtt";
+        self.userNo = userCode;
+        self.region = @"cn";
         // 绑定回调
         __weak typeof(self) weakSelf = self;
         self.swiftManager.onStateChanged = ^(WPMQTTConnectState state) {

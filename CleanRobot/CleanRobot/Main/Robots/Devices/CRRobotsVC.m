@@ -14,7 +14,7 @@
 #import "WPBluetoothUtil.h"
 #import "CRUserApiManager.h"
 #import "CRDeviceItemModel.h"
-
+#import "CRUserInfoModel.h"
 @interface CRRobotsVC ()<CRDevicesEmptyViewDelegate,CRDevicesViewDelegate>
 @property(nonatomic, strong)CRDevicesEmptyView *devicesEmptyView;
 @property(nonatomic, strong)CRDevicesView *devicesView;
@@ -28,6 +28,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
+    [self getUserData];
     [self setSubView];
     self.isNavBarHidden = YES;
 }
@@ -123,6 +124,16 @@
 }
 
 #pragma mark - Network Requests
+- (void)getUserData
+{
+    [CRUserApiManager doGetMartUserInfoWithResult:^(NSDictionary * _Nonnull data, NSString * _Nonnull resultCode) {
+        if ([resultCode isEqualToString:@"1"]) {
+            CRUserInfoModel *userInfoModel = [CRUserInfoModel mj_objectWithKeyValues:data];
+            WPSetUserDefaults(userInfoModel.UserCode, WP_UserCode);
+        }
+    }];
+}
+
 - (void)getData
 {
     [CRUserApiManager doGetGetBindListByMartUserIDResult:^(NSArray * _Nonnull data, NSString * _Nonnull resultCode) {
