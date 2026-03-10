@@ -508,14 +508,6 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     } else {
         WPLog(@"✅ 写入数据成功，特征值：%@", characteristic.UUID);
         [self.connectedPeripheral readValueForCharacteristic:self.readCharacteristic];
-        
-        if (_method == WPMethodStopConnect) {
-            [self disConnnect];
-        }
-        if (_resCallBack) {
-            _resCallBack(@{});
-            _resCallBack = nil;
-        }
     }
 }
 
@@ -956,9 +948,17 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     NSData *pduData = [WPParseDataUtil packTransPduForRequestWithJson:[[NSString alloc] initWithData:paramsData encoding:NSUTF8StringEncoding]
                                                               opcode:0x84
                                                      identification:0x01];
-    WPLog(@"✅ 发送Pdu数据：%@", pduData);
+    WPLog(@"✅ 发送指令为%@的Pdu数据：%@", methods, pduData);
     [self writeData:pduData toCharacteristic:self.writeCharacteristic];
-    WPLog(@"✅ 发送数据包已发送，长度：%lu字节", (unsigned long)pduData.length);
+    WPLog(@"✅ 发送指令为%@数据包已发送，长度：%lu字节", methods, (unsigned long)pduData.length);
+    
+    if (_method == WPMethodStopConnect) {
+        [self disConnnect];
+    }
+    if (_resCallBack) {
+        _resCallBack(@{});
+        _resCallBack = nil;
+    }
 }
 
 

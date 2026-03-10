@@ -10,6 +10,5 @@
 @interface CRConnectProgressVC : WPBaseViewController
 @property(nonatomic, copy)NSDictionary *device;
 @property(nonatomic, copy)NSString *wifiSSID;
-@property(nonatomic, copy)NSString *wifiBSSID;
 @property(nonatomic, copy)NSString *wifiPwd;
 @end

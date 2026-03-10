@@ -29,6 +29,9 @@
 #import "WPMQTTClientUtil.h"
 
 @interface CRDeviceInfoVC ()<CRModeScrollViewDelegate, CRModeChoseVCDelegate, WPBluetoothUtilDelegate>
+{
+    bool _isConnetSuccess;
+}
 @property(nonatomic, strong)CRDeviceStatesView *statesView;
 @property(nonatomic, strong)CRNoDeviceView *noDeviceView;
 @property(nonatomic, strong)CRDeviceModeView *modeView;
@@ -51,6 +54,7 @@
     [super viewDidLoad];
     self.navigationItem.title = self.model.DeviceName;
     self.isPopGestureEnabled = NO;
+    _isConnetSuccess = NO;
     [self setNav];
     [self setSubView];
     [self initWPBluetoothUtil];
@@ -194,6 +198,12 @@
 #pragma mark - Custom Delegate
 
 #pragma -WPBluetoothUtilDelegate
+
+- (void)wpBluetoothUtilDelegateWithConnectDeviceSuccess:(BOOL)isSuccess
+{
+    _isConnetSuccess = isSuccess;
+}
+
 - (void)wpBluetoothUtilDelegateWithGetDeviceBaseInfoRes:(NSDictionary *)data
 {
     [self.statesView configViewWithData:data];
@@ -222,10 +232,15 @@
 - (void)backClick
 {
     [self.bluetoothUtil stopScan];
-    WPWeakSelf(self);
-    [self.bluetoothUtil stopConnectDeviceWithRes:^(NSDictionary * _Nonnull result) {
-        [weakself.navigationController popViewControllerAnimated:YES];
-    }];
+    if (_isConnetSuccess) {
+        WPWeakSelf(self);
+        [self.bluetoothUtil stopConnectDeviceWithRes:^(NSDictionary * _Nonnull result) {
+            [weakself.navigationController popViewControllerAnimated:YES];
+        }];
+    }else{
+        [self.navigationController popViewControllerAnimated:YES];
+    }
+    
 }
 
 - (void)alarmClick

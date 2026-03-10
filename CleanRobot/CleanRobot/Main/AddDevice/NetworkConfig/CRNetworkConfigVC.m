@@ -126,7 +126,6 @@
     CRConnectProgressVC *vc = [CRConnectProgressVC new];
     vc.device = self.device;
     vc.wifiSSID = _wifiName;
-    vc.wifiBSSID = _wifiMac;
     vc.wifiPwd = _wifiPwd;
     [self.navigationController pushViewController:vc animated:YES];
 }
