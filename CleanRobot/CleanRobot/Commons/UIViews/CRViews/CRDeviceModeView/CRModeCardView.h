@@ -13,12 +13,23 @@ typedef NS_ENUM(NSInteger, WPCleanModeType) {
     WPCleanModeTypeDeep = 3
 };
 
+// 卡片切换代理协议
+@protocol CRModeCardViewDelegate <NSObject>
+@optional
+/// 卡片切换完成回调
+/// @param index 切换后的卡片索引
+/// @param mode 切换后的卡片数据模型
+- (void)startModeDidSwitchToIndex:(NSInteger)index mode:(NSDictionary *)mode;
+
+/// 卡片内的清洁模式切换回调
+/// @param index 发生切换的卡片索引
+/// @param mode 切换后的清洁模式
+- (void)cleanModeDidChangeModeAtCardIndex:(NSInteger)index mode:(NSInteger)mode;
+@end
+
 @interface CRModeCardView : UIView
-@property (nonatomic, assign, readonly) WPCleanModeType currentMode;
+@property (nonatomic, weak) id<CRModeCardViewDelegate> delegate; // 代理对象
+@property (nonatomic, assign) WPCleanModeType currentMode;
 @property (nonatomic, copy) void (^modeChangedBlock)(WPCleanModeType mode);
-
-- (void)configureWithData:(NSDictionary *)mode;
-- (void)updateSizeWithScale:(CGFloat)scale;
-- (void)setCurrentMode:(WPCleanModeType)mode animated:(BOOL)animated;
-
+- (instancetype)initWithFrame:(CGRect)frame modeModels:(NSArray<NSDictionary *> *)modes;
 @end

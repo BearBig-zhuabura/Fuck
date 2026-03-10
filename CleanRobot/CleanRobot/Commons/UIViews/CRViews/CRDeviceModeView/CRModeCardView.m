@@ -6,25 +6,24 @@
 //
 
 #import "CRModeCardView.h"
+#import "CRModeCardCCell.h"
+#import "CRModeCardFlowLayout.h"
+@interface CRModeCardView()<UICollectionViewDataSource, UICollectionViewDelegate, CAAnimationDelegate>
+@property (nonatomic, strong) UICollectionView *collectionView;
+@property (nonatomic, copy) NSArray<NSDictionary *> *modeModels;
+@property (nonatomic, assign) NSInteger selectedIndex;
 
-@interface CRModeCardView()
-@property (nonatomic, strong) UIImageView *iconImageView;
-@property (nonatomic, strong) UIImageView *simplifiedIconView;
-@property (nonatomic, strong) UILabel *titleLabel;
-@property (nonatomic, strong) UIButton *modeButton;
-@property (nonatomic, assign) WPCleanModeType currentMode;
-@property (nonatomic, assign) BOOL isSimplifiedMode;
 @end
 
 @implementation CRModeCardView
 
 #pragma mark - Life Cycle
 
-- (instancetype)initWithFrame:(CGRect)frame
+- (instancetype)initWithFrame:(CGRect)frame modeModels:(NSArray<NSDictionary *> *)modes
 {
     if (self = [super initWithFrame:frame]) {
+        self.modeModels = modes;
         [self layoutCustomViews];
-        self.currentMode = WPCleanModeTypeNormal;
     }
     return self;
 }
@@ -33,179 +32,140 @@
 #pragma mark - Layout SubViews
 - (void)layoutCustomViews
 {
-    self.backgroundColor = [UIColor whiteColor];
-    self.layer.cornerRadius = 16.0f;
-    self.layer.shadowRadius = 8.0f;
-    self.layer.shadowOpacity = 0.2f;
-    self.layer.shadowOffset = CGSizeMake(0, 4);
-    self.layer.shadowColor = [UIColor lightGrayColor].CGColor;
+    // 初始化自定义布局
+    CRModeCardFlowLayout *layout = [[CRModeCardFlowLayout alloc] init];
+    layout.scrollDirection = UICollectionViewScrollDirectionHorizontal;
+    layout.sectionInset = UIEdgeInsetsMake(0, 214, 0, 214);
+    layout.minimumLineSpacing = -40;
+    layout.itemSize = CGSizeMake(107, 130);
     
-    // 简化模式图标
-    _simplifiedIconView = [[UIImageView alloc] init];
-    _simplifiedIconView.contentMode = UIViewContentModeScaleAspectFit;
-    _simplifiedIconView.hidden = YES;
-    [self addSubview:_simplifiedIconView];
+    // CollectionView 尺寸计算
+    CGFloat xPadding = 0;
+    CGFloat collectionW = Screen_W - xPadding * 2;
+    CGFloat collectionH = 140;
+    CGFloat collectionY = 275;
     
-    // 完整内容区域
-    _iconImageView = [[UIImageView alloc] init];
-    _iconImageView.contentMode = UIViewContentModeScaleAspectFit;
-    [self addSubview:_iconImageView];
+    self.collectionView = [[UICollectionView alloc] initWithFrame:CGRectMake(xPadding, collectionY, collectionW, collectionH) collectionViewLayout:layout];
+    self.collectionView.backgroundColor = [UIColor clearColor];
+    self.collectionView.showsHorizontalScrollIndicator = NO;
+    self.collectionView.delegate = self;
+    self.collectionView.dataSource = self;
+    [self.collectionView registerClass:[CRModeCardCCell class] forCellWithReuseIdentifier:@"CRModeCardCCell"];
     
-    _titleLabel = [[UILabel alloc] init];
-    _titleLabel.font = [UIFont systemFontOfSize:14 weight:UIFontWeightMedium];
-    _titleLabel.textColor = [UIColor blackColor];
-    _titleLabel.textAlignment = NSTextAlignmentCenter;
-    [self addSubview:_titleLabel];
+    [self addSubview:self.collectionView];
     
-    // 单个清洁强度按钮
-    _modeButton = [UIButton buttonWithType:UIButtonTypeSystem];
-    _modeButton.layer.cornerRadius = 8.0f;
-    _modeButton.titleLabel.font = [UIFont systemFontOfSize:12];
-    [_modeButton setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
-    [_modeButton addTarget:self action:@selector(modeButtonTapped:) forControlEvents:UIControlEventTouchUpInside];
-    [self updateModeButtonUI];
-    [self addSubview:_modeButton];
-
-// 简化图标
-    [_simplifiedIconView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.center.equalTo(self);
-        make.width.height.equalTo(@30);
-    }];
-    
-    // 完整内容
-    [_iconImageView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(self.mas_top).offset(16);
-        make.centerX.equalTo(self);
-        make.width.height.equalTo(@30);
-    }];
-    
-    [_titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(_iconImageView.mas_bottom).offset(8);
-        make.centerX.equalTo(self);
-        make.leading.trailing.equalTo(self).inset(8);
-    }];
-    
-    [_modeButton mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.bottom.equalTo(self.mas_bottom).offset(-16);
-        make.leading.trailing.equalTo(self).inset(16);
-        make.height.equalTo(@30);
-    }];
-}
-
-- (void)updateModeButtonUI {
-    NSString *title;
-    UIColor *color;
-    
-    switch (self.currentMode) {
-        case WPCleanModeTypeNormal:
-            title = @"NORMAL";
-            color = [UIColor lightGrayColor];
-            break;
-        case WPCleanModeTypeEco:
-            title = @"ECO";
-            color = [UIColor systemGreenColor];
-            break;
-        case WPCleanModeTypeDeep:
-            title = @"DEEP";
-            color = [UIColor systemOrangeColor];
-            break;
+    // models数量小于2时禁用滚动
+    if (self.modeModels.count < 2) {
+        self.collectionView.scrollEnabled = NO;
+    } else {
+        self.collectionView.scrollEnabled = YES;
     }
     
-    [_modeButton setTitle:title forState:UIControlStateNormal];
-    _modeButton.backgroundColor = color;
-    self.layer.shadowColor = color.CGColor;
+    // 默认选中索引
+    self.selectedIndex = 2;
+    [self scrollToItemWithAnimation:YES index:self.selectedIndex];
 }
+
 
 
 #pragma mark - System Delegate
+- (NSInteger)collectionView:(UICollectionView *)collectionView numberOfItemsInSection:(NSInteger)section {
+    return self.modeModels.count;
+}
 
+- (UICollectionViewCell *)collectionView:(UICollectionView *)collectionView cellForItemAtIndexPath:(NSIndexPath *)indexPath {
+    CRModeCardCCell *cell = [collectionView dequeueReusableCellWithReuseIdentifier:@"CRModeCardCCell" forIndexPath:indexPath];
+    
+    return cell;
+}
 
+- (CGSize)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout*)collectionViewLayout sizeForItemAtIndexPath:(NSIndexPath *)indexPath
+{
+    return [CRModeCardCCell cellSize];
+}
+
+#pragma mark - UICollectionViewDelegate
+- (void)collectionView:(UICollectionView *)collectionView didSelectItemAtIndexPath:(NSIndexPath *)indexPath {
+    NSInteger index = indexPath.row;
+    
+    // 计算CollectionView中心位置对应的cell索引
+    CGPoint pointInView = [self convertPoint:collectionView.center toView:collectionView];
+    NSIndexPath *centerIndexPath = [collectionView indexPathForItemAtPoint:pointInView];
+    NSInteger centerIndex = centerIndexPath ? centerIndexPath.row : 0;
+    WPLog(@"cnterIndex: %ld", centerIndex);
+    
+    if (index == centerIndex) {
+        // 点击中间cell：切换图片+添加翻页动画
+        CRModeCardCCell *cell = (CRModeCardCCell *)[collectionView cellForItemAtIndexPath:indexPath];
+        // 更新选中索引+触发回调
+        self.selectedIndex = index;
+    } else {
+        // 点击侧边cell：滚动到中间
+        [self scrollToItemWithAnimation:YES index:index];
+        WPLog(@"点击下标：%ld", index);
+    }
+}
+
+#pragma mark - UIScrollViewDelegate
+- (void)scrollViewDidEndDecelerating:(UIScrollView *)scrollView {
+    CGPoint pointInView = [self convertPoint:self.collectionView.center toView:self.collectionView];
+    NSIndexPath *indexPath = [self.collectionView indexPathForItemAtPoint:pointInView];
+    NSInteger index = indexPath ? indexPath.row : 0;
+    NSLog(@"滚动至下标：%ld", index);
+}
+
+- (void)scrollViewDidScroll:(UIScrollView *)scrollView {
+    CGPoint pointInView = [self convertPoint:self.collectionView.center toView:self.collectionView];
+    NSIndexPath *centerIndexPath = [self.collectionView indexPathForItemAtPoint:pointInView];
+    NSInteger index = centerIndexPath ? centerIndexPath.row : 0;
+    
+    // 调整cell层级（bringSubviewToFront）
+    NSArray *offsetIndexs = @[@(index-2), @(index+2), @(index-1), @(index+1), @(index)];
+    for (NSNumber *offsetNum in offsetIndexs) {
+        NSInteger offsetIndex = [offsetNum integerValue];
+        if (offsetIndex >= 0 && offsetIndex < self.modeModels.count) {
+            NSIndexPath *offsetIndexPath = [NSIndexPath indexPathForItem:offsetIndex inSection:0];
+            UICollectionViewCell *cell = [self.collectionView cellForItemAtIndexPath:offsetIndexPath];
+            if (cell) {
+                [self.collectionView bringSubviewToFront:cell];
+            }
+        }
+    }
+}
 #pragma mark - Custom Delegate
 
 
 #pragma mark - Event Response
-- (void)modeButtonTapped:(UIButton *)sender
-{
-    // 循环切换模式
-    WPCleanModeType nextMode = (self.currentMode + 1) % 3;
-    [self setCurrentMode:nextMode animated:YES];
-    
-    if (self.modeChangedBlock) {
-        self.modeChangedBlock(nextMode);
-    }
-}
+
 
 #pragma mark - Network Requests
 
 
 #pragma mark - Public Methods
-- (void)configureWithData:(NSDictionary *)mode
-{
-    self.titleLabel.text = mode[@"title"];
-    self.iconImageView.image = Image(mode[@"icon"]);
-    self.simplifiedIconView.image = Image(mode[@"icon"]);
-}
-
-
-- (void)setCurrentMode:(WPCleanModeType)currentMode animated:(BOOL)animated
-{
-    _currentMode = currentMode;
-        
-    if (animated) {
-        [UIView animateWithDuration:0.3 animations:^{
-            [self updateModeButtonUI];
-        }];
-    } else {
-        [self updateModeButtonUI];
-    }
-}
-
-- (void)updateSizeWithScale:(CGFloat)scale
-{
-    // 基准尺寸140，根据scale计算当前尺寸
-    CGFloat targetWidth = 140 * scale;
-    CGFloat targetHeight = 140 * scale;
-    
-    // 修复：避免尺寸为0或负数
-    targetWidth = MAX(targetWidth, 1);
-    targetHeight = MAX(targetHeight, 1);
-    
-    // 更新frame（使用bounds避免位置偏移）
-    self.bounds = CGRectMake(0, 0, targetWidth, targetHeight);
-    self.layer.cornerRadius = 16 * scale;
-    
-    // 切换简化/完整模式
-    BOOL shouldSimplify = scale < 0.8;
-    if (shouldSimplify != self.isSimplifiedMode) {
-        self.isSimplifiedMode = shouldSimplify;
-        self.simplifiedIconView.hidden = !shouldSimplify;
-        self.iconImageView.hidden = shouldSimplify;
-        self.titleLabel.hidden = shouldSimplify;
-        self.modeButton.hidden = shouldSimplify;
-    }
-    
-    // 更新阴影强度
-    self.layer.shadowOpacity = shouldSimplify ? 0.1 : 0.2;
-}
 
 
 #pragma mark - Private Methods
-- (UIButton *)createModeButtonWithTitle:(NSString *)title color:(UIColor *)color tag:(NSInteger)tag {
-    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
-    [button setTitle:title forState:UIControlStateNormal];
-    [button setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
-    button.backgroundColor = color;
-    button.layer.cornerRadius = 8.0f;
-    button.tag = tag;
-    [button addTarget:self action:@selector(modeButtonTapped:) forControlEvents:UIControlEventTouchUpInside];
-    return button;
+- (void)scrollToItemWithAnimation:(BOOL)animation index:(NSInteger)index
+{
+    // 边界保护
+    NSInteger targetIndex = (index < self.modeModels.count) ? index : 0;
+    NSIndexPath *indexPath = [NSIndexPath indexPathForItem:targetIndex inSection:0];
+    [self.collectionView scrollToItemAtIndexPath:indexPath atScrollPosition:UICollectionViewScrollPositionCenteredHorizontally animated:animation];
+    
+    [self.collectionView reloadData];
 }
 
 #pragma mark - Setters
 
 
 #pragma mark - Getters
-
+- (NSArray*)modeModels
+{
+    if (!_modeModels) {
+        _modeModels = [NSArray array];
+    }
+    return _modeModels;
+}
 
 
 @end

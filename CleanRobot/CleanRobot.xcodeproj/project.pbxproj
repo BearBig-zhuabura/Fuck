@@ -1,436 +1,449 @@
 // !$*UTF8*$!
 {
-    archiveVersion = 1;
-    classes = {
-    };
-    objectVersion = 77;
-    objects = {
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 90;
+	objects = {
 
 /* Begin PBXBuildFile section */
-        766B86D3C88E0973C71565B4 /* libPods-CleanRobot.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F4D63D819D9E6597DA64DE11 /* libPods-CleanRobot.a */; };
+		766B86D3C88E0973C71565B4 /* libPods-CleanRobot.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F4D63D819D9E6597DA64DE11 /* libPods-CleanRobot.a */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-        1397EE4C4B14A2A38FD78685 /* Pods-CleanRobot.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CleanRobot.release.xcconfig"; path = "Target Support Files/Pods-CleanRobot/Pods-CleanRobot.release.xcconfig"; sourceTree = "<group>"; };
-        5B22D596CF752CBD07237F64 /* Pods-CleanRobot.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CleanRobot.debug.xcconfig"; path = "Target Support Files/Pods-CleanRobot/Pods-CleanRobot.debug.xcconfig"; sourceTree = "<group>"; };
-        EB349A1A2F138FFB00316240 /* CleanRobot.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CleanRobot.app; sourceTree = BUILT_PRODUCTS_DIR; };
-        F4D63D819D9E6597DA64DE11 /* libPods-CleanRobot.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-CleanRobot.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		1397EE4C4B14A2A38FD78685 /* Pods-CleanRobot.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CleanRobot.release.xcconfig"; path = "Target Support Files/Pods-CleanRobot/Pods-CleanRobot.release.xcconfig"; sourceTree = "<group>"; };
+		5B22D596CF752CBD07237F64 /* Pods-CleanRobot.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CleanRobot.debug.xcconfig"; path = "Target Support Files/Pods-CleanRobot/Pods-CleanRobot.debug.xcconfig"; sourceTree = "<group>"; };
+		EB349A1A2F138FFB00316240 /* CleanRobot.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CleanRobot.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F4D63D819D9E6597DA64DE11 /* libPods-CleanRobot.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-CleanRobot.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-        EB5BB1602F34C2A5001BF800 /* Exceptions for "CleanRobot" folder in "CleanRobot" target */ = {
-            isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-            membershipExceptions = (
-                SystemFiles/Info.plist,
-            );
-            target = EB349A192F138FFB00316240 /* CleanRobot */;
-        };
+		EB5BB1602F34C2A5001BF800 /* Exceptions for "CleanRobot" folder in "CleanRobot" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				SystemFiles/Info.plist,
+			);
+			target = EB349A192F138FFB00316240 /* CleanRobot */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-        EB349A1C2F138FFB00316240 /* CleanRobot */ = {
-            isa = PBXFileSystemSynchronizedRootGroup;
-            exceptions = (
-                EB5BB1602F34C2A5001BF800 /* Exceptions for "CleanRobot" folder in "CleanRobot" target */,
-            );
-            path = CleanRobot;
-            sourceTree = "<group>";
-        };
+		EB349A1C2F138FFB00316240 /* CleanRobot */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				EB5BB1602F34C2A5001BF800 /* Exceptions for "CleanRobot" folder in "CleanRobot" target */,
+			);
+			path = CleanRobot;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-        EB349A172F138FFB00316240 /* Frameworks */ = {
-            isa = PBXFrameworksBuildPhase;
-            files = (
-                766B86D3C88E0973C71565B4 /* libPods-CleanRobot.a in Frameworks */,
-            );
-        };
+		EB349A172F138FFB00316240 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				766B86D3C88E0973C71565B4 /* libPods-CleanRobot.a in Frameworks */,
+			);
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-        2D8E42B0E286FAF7A05B4DF0 /* Pods */ = {
-            isa = PBXGroup;
-            children = (
-                5B22D596CF752CBD07237F64 /* Pods-CleanRobot.debug.xcconfig */,
-                1397EE4C4B14A2A38FD78685 /* Pods-CleanRobot.release.xcconfig */,
-            );
-            path = Pods;
-            sourceTree = "<group>";
-        };
-        AAA5489C0ADFB0F2B2D0C389 /* Frameworks */ = {
-            isa = PBXGroup;
-            children = (
-                F4D63D819D9E6597DA64DE11 /* libPods-CleanRobot.a */,
-            );
-            name = Frameworks;
-            sourceTree = "<group>";
-        };
-        EB349A112F138FFB00316240 = {
-            isa = PBXGroup;
-            children = (
-                EB349A1C2F138FFB00316240 /* CleanRobot */,
-                EB349A1B2F138FFB00316240 /* Products */,
-                2D8E42B0E286FAF7A05B4DF0 /* Pods */,
-                AAA5489C0ADFB0F2B2D0C389 /* Frameworks */,
-            );
-            sourceTree = "<group>";
-        };
-        EB349A1B2F138FFB00316240 /* Products */ = {
-            isa = PBXGroup;
-            children = (
-                EB349A1A2F138FFB00316240 /* CleanRobot.app */,
-            );
-            name = Products;
-            sourceTree = "<group>";
-        };
+		2D8E42B0E286FAF7A05B4DF0 /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				5B22D596CF752CBD07237F64 /* Pods-CleanRobot.debug.xcconfig */,
+				1397EE4C4B14A2A38FD78685 /* Pods-CleanRobot.release.xcconfig */,
+			);
+			path = Pods;
+			sourceTree = "<group>";
+		};
+		AAA5489C0ADFB0F2B2D0C389 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				F4D63D819D9E6597DA64DE11 /* libPods-CleanRobot.a */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		EB349A112F138FFB00316240 = {
+			isa = PBXGroup;
+			children = (
+				EB349A1C2F138FFB00316240 /* CleanRobot */,
+				EB349A1B2F138FFB00316240 /* Products */,
+				2D8E42B0E286FAF7A05B4DF0 /* Pods */,
+				AAA5489C0ADFB0F2B2D0C389 /* Frameworks */,
+			);
+			sourceTree = "<group>";
+		};
+		EB349A1B2F138FFB00316240 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				EB349A1A2F138FFB00316240 /* CleanRobot.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-        EB349A192F138FFB00316240 /* CleanRobot */ = {
-            isa = PBXNativeTarget;
-            buildConfigurationList = EB349A322F138FFC00316240 /* Build configuration list for PBXNativeTarget "CleanRobot" */;
-            buildPhases = (
-                2AB8AEA55AC7BFA77D275173 /* [CP] Check Pods Manifest.lock */,
-                EB349A162F138FFB00316240 /* Sources */,
-                EB349A172F138FFB00316240 /* Frameworks */,
-                EB349A182F138FFB00316240 /* Resources */,
-                65D9C8FA5C2709A73DFE5E5F /* [CP] Copy Pods Resources */,
-            );
-            buildRules = (
-            );
-            fileSystemSynchronizedGroups = (
-                EB349A1C2F138FFB00316240 /* CleanRobot */,
-            );
-            name = CleanRobot;
-            productName = CleanRobot;
-            productReference = EB349A1A2F138FFB00316240 /* CleanRobot.app */;
-            productType = "com.apple.product-type.application";
-        };
+		EB349A192F138FFB00316240 /* CleanRobot */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EB349A322F138FFC00316240 /* Build configuration list for PBXNativeTarget "CleanRobot" */;
+			buildPhases = (
+				2AB8AEA55AC7BFA77D275173 /* [CP] Check Pods Manifest.lock */,
+				EB349A162F138FFB00316240 /* Sources */,
+				EB349A172F138FFB00316240 /* Frameworks */,
+				EB349A182F138FFB00316240 /* Resources */,
+				65D9C8FA5C2709A73DFE5E5F /* [CP] Copy Pods Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				EB349A1C2F138FFB00316240 /* CleanRobot */,
+			);
+			name = CleanRobot;
+			productName = CleanRobot;
+			productReference = EB349A1A2F138FFB00316240 /* CleanRobot.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-        EB349A122F138FFB00316240 /* Project object */ = {
-            isa = PBXProject;
-            attributes = {
-                BuildIndependentTargetsInParallel = 1;
-                CLASSPREFIX = CR;
-                LastUpgradeCheck = 2620;
-                ORGANIZATIONNAME = "";
-                TargetAttributes = {
-                    EB349A192F138FFB00316240 = {
-                        CreatedOnToolsVersion = 26.2;
-                        LastSwiftMigration = 2620;
-                    };
-                };
-            };
-            buildConfigurationList = EB349A152F138FFB00316240 /* Build configuration list for PBXProject "CleanRobot" */;
-            developmentRegion = en;
-            hasScannedForEncodings = 0;
-            knownRegions = (
-                en,
-                Base,
-                "zh-Hans",
-            );
-            mainGroup = EB349A112F138FFB00316240;
-            minimizedProjectReferenceProxies = 1;
-            preferredProjectObjectVersion = 90;
-            productRefGroup = EB349A1B2F138FFB00316240 /* Products */;
-            projectDirPath = "";
-            projectRoot = "";
-            targets = (
-                EB349A192F138FFB00316240 /* CleanRobot */,
-            );
-        };
+		EB349A122F138FFB00316240 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				CLASSPREFIX = CR;
+				LastUpgradeCheck = 2620;
+				ORGANIZATIONNAME = "";
+				TargetAttributes = {
+					EB349A192F138FFB00316240 = {
+						CreatedOnToolsVersion = 26.2;
+						LastSwiftMigration = 2620;
+					};
+				};
+			};
+			buildConfigurationList = EB349A152F138FFB00316240 /* Build configuration list for PBXProject "CleanRobot" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = EB349A112F138FFB00316240;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 90;
+			productRefGroup = EB349A1B2F138FFB00316240 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				EB349A192F138FFB00316240 /* CleanRobot */,
+			);
+		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-        EB349A182F138FFB00316240 /* Resources */ = {
-            isa = PBXResourcesBuildPhase;
-            files = (
-            );
-        };
+		EB349A182F138FFB00316240 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-        2AB8AEA55AC7BFA77D275173 /* [CP] Check Pods Manifest.lock */ = {
-            isa = PBXShellScriptBuildPhase;
-            inputPaths = (
-                "${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-                "${PODS_ROOT}/Manifest.lock",
-            );
-            name = "[CP] Check Pods Manifest.lock";
-            outputPaths = (
-                "$(DERIVED_FILE_DIR)/Pods-CleanRobot-checkManifestLockResult.txt",
-            );
-            shellPath = /bin/sh;
-            shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-            showEnvVarsInLog = 0;
-        };
-        65D9C8FA5C2709A73DFE5E5F /* [CP] Copy Pods Resources */ = {
-            isa = PBXShellScriptBuildPhase;
-            inputFileListPaths = (
-                "${PODS_ROOT}/Target Support Files/Pods-CleanRobot/Pods-CleanRobot-resources-${CONFIGURATION}-input-files.xcfilelist",
-            );
-            name = "[CP] Copy Pods Resources";
-            outputFileListPaths = (
-                "${PODS_ROOT}/Target Support Files/Pods-CleanRobot/Pods-CleanRobot-resources-${CONFIGURATION}-output-files.xcfilelist",
-            );
-            shellPath = /bin/sh;
-            shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-CleanRobot/Pods-CleanRobot-resources.sh\"\n";
-            showEnvVarsInLog = 0;
-        };
+		2AB8AEA55AC7BFA77D275173 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-CleanRobot-checkManifestLockResult.txt",
+			);
+			shellPath = /bin/sh;
+			shellScript = (
+				"diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null",
+				"if [ $? != 0 ] ; then",
+				"    # print error to STDERR",
+				"    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2",
+				"    exit 1",
+				"fi",
+				"# This output is used by Xcode 'outputs' to avoid re-running this script phase.",
+				"echo \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"",
+				"",
+			);
+			showEnvVarsInLog = 0;
+		};
+		65D9C8FA5C2709A73DFE5E5F /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-CleanRobot/Pods-CleanRobot-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-CleanRobot/Pods-CleanRobot-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			shellPath = /bin/sh;
+			shellScript = (
+				"\"${PODS_ROOT}/Target Support Files/Pods-CleanRobot/Pods-CleanRobot-resources.sh\"",
+				"",
+			);
+			showEnvVarsInLog = 0;
+		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-        EB349A162F138FFB00316240 /* Sources */ = {
-            isa = PBXSourcesBuildPhase;
-            files = (
-            );
-        };
+		EB349A162F138FFB00316240 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
-        EB349A332F138FFC00316240 /* Debug configuration for PBXNativeTarget "CleanRobot" */ = {
-            isa = XCBuildConfiguration;
-            baseConfigurationReference = 5B22D596CF752CBD07237F64 /* Pods-CleanRobot.debug.xcconfig */;
-            buildSettings = {
-                ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-                ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-                CLANG_ENABLE_MODULES = YES;
-                CODE_SIGN_ENTITLEMENTS = CleanRobot/CleanRobot.entitlements;
-                CODE_SIGN_IDENTITY = "Apple Development";
-                CODE_SIGN_STYLE = Automatic;
-                CURRENT_PROJECT_VERSION = 100100;
-                DEVELOPMENT_TEAM = 5YJP6U389Z;
-                ENABLE_USER_SCRIPT_SANDBOXING = NO;
-                GCC_PREFIX_HEADER = CleanRobot/Configs/Prefix/CRPrefixHeader.pch;
-                GENERATE_INFOPLIST_FILE = YES;
-                INFOPLIST_FILE = CleanRobot/SystemFiles/Info.plist;
-                INFOPLIST_KEY_CFBundleDisplayName = CleanRobot;
-                INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "This app uses Bluetooth to connect and communicate with your cleaning robot device.";
-                INFOPLIST_KEY_NSBluetoothPeripheralUsageDescription = "This app uses Bluetooth to connect and communicate with your cleaning robot device.";
-                INFOPLIST_KEY_NSCameraUsageDescription = "This app needs camera access to take photos.";
-                INFOPLIST_KEY_NSLocalNetworkUsageDescription = "This app uses network to connect  with your cleaning robot device.";
-                INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "CleanRobot requires your WIFI to be able to connect devices and complete tasks";
-                INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "CleanRobot requires your WIFI to be able to connect devices and complete tasks";
-                INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "This app needs photo library access to save photos.";
-                INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "This app needs photo library access to select photos.";
-                INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-                INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
-                INFOPLIST_KEY_UIMainStoryboardFile = Main;
-                INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-                IPHONEOS_DEPLOYMENT_TARGET = 15.6;
-                LD_RUNPATH_SEARCH_PATHS = (
-                    "$(inherited)",
-                    "@executable_path/Frameworks",
-                );
-                MARKETING_VERSION = 1.0.0;
-                PRODUCT_BUNDLE_IDENTIFIER = com.jd.project.cleanrobot;
-                PRODUCT_NAME = "$(TARGET_NAME)";
-                PROVISIONING_PROFILE_SPECIFIER = "";
-                STRING_CATALOG_GENERATE_SYMBOLS = YES;
-                SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-                SUPPORTS_MACCATALYST = NO;
-                SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
-                SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
-                SWIFT_EMIT_LOC_STRINGS = YES;
-                SWIFT_OBJC_BRIDGING_HEADER = "CleanRobot/SystemFiles/CleanRobot-Bridging-Header.h";
-                SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-                SWIFT_VERSION = 6.0;
-                TARGETED_DEVICE_FAMILY = 1;
-            };
-            name = Debug;
-        };
-        EB349A342F138FFC00316240 /* Release configuration for PBXNativeTarget "CleanRobot" */ = {
-            isa = XCBuildConfiguration;
-            baseConfigurationReference = 1397EE4C4B14A2A38FD78685 /* Pods-CleanRobot.release.xcconfig */;
-            buildSettings = {
-                ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-                ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-                CLANG_ENABLE_MODULES = YES;
-                CODE_SIGN_ENTITLEMENTS = CleanRobot/CleanRobot.entitlements;
-                CODE_SIGN_IDENTITY = "Apple Development";
-                CODE_SIGN_STYLE = Automatic;
-                CURRENT_PROJECT_VERSION = 100100;
-                DEVELOPMENT_TEAM = 5YJP6U389Z;
-                ENABLE_USER_SCRIPT_SANDBOXING = NO;
-                GCC_PREFIX_HEADER = CleanRobot/Configs/Prefix/CRPrefixHeader.pch;
-                GENERATE_INFOPLIST_FILE = YES;
-                INFOPLIST_FILE = CleanRobot/SystemFiles/Info.plist;
-                INFOPLIST_KEY_CFBundleDisplayName = CleanRobot;
-                INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "This app uses Bluetooth to connect and communicate with your cleaning robot device.";
-                INFOPLIST_KEY_NSBluetoothPeripheralUsageDescription = "This app uses Bluetooth to connect and communicate with your cleaning robot device.";
-                INFOPLIST_KEY_NSCameraUsageDescription = "This app needs camera access to take photos.";
-                INFOPLIST_KEY_NSLocalNetworkUsageDescription = "This app uses network to connect  with your cleaning robot device.";
-                INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "CleanRobot requires your WIFI to be able to connect devices and complete tasks";
-                INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "CleanRobot requires your WIFI to be able to connect devices and complete tasks";
-                INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "This app needs photo library access to save photos.";
-                INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "This app needs photo library access to select photos.";
-                INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-                INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
-                INFOPLIST_KEY_UIMainStoryboardFile = Main;
-                INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-                IPHONEOS_DEPLOYMENT_TARGET = 15.6;
-                LD_RUNPATH_SEARCH_PATHS = (
-                    "$(inherited)",
-                    "@executable_path/Frameworks",
-                );
-                MARKETING_VERSION = 1.0.0;
-                PRODUCT_BUNDLE_IDENTIFIER = com.jd.project.cleanrobot;
-                PRODUCT_NAME = "$(TARGET_NAME)";
-                PROVISIONING_PROFILE_SPECIFIER = "";
-                STRING_CATALOG_GENERATE_SYMBOLS = YES;
-                SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-                SUPPORTS_MACCATALYST = NO;
-                SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
-                SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
-                SWIFT_EMIT_LOC_STRINGS = YES;
-                SWIFT_OBJC_BRIDGING_HEADER = "CleanRobot/SystemFiles/CleanRobot-Bridging-Header.h";
-                SWIFT_VERSION = 6.0;
-                TARGETED_DEVICE_FAMILY = 1;
-            };
-            name = Release;
-        };
-        EB349A352F138FFC00316240 /* Debug configuration for PBXProject "CleanRobot" */ = {
-            isa = XCBuildConfiguration;
-            buildSettings = {
-                ALWAYS_SEARCH_USER_PATHS = NO;
-                ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
-                CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
-                CLANG_ANALYZER_NONNULL = YES;
-                CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-                CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
-                CLANG_ENABLE_MODULES = YES;
-                CLANG_ENABLE_OBJC_ARC = YES;
-                CLANG_ENABLE_OBJC_WEAK = YES;
-                CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-                CLANG_WARN_BOOL_CONVERSION = YES;
-                CLANG_WARN_COMMA = YES;
-                CLANG_WARN_CONSTANT_CONVERSION = YES;
-                CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-                CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
-                CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-                CLANG_WARN_EMPTY_BODY = YES;
-                CLANG_WARN_ENUM_CONVERSION = YES;
-                CLANG_WARN_INFINITE_RECURSION = YES;
-                CLANG_WARN_INT_CONVERSION = YES;
-                CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-                CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-                CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-                CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-                CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-                CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-                CLANG_WARN_STRICT_PROTOTYPES = YES;
-                CLANG_WARN_SUSPICIOUS_MOVE = YES;
-                CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-                CLANG_WARN_UNREACHABLE_CODE = YES;
-                CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-                COPY_PHASE_STRIP = NO;
-                DEBUG_INFORMATION_FORMAT = dwarf;
-                DEVELOPMENT_TEAM = G22G5PH7ZY;
-                ENABLE_STRICT_OBJC_MSGSEND = YES;
-                ENABLE_TESTABILITY = YES;
-                ENABLE_USER_SCRIPT_SANDBOXING = YES;
-                GCC_C_LANGUAGE_STANDARD = gnu17;
-                GCC_DYNAMIC_NO_PIC = NO;
-                GCC_NO_COMMON_BLOCKS = YES;
-                GCC_OPTIMIZATION_LEVEL = 0;
-                GCC_PREPROCESSOR_DEFINITIONS = (
-                    "DEBUG=1",
-                    "$(inherited)",
-                );
-                GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-                GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-                GCC_WARN_UNDECLARED_SELECTOR = YES;
-                GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-                GCC_WARN_UNUSED_FUNCTION = YES;
-                GCC_WARN_UNUSED_VARIABLE = YES;
-                IPHONEOS_DEPLOYMENT_TARGET = 26.2;
-                LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-                MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
-                MTL_FAST_MATH = YES;
-                ONLY_ACTIVE_ARCH = YES;
-                SDKROOT = iphoneos;
-            };
-            name = Debug;
-        };
-        EB349A362F138FFC00316240 /* Release configuration for PBXProject "CleanRobot" */ = {
-            isa = XCBuildConfiguration;
-            buildSettings = {
-                ALWAYS_SEARCH_USER_PATHS = NO;
-                ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
-                CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
-                CLANG_ANALYZER_NONNULL = YES;
-                CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-                CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
-                CLANG_ENABLE_MODULES = YES;
-                CLANG_ENABLE_OBJC_ARC = YES;
-                CLANG_ENABLE_OBJC_WEAK = YES;
-                CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-                CLANG_WARN_BOOL_CONVERSION = YES;
-                CLANG_WARN_COMMA = YES;
-                CLANG_WARN_CONSTANT_CONVERSION = YES;
-                CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-                CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
-                CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-                CLANG_WARN_EMPTY_BODY = YES;
-                CLANG_WARN_ENUM_CONVERSION = YES;
-                CLANG_WARN_INFINITE_RECURSION = YES;
-                CLANG_WARN_INT_CONVERSION = YES;
-                CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-                CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-                CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-                CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-                CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-                CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-                CLANG_WARN_STRICT_PROTOTYPES = YES;
-                CLANG_WARN_SUSPICIOUS_MOVE = YES;
-                CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-                CLANG_WARN_UNREACHABLE_CODE = YES;
-                CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-                COPY_PHASE_STRIP = NO;
-                DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-                DEVELOPMENT_TEAM = G22G5PH7ZY;
-                ENABLE_NS_ASSERTIONS = NO;
-                ENABLE_STRICT_OBJC_MSGSEND = YES;
-                ENABLE_USER_SCRIPT_SANDBOXING = YES;
-                GCC_C_LANGUAGE_STANDARD = gnu17;
-                GCC_NO_COMMON_BLOCKS = YES;
-                GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-                GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-                GCC_WARN_UNDECLARED_SELECTOR = YES;
-                GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-                GCC_WARN_UNUSED_FUNCTION = YES;
-                GCC_WARN_UNUSED_VARIABLE = YES;
-                IPHONEOS_DEPLOYMENT_TARGET = 26.2;
-                LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-                MTL_ENABLE_DEBUG_INFO = NO;
-                MTL_FAST_MATH = YES;
-                SDKROOT = iphoneos;
-                VALIDATE_PRODUCT = YES;
-            };
-            name = Release;
-        };
+		EB349A332F138FFC00316240 /* Debug configuration for PBXNativeTarget "CleanRobot" */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5B22D596CF752CBD07237F64 /* Pods-CleanRobot.debug.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = CleanRobot/CleanRobot.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 100100;
+				DEVELOPMENT_TEAM = 5YJP6U389Z;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_PREFIX_HEADER = CleanRobot/Configs/Prefix/CRPrefixHeader.pch;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CleanRobot/SystemFiles/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = CleanRobot;
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "This app uses Bluetooth to connect and communicate with your cleaning robot device.";
+				INFOPLIST_KEY_NSBluetoothPeripheralUsageDescription = "This app uses Bluetooth to connect and communicate with your cleaning robot device.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "This app needs camera access to take photos.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "This app uses network to connect  with your cleaning robot device.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "CleanRobot requires your WIFI to be able to connect devices and complete tasks";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "CleanRobot requires your WIFI to be able to connect devices and complete tasks";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "This app needs photo library access to save photos.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "This app needs photo library access to select photos.";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIMainStoryboardFile = Main;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jd.project.cleanrobot;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "CleanRobot/SystemFiles/CleanRobot-Bridging-Header.h";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		EB349A342F138FFC00316240 /* Release configuration for PBXNativeTarget "CleanRobot" */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1397EE4C4B14A2A38FD78685 /* Pods-CleanRobot.release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = CleanRobot/CleanRobot.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 100100;
+				DEVELOPMENT_TEAM = 5YJP6U389Z;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_PREFIX_HEADER = CleanRobot/Configs/Prefix/CRPrefixHeader.pch;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CleanRobot/SystemFiles/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = CleanRobot;
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "This app uses Bluetooth to connect and communicate with your cleaning robot device.";
+				INFOPLIST_KEY_NSBluetoothPeripheralUsageDescription = "This app uses Bluetooth to connect and communicate with your cleaning robot device.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "This app needs camera access to take photos.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "This app uses network to connect  with your cleaning robot device.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "CleanRobot requires your WIFI to be able to connect devices and complete tasks";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "CleanRobot requires your WIFI to be able to connect devices and complete tasks";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "This app needs photo library access to save photos.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "This app needs photo library access to select photos.";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIMainStoryboardFile = Main;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jd.project.cleanrobot;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "CleanRobot/SystemFiles/CleanRobot-Bridging-Header.h";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		EB349A352F138FFC00316240 /* Debug configuration for PBXProject "CleanRobot" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = G22G5PH7ZY;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+			};
+			name = Debug;
+		};
+		EB349A362F138FFC00316240 /* Release configuration for PBXProject "CleanRobot" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = G22G5PH7ZY;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-        EB349A152F138FFB00316240 /* Build configuration list for PBXProject "CleanRobot" */ = {
-            isa = XCConfigurationList;
-            buildConfigurations = (
-                EB349A352F138FFC00316240 /* Debug configuration for PBXProject "CleanRobot" */,
-                EB349A362F138FFC00316240 /* Release configuration for PBXProject "CleanRobot" */,
-            );
-            defaultConfigurationName = Release;
-        };
-        EB349A322F138FFC00316240 /* Build configuration list for PBXNativeTarget "CleanRobot" */ = {
-            isa = XCConfigurationList;
-            buildConfigurations = (
-                EB349A332F138FFC00316240 /* Debug configuration for PBXNativeTarget "CleanRobot" */,
-                EB349A342F138FFC00316240 /* Release configuration for PBXNativeTarget "CleanRobot" */,
-            );
-            defaultConfigurationName = Release;
-        };
+		EB349A152F138FFB00316240 /* Build configuration list for PBXProject "CleanRobot" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EB349A352F138FFC00316240 /* Debug configuration for PBXProject "CleanRobot" */,
+				EB349A362F138FFC00316240 /* Release configuration for PBXProject "CleanRobot" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		EB349A322F138FFC00316240 /* Build configuration list for PBXNativeTarget "CleanRobot" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EB349A332F138FFC00316240 /* Debug configuration for PBXNativeTarget "CleanRobot" */,
+				EB349A342F138FFC00316240 /* Release configuration for PBXNativeTarget "CleanRobot" */,
+			);
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
-    };
-    rootObject = EB349A122F138FFB00316240 /* Project object */;
+	};
+	rootObject = EB349A122F138FFB00316240 /* Project object */;
 }

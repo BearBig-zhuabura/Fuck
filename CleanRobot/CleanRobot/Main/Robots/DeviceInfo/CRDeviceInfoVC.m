@@ -19,7 +19,7 @@
 #import "WPDynamicDrawView.h"
 #import "WPRippleView.h"
 
-#import "CRModeScrollView.h"
+#import "CRModeCardView.h"
 
 #import "CRNewVersionView.h"
 
@@ -28,7 +28,7 @@
 #import "WPBluetoothUtil.h"
 #import "WPMQTTClientUtil.h"
 
-@interface CRDeviceInfoVC ()<CRModeScrollViewDelegate, CRModeChoseVCDelegate, WPBluetoothUtilDelegate>
+@interface CRDeviceInfoVC ()<CRModeChoseVCDelegate, WPBluetoothUtilDelegate>
 {
     bool _isConnetSuccess;
 }
@@ -39,7 +39,7 @@
 @property(nonatomic, strong)WPBluetoothUtil *bluetoothUtil;
 @property(nonatomic, strong)WPMQTTClientUtil *mqttUtil;
 
-@property(nonatomic, strong)CRModeScrollView *modeScrollView;
+@property(nonatomic, strong)CRModeCardView *modeScrollView;
 
 @property(nonatomic, strong)NSArray *modes;
 
@@ -447,11 +447,10 @@
     return _modes;
 }
 
-- (CRModeScrollView*)modeScrollView
+- (CRModeCardView*)modeScrollView
 {
     if (!_modeScrollView) {
-        _modeScrollView = [[CRModeScrollView alloc] initWithModeModels:self.modes];
-        _modeScrollView.delegate = self;
+        _modeScrollView = [[CRModeCardView alloc] initWithFrame:CGRectZero modeModels:self.modes];
     }
     return _modeScrollView;
 }
