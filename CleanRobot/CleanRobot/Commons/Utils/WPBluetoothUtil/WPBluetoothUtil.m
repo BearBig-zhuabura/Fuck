@@ -751,7 +751,7 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
         @"passwd": pwd,
         @"uid":uid,
         @"region": @"cn",
-        @"domain":@"ssl://124.71.207.93:8883",
+        @"domain":@"124.71.207.93:8883",
         @"key": @"Pool2025001",
         @"model": @"jk.POOL.G2635",
         @"timestamp": @([[NSDate date] timeIntervalSince1970] * 1000)

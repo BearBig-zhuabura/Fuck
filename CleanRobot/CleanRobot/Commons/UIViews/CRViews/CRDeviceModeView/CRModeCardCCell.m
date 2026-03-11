@@ -54,23 +54,25 @@
         make.edges.equalTo(self.contentView);
     }];
     
-    [self.cView addSubview:self.iconImgV];
-    [self.iconImgV mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.width.height.offset(40);
-        make.centerX.equalTo(self.cView);
-        make.top.equalTo(self.cView).offset(12);
-    }];
+    
     
     [self.cView addSubview:self.titleLabel];
     [self.titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.right.equalTo(self.cView).inset(20);
-        make.top.equalTo(self.iconImgV.mas_bottom).offset(4);
+        make.centerX.centerY.equalTo(self.cView);
+    }];
+    
+    [self.cView addSubview:self.iconImgV];
+    [self.iconImgV mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.width.height.offset(40);
+        make.centerX.equalTo(self.cView);
+        make.bottom.equalTo(self.titleLabel.mas_top).offset(-4);
     }];
     
     [self.cView addSubview:self.modeBtn];
     [self.modeBtn mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.right.equalTo(self.cView).inset(20);
-        make.top.equalTo(self.titleLabel.mas_bottom).offset(12);
+        make.top.equalTo(self.titleLabel.mas_bottom).offset(4);
         make.height.offset(30);
     }];
 }
