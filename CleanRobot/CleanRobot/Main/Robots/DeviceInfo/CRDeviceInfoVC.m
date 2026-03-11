@@ -12,34 +12,29 @@
 
 #import "CRDeviceStatesView.h"
 #import "CRCommonViews.h"
-#import "CRNoDeviceView.h"
-#import "CRDeviceModeView.h"
+#import "CRNoMapView.h"
+#import "CRModeCardView.h"
 
-#import "WPSegmentedControl.h"
 #import "WPDynamicDrawView.h"
 #import "WPRippleView.h"
-
-#import "CRModeCardView.h"
 
 #import "CRNewVersionView.h"
 
 #import "CRDeviceItemModel.h"
-
 #import "WPBluetoothUtil.h"
 #import "WPMQTTClientUtil.h"
 
-@interface CRDeviceInfoVC ()<CRModeChoseVCDelegate, WPBluetoothUtilDelegate>
+@interface CRDeviceInfoVC ()<WPBluetoothUtilDelegate, CRModeCardViewDelegate>
 {
     bool _isConnetSuccess;
 }
 @property(nonatomic, strong)CRDeviceStatesView *statesView;
-@property(nonatomic, strong)CRNoDeviceView *noDeviceView;
-@property(nonatomic, strong)CRDeviceModeView *modeView;
+@property(nonatomic, strong)CRNoMapView *noMapView;
 @property(nonatomic, strong)WPDynamicDrawView *dynamicDrawView;
+@property(nonatomic, strong)CRModeCardView *modeCardView;
+
 @property(nonatomic, strong)WPBluetoothUtil *bluetoothUtil;
 @property(nonatomic, strong)WPMQTTClientUtil *mqttUtil;
-
-@property(nonatomic, strong)CRModeCardView *modeScrollView;
 
 @property(nonatomic, strong)NSArray *modes;
 
@@ -53,7 +48,6 @@
 {
     [super viewDidLoad];
     self.navigationItem.title = self.model.DeviceName;
-    self.isPopGestureEnabled = NO;
     _isConnetSuccess = NO;
     [self setNav];
     [self setSubView];
@@ -61,18 +55,15 @@
     [self initWPWebSocketUtil];
 }
 
+- (void)dealloc
+{
+    WPLog(@"CRDeviceInfoVC-----dealloc");
+    [self disconnectBluetooth];
+}
+
 #pragma mark - Layout SubViews
 - (void)setNav
 {
-    UIButton *backBtn = [UIButton buttonWithType:UIButtonTypeCustom];
-    [backBtn addTarget:self action:@selector(backClick) forControlEvents:UIControlEventTouchUpInside];
-    [backBtn setImage:Image(@"back") forState:UIControlStateNormal];
-    [backBtn sizeToFit];
-    UIBarButtonItem *backBar = [[UIBarButtonItem alloc] initWithCustomView:backBtn];
-    
-    self.navigationItem.leftBarButtonItem = backBar;
-    
-    
     UIButton *alarmBtn = [UIButton buttonWithType:UIButtonTypeCustom];
     [alarmBtn addTarget:self action:@selector(alarmClick) forControlEvents:UIControlEventTouchUpInside];
     [alarmBtn setImage:Image(@"alarm_normal") forState:UIControlStateNormal];
@@ -147,9 +138,9 @@
         make.right.equalTo(wifiBtn.mas_left).offset(-12);
     }];
     
-    //无设备view
-    [contentView addSubview:self.noDeviceView];
-    [self.noDeviceView mas_makeConstraints:^(MASConstraintMaker *make) {
+    //无地图view
+    [contentView addSubview:self.noMapView];
+    [self.noMapView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.right.equalTo(contentView).inset(20);
         make.top.equalTo(self.statesView.mas_bottom).offset(20);
         make.height.offset(400);
@@ -167,28 +158,11 @@
 //    [self drawView];
     
      //滚动mode视图
-//    [self.view addSubview:self.modeScrollView];
-//    [self.modeScrollView mas_makeConstraints:^(MASConstraintMaker *make) {
-//        make.leading.trailing.equalTo(self.view);
-//        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
-//        make.height.offset(140);
-//    }];
-    
-    [self.view addSubview:self.modeView];
-    [self.modeView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.right.equalTo(self.view).inset(20);
-        make.height.offset(80);
-        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom).offset(-66);
-    }];
-    
-    WPSegmentedControl *segmentedControl = [[WPSegmentedControl alloc] initWithFrame:CGRectZero radios:12.f selectedBgColor:Color_Theme_131F27 selectedColor:Color_White];
-    segmentedControl.segmentTitles = @[@{@"title":@"Map",@"icon":@"map"}, @{@"title":@"Area",@"icon":@"area"}];
-    [segmentedControl addTarget:self action:@selector(segmentValueChanged:) forControlEvents:UIControlEventValueChanged];
-    [self.view addSubview:segmentedControl];
-    [segmentedControl mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.height.offset(56);
-        make.left.right.equalTo(self.view).inset(20);
-        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
+    [self.view addSubview:self.modeCardView];
+    [self.modeCardView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.leading.trailing.equalTo(self.view);
+        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom).offset(-20);
+        make.height.offset(Fit_Screen_W(160));
     }];
 }
 
@@ -209,38 +183,49 @@
     [self.statesView configViewWithData:data];
 }
 
-//#pragma CRModeScrollViewDelegate
-//
-//- (void)cleanModeScrollView:(CRModeScrollView *)scrollView didSwitchToIndex:(NSInteger)index mode:(NSDictionary *)mode
-//{
-//    
-//}
-//- (void)cleanModeScrollView:(CRModeScrollView *)scrollView didChangeModeAtCardIndex:(NSInteger)index mode:(NSInteger)mode
-//{
-//    
-//}
-
-#pragma CRModeChoseVCDelegate
-- (void)CRModeChoseVCDelegateSetMode:(NSDictionary *)mode
+#pragma CRModeCardViewDelegate
+///开始清洁
+- (void)startModeDidSwitchToIndex:(NSInteger)index mode:(NSDictionary *)mode
 {
-    WPLog(@"切换的模式数据%@",mode);
-    [self.modeView configViewWithData:mode];
+    WPLog(@"选择的mode下标%ld,\nmode数据%@",index, mode);
+    if (_isConnetSuccess) {
+        NSDictionary *payload = @{
+            @"start_cleaning":@{
+                @"mode":mode[@"value"],
+            }
+        };
+        [self.bluetoothUtil deviceStartCleaningWithData:payload res:^(NSDictionary * _Nonnull result) {
+                    
+        }];
+    }
+}
+
+///切换清洁强度
+- (void)cleanModeDidChangeModeAtCardIndex:(NSInteger)index mode:(NSDictionary *)mode cleanModeValue:(NSInteger)cleanModeValue
+{
+    if (_isConnetSuccess) {
+        NSDictionary *payload = @{
+            @"switch_mode":@{
+                @"mode":mode[@"value"],
+                @"clean_pre": @(cleanModeValue)
+            }
+        };
+        
+        [self.bluetoothUtil deviceSwitchModeWithData:payload res:^(NSDictionary * _Nonnull result) {
+                    
+        }];
+    }
+    
 }
 
 #pragma mark - Event Response
-
-- (void)backClick
+///退出页面断开蓝牙
+- (void)disconnectBluetooth
 {
     [self.bluetoothUtil stopScan];
     if (_isConnetSuccess) {
-        WPWeakSelf(self);
-        [self.bluetoothUtil stopConnectDeviceWithRes:^(NSDictionary * _Nonnull result) {
-            [weakself.navigationController popViewControllerAnimated:YES];
-        }];
-    }else{
-        [self.navigationController popViewControllerAnimated:YES];
+        [self.bluetoothUtil stopConnectDeviceWithRes:^(NSDictionary * _Nonnull result) {}];
     }
-    
 }
 
 - (void)alarmClick
@@ -263,19 +248,6 @@
 {
     CRRetrievalSetVC *vc = [CRRetrievalSetVC new];
     [self.navigationController pushViewController:vc animated:YES];
-}
-
-
-- (void)modeTap:(UITapGestureRecognizer*)sender
-{
-    CRModeChoseVC *vc = [CRModeChoseVC new];
-    vc.delegate = self;
-    [self.navigationController pushViewController: vc animated:YES];
-}
-
-- (void)segmentValueChanged:(WPSegmentedControl *)sender
-{
-    WPLog(@"选中了第 %ld 个分段", (long)sender.selectedSegmentIndex);
 }
 
 #pragma mark - Network Requests
@@ -368,13 +340,13 @@
     return _statesView;
 }
 
-- (CRNoDeviceView*)noDeviceView
+- (CRNoMapView*)noMapView
 {
-    if (!_noDeviceView) {
-        _noDeviceView = [[CRNoDeviceView alloc] initWithFrame:CGRectZero];
-        [_noDeviceView addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(retrievalSetTap:)]];
+    if (!_noMapView) {
+        _noMapView = [[CRNoMapView alloc] initWithFrame:CGRectZero];
+        [_noMapView addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(retrievalSetTap:)]];
     }
-    return _noDeviceView;
+    return _noMapView;
 }
 
 - (WPDynamicDrawView*)dynamicDrawView
@@ -386,14 +358,14 @@
 }
 
 
-- (CRDeviceModeView*)modeView
-{
-    if (!_modeView) {
-        _modeView = [[CRDeviceModeView alloc] initWithFrame:CGRectZero];
-        [_modeView addGestureRecognizer:[[UITapGestureRecognizer alloc]initWithTarget:self action:@selector(modeTap:)]];
-    }
-    return _modeView;
-}
+//- (CRDeviceModeView*)modeView
+//{
+//    if (!_modeView) {
+//        _modeView = [[CRDeviceModeView alloc] initWithFrame:CGRectZero];
+//        [_modeView addGestureRecognizer:[[UITapGestureRecognizer alloc]initWithTarget:self action:@selector(modeTap:)]];
+//    }
+//    return _modeView;
+//}
 
 
 - (NSArray*)modes
@@ -401,58 +373,63 @@
     if (!_modes) {
         _modes = @[
             @{
-            @"title": @"Standard Mode",
-            @"desc": @"Floor + Wall + Waterline \n multi-clean mode",
-            @"icon": @"standard_mode",
-            @"bTitle": @"Preference",
-            @"preferences": @[@{@"title":@"ECO",@"icon":@""},@{@"title":@"Normal",@"icon":@""},@{@"title":@"Turbo",@"icon":@""}],
-            @"bDesc": @"Normal gear will take average cleaning time."
-        },@{
             @"title": @"Floor Mode",
             @"desc": @"Floor single clean mode",
             @"icon": @"floor_mode",
+            @"value": @(1),
             @"bTitle": @"Preference",
-            @"preferences": @[@{@"title":@"ECO",@"icon":@""},@{@"title":@"Normal",@"icon":@""},@{@"title":@"Turbo",@"icon":@""}],
+            @"preferences": @[@{@"title":@"ECO",@"icon":@"",@"value": @(0)},@{@"title":@"NORMAL",@"icon":@"",@"value": @(1)},@{@"title":@"DEEP",@"icon":@"",@"value": @(2)}],
+            @"preSelectedIdx": @(1),
             @"bDesc": @"Normal gear will take average cleaning time."
         },@{
             @"title": @"Wall Mode",
             @"desc": @"Wall single clean mode",
             @"icon": @"wall_mode",
+            @"value": @(2),
             @"bTitle": @"Preference",
-            @"preferences": @[@{@"title":@"ECO",@"icon":@""},@{@"title":@"Normal",@"icon":@""},@{@"title":@"Turbo",@"icon":@""}],
+            @"preferences": @[@{@"title":@"ECO",@"icon":@"",@"value": @(0)},@{@"title":@"NORMAL",@"icon":@"",@"value": @(1)},@{@"title":@"DEEP",@"icon":@"",@"value": @(2)}],
+            @"preSelectedIdx": @(1),
+            @"bDesc": @"Normal gear will take average cleaning time."
+        },@{
+            @"title": @"Standard Mode",
+            @"desc": @"Floor + Wall + Waterline \n multi-clean mode",
+            @"icon": @"standard_mode",
+            @"value": @(0),
+            @"bTitle": @"Preference",
+            @"preferences": @[@{@"title":@"ECO",@"icon":@"",@"value": @(0)},@{@"title":@"NORMAL",@"icon":@"",@"value": @(1)},@{@"title":@"DEEP",@"icon":@"",@"value": @(2)}],
+            @"preSelectedIdx": @(1),
             @"bDesc": @"Normal gear will take average cleaning time."
         },@{
             @"title": @"Waterline Mode",
             @"desc": @"Waterline single clean mode",
             @"icon": @"waterline_mode",
+            @"value": @(3),
             @"bTitle": @"Preference",
-            @"preferences": @[@{@"title":@"ECO",@"icon":@""},@{@"title":@"Normal",@"icon":@""},@{@"title":@"Turbo",@"icon":@""}],
+            @"preferences": @[@{@"title":@"ECO",@"icon":@"",@"value": @(0)},@{@"title":@"NORMAL",@"icon":@"",@"value": @(1)},@{@"title":@"DEEP",@"icon":@"",@"value": @(2)}],
+            @"preSelectedIdx": @(1),
             @"bDesc": @"Normal gear will take average cleaning time."
         },@{
             @"title": @"Max+ Mode",
             @"desc": @"murky water clean mode",
             @"icon": @"max+_mode",
+            @"value": @(5),
             @"bTitle": @"Round Time Set",
-            @"preferences": @[@{@"title":@"5min",@"icon":@""},@{@"title":@"10min",@"icon":@""},@{@"title":@"15min",@"icon":@""}],
+            @"preferences": @[@{@"title":@"5min",@"icon":@"",@"value": @(5)},@{@"title":@"10min",@"icon":@"",@"value": @(10)},@{@"title":@"15min",@"icon":@"",@"value": @(15)}],
+            @"preSelectedIdx": @(0),
             @"bDesc": @""
-        },@{
-            @"title": @"Area Mode",
-            @"desc": @"Floor area & edge clean mode",
-            @"icon": @"area_mode",
-            @"bTitle": @"",
-            @"preferences": @[],
-            @"bDesc": @""
-        }];
+        }
+      ];
     }
     return _modes;
 }
 
-- (CRModeCardView*)modeScrollView
+- (CRModeCardView*)modeCardView
 {
-    if (!_modeScrollView) {
-        _modeScrollView = [[CRModeCardView alloc] initWithFrame:CGRectZero modeModels:self.modes];
+    if (!_modeCardView) {
+        _modeCardView = [[CRModeCardView alloc] initWithFrame:CGRectZero modeModels:self.modes];
+        _modeCardView.delegate = self;
     }
-    return _modeScrollView;
+    return _modeCardView;
 }
 
 @end

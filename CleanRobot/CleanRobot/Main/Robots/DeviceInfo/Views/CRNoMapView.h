@@ -7,7 +7,7 @@
 
 #import <UIKit/UIKit.h>
 
-@interface CRNoDeviceView : UIView
+@interface CRNoMapView : UIView
 
 - (void)configView;
 @end

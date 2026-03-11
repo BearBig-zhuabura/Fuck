@@ -23,8 +23,9 @@ typedef NS_ENUM(NSInteger, WPCleanModeType) {
 
 /// 卡片内的清洁模式切换回调
 /// @param index 发生切换的卡片索引
-/// @param mode 切换后的清洁模式
-- (void)cleanModeDidChangeModeAtCardIndex:(NSInteger)index mode:(NSInteger)mode;
+/// @param mode 当前模式数据
+/// @param cleanModeValue  清洁模式
+- (void)cleanModeDidChangeModeAtCardIndex:(NSInteger)index mode:(NSDictionary *)mode cleanModeValue:(NSInteger)cleanModeValue;
 @end
 
 @interface CRModeCardView : UIView

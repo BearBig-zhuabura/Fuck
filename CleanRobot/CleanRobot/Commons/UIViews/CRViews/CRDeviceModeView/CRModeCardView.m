@@ -8,7 +8,7 @@
 #import "CRModeCardView.h"
 #import "CRModeCardCCell.h"
 #import "CRModeCardFlowLayout.h"
-@interface CRModeCardView()<UICollectionViewDataSource, UICollectionViewDelegate, CAAnimationDelegate>
+@interface CRModeCardView()<UICollectionViewDataSource, UICollectionViewDelegate, CRModeCardCCellDelegate>
 @property (nonatomic, strong) UICollectionView *collectionView;
 @property (nonatomic, copy) NSArray<NSDictionary *> *modeModels;
 @property (nonatomic, assign) NSInteger selectedIndex;
@@ -32,21 +32,18 @@
 #pragma mark - Layout SubViews
 - (void)layoutCustomViews
 {
-    // 初始化自定义布局
     CRModeCardFlowLayout *layout = [[CRModeCardFlowLayout alloc] init];
     layout.scrollDirection = UICollectionViewScrollDirectionHorizontal;
-    layout.sectionInset = UIEdgeInsetsMake(0, 214, 0, 214);
-    layout.minimumLineSpacing = -40;
-    layout.itemSize = CGSizeMake(107, 130);
+    layout.sectionInset = UIEdgeInsetsMake(0, Fit_Screen_W(160), 0, Fit_Screen_W(160));
+    layout.minimumLineSpacing = -Fit_Screen_W(70);
+    layout.itemSize = CGSizeMake(Fit_Screen_W(160), Fit_Screen_W(160));
     
-    // CollectionView 尺寸计算
-    CGFloat xPadding = 0;
-    CGFloat collectionW = Screen_W - xPadding * 2;
-    CGFloat collectionH = 140;
-    CGFloat collectionY = 275;
+    CGFloat collectionW = Screen_W ;
+    CGFloat collectionH = Fit_Screen_W(160);
+    CGFloat collectionY = 0;
     
-    self.collectionView = [[UICollectionView alloc] initWithFrame:CGRectMake(xPadding, collectionY, collectionW, collectionH) collectionViewLayout:layout];
-    self.collectionView.backgroundColor = [UIColor clearColor];
+    self.collectionView = [[UICollectionView alloc] initWithFrame:CGRectMake(0, collectionY, collectionW, collectionH) collectionViewLayout:layout];
+    self.collectionView.backgroundColor = Color_Clear;
     self.collectionView.showsHorizontalScrollIndicator = NO;
     self.collectionView.delegate = self;
     self.collectionView.dataSource = self;
@@ -69,23 +66,22 @@
 
 
 #pragma mark - System Delegate
-- (NSInteger)collectionView:(UICollectionView *)collectionView numberOfItemsInSection:(NSInteger)section {
+- (NSInteger)collectionView:(UICollectionView *)collectionView numberOfItemsInSection:(NSInteger)section
+{
     return self.modeModels.count;
 }
 
-- (UICollectionViewCell *)collectionView:(UICollectionView *)collectionView cellForItemAtIndexPath:(NSIndexPath *)indexPath {
+- (UICollectionViewCell *)collectionView:(UICollectionView *)collectionView cellForItemAtIndexPath:(NSIndexPath *)indexPath
+{
     CRModeCardCCell *cell = [collectionView dequeueReusableCellWithReuseIdentifier:@"CRModeCardCCell" forIndexPath:indexPath];
-    
+    cell.delegate = self;
+    [cell configCellWithData:self.modeModels[indexPath.row] isSimplified:self.selectedIndex == indexPath.row indexPath:indexPath];
     return cell;
 }
 
-- (CGSize)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout*)collectionViewLayout sizeForItemAtIndexPath:(NSIndexPath *)indexPath
-{
-    return [CRModeCardCCell cellSize];
-}
-
 #pragma mark - UICollectionViewDelegate
-- (void)collectionView:(UICollectionView *)collectionView didSelectItemAtIndexPath:(NSIndexPath *)indexPath {
+- (void)collectionView:(UICollectionView *)collectionView didSelectItemAtIndexPath:(NSIndexPath *)indexPath
+{
     NSInteger index = indexPath.row;
     
     // 计算CollectionView中心位置对应的cell索引
@@ -95,10 +91,11 @@
     WPLog(@"cnterIndex: %ld", centerIndex);
     
     if (index == centerIndex) {
-        // 点击中间cell：切换图片+添加翻页动画
-        CRModeCardCCell *cell = (CRModeCardCCell *)[collectionView cellForItemAtIndexPath:indexPath];
         // 更新选中索引+触发回调
-        self.selectedIndex = index;
+        if (self.selectedIndex != index) {
+            self.selectedIndex = index;
+            [self refreshVisibleCells];
+        }
     } else {
         // 点击侧边cell：滚动到中间
         [self scrollToItemWithAnimation:YES index:index];
@@ -107,33 +104,41 @@
 }
 
 #pragma mark - UIScrollViewDelegate
-- (void)scrollViewDidEndDecelerating:(UIScrollView *)scrollView {
+- (void)scrollViewDidEndDecelerating:(UIScrollView *)scrollView
+{
     CGPoint pointInView = [self convertPoint:self.collectionView.center toView:self.collectionView];
     NSIndexPath *indexPath = [self.collectionView indexPathForItemAtPoint:pointInView];
     NSInteger index = indexPath ? indexPath.row : 0;
-    NSLog(@"滚动至下标：%ld", index);
-}
+    WPLog(@"滚动至下标：%ld", index);
 
-- (void)scrollViewDidScroll:(UIScrollView *)scrollView {
-    CGPoint pointInView = [self convertPoint:self.collectionView.center toView:self.collectionView];
-    NSIndexPath *centerIndexPath = [self.collectionView indexPathForItemAtPoint:pointInView];
-    NSInteger index = centerIndexPath ? centerIndexPath.row : 0;
-    
-    // 调整cell层级（bringSubviewToFront）
-    NSArray *offsetIndexs = @[@(index-2), @(index+2), @(index-1), @(index+1), @(index)];
-    for (NSNumber *offsetNum in offsetIndexs) {
-        NSInteger offsetIndex = [offsetNum integerValue];
-        if (offsetIndex >= 0 && offsetIndex < self.modeModels.count) {
-            NSIndexPath *offsetIndexPath = [NSIndexPath indexPathForItem:offsetIndex inSection:0];
-            UICollectionViewCell *cell = [self.collectionView cellForItemAtIndexPath:offsetIndexPath];
-            if (cell) {
-                [self.collectionView bringSubviewToFront:cell];
-            }
+    if (self.selectedIndex != index) {
+        self.selectedIndex = index;
+        
+        [self refreshVisibleCells];
+        
+        if ([self.delegate respondsToSelector:@selector(startModeDidSwitchToIndex:mode:)]) {
+            [self.delegate startModeDidSwitchToIndex:self.selectedIndex mode: self.modeModels[self.selectedIndex]];
         }
     }
 }
-#pragma mark - Custom Delegate
 
+- (void)scrollViewDidScroll:(UIScrollView *)scrollView
+{
+    CGPoint pointInView = [self convertPoint:self.collectionView.center toView:self.collectionView];
+    NSIndexPath *centerIndexPath = [self.collectionView indexPathForItemAtPoint:pointInView];
+    NSInteger index = centerIndexPath ? centerIndexPath.row : 0;
+    [self adjustCellZIndexWithCenterIndex:index];
+}
+
+
+#pragma mark - Custom Delegate
+#pragma CRModeCardCCellDelegate
+- (void)CRModeCardCCellDelegateChangeCleanModeValue:(NSInteger)value
+{
+    if ([self.delegate respondsToSelector:@selector(cleanModeDidChangeModeAtCardIndex:mode:cleanModeValue:)]) {
+        [self.delegate cleanModeDidChangeModeAtCardIndex:self.selectedIndex mode:self.modeModels[self.selectedIndex] cleanModeValue:value];
+    }
+}
 
 #pragma mark - Event Response
 
@@ -145,14 +150,62 @@
 
 
 #pragma mark - Private Methods
+///滚动到指定index
 - (void)scrollToItemWithAnimation:(BOOL)animation index:(NSInteger)index
 {
     // 边界保护
-    NSInteger targetIndex = (index < self.modeModels.count) ? index : 0;
+    NSInteger targetIndex = (index < self.modeModels.count && index >=0) ? index : 0;
     NSIndexPath *indexPath = [NSIndexPath indexPathForItem:targetIndex inSection:0];
     [self.collectionView scrollToItemAtIndexPath:indexPath atScrollPosition:UICollectionViewScrollPositionCenteredHorizontally animated:animation];
     
-    [self.collectionView reloadData];
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.05 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        self.selectedIndex = targetIndex;
+        [self refreshVisibleCells];
+        [self adjustCellZIndexWithCenterIndex:targetIndex];
+    });
+}
+
+// 优化层级调整逻辑：按距离中心由远到近调整，确保中心cell在最上层
+- (void)adjustCellZIndexWithCenterIndex:(NSInteger)centerIndex
+{
+    // 定义偏移优先级：先调整远的，最后调整中心（保证中心在最上层）
+    NSArray *offsetPriority = @[@(centerIndex-2), @(centerIndex+2), @(centerIndex-1), @(centerIndex+1), @(centerIndex)];
+    NSMutableArray *validIndexPaths = [NSMutableArray array];
+    
+    // 筛选有效indexPath
+    for (NSNumber *offsetNum in offsetPriority) {
+        NSInteger offsetIndex = [offsetNum integerValue];
+        if (offsetIndex >= 0 && offsetIndex < self.modeModels.count) {
+            NSIndexPath *indexPath = [NSIndexPath indexPathForItem:offsetIndex inSection:0];
+            [validIndexPaths addObject:indexPath];
+        }
+    }
+    
+    // 按优先级调整层级（后调整的会覆盖前的，保证中心cell在最上层）
+    for (NSIndexPath *indexPath in validIndexPaths) {
+        UICollectionViewCell *cell = [self.collectionView cellForItemAtIndexPath:indexPath];
+        if (cell) {
+            [self.collectionView bringSubviewToFront:cell];
+        }
+    }
+}
+
+/// 精准刷新可见cell（保留层级，仅更新样式）
+- (void)refreshVisibleCells
+{
+    // 获取所有可见cell的indexPath
+    NSArray<NSIndexPath *> *visibleIndexPaths = self.collectionView.indexPathsForVisibleItems;
+    for (NSIndexPath *indexPath in visibleIndexPaths) {
+        CRModeCardCCell *cell = (CRModeCardCCell *)[self.collectionView cellForItemAtIndexPath:indexPath];
+        if (cell) {
+            // 重新配置cell样式（关键：同步isSimplified状态）
+            [cell configCellWithData:self.modeModels[indexPath.row]
+                        isSimplified:(self.selectedIndex == indexPath.row)
+                          indexPath:indexPath];
+        }
+    }
+    // 刷新后重新调整层级（避免样式更新影响ZIndex）
+    [self adjustCellZIndexWithCenterIndex:self.selectedIndex];
 }
 
 #pragma mark - Setters

@@ -8,10 +8,17 @@
 #import "CRModeCardCCell.h"
 
 @interface CRModeCardCCell()
-@property (nonatomic, strong) UIImageView *iconImageView;
-@property (nonatomic, strong) UIImageView *simplifiedIconView;
+{
+    NSInteger _cleanModeValue;
+    NSInteger _cleanModeSIndex;
+    NSArray *_cleanModes;
+}
+@property (nonatomic, strong) UIView *sView;
+@property (nonatomic, strong) UIImageView *simplifiedIconImgV;
+@property (nonatomic, strong) UIView *cView;
+@property (nonatomic, strong) UIImageView *iconImgV;
 @property (nonatomic, strong) UILabel *titleLabel;
-@property (nonatomic, strong) UIButton *modeButton;
+@property (nonatomic, strong) UIButton *modeBtn;
 @property (nonatomic, assign) BOOL isSimplifiedMode;
 @end
 
@@ -31,64 +38,41 @@
 #pragma mark - Layout SubViews
 - (void)layoutCustomViews
 {
-    UIView *cView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 140, 140)];
+    [self.contentView addSubview:self.sView];
+    [self.sView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.edges.equalTo(self.contentView);
+    }];
     
-    cView.backgroundColor = Color_Red;
-    cView.layer.cornerRadius = 16.0f;
+    [self.sView addSubview:self.simplifiedIconImgV];
+    [self.simplifiedIconImgV mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.width.height.offset(40);
+        make.centerX.centerY.equalTo(self.sView);
+    }];
     
+    [self.contentView addSubview:self.cView];
+    [self.cView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.edges.equalTo(self.contentView);
+    }];
     
-    [self.contentView addSubview:cView];
-//
-//    // 简化模式图标
-//    _simplifiedIconView = [[UIImageView alloc] init];
-//    _simplifiedIconView.contentMode = UIViewContentModeScaleAspectFit;
-//    _simplifiedIconView.hidden = YES;
-//    [self addSubview:_simplifiedIconView];
-//    
-//    // 完整内容区域
-//    _iconImageView = [[UIImageView alloc] init];
-//    _iconImageView.contentMode = UIViewContentModeScaleAspectFit;
-//    [self addSubview:_iconImageView];
-//    
-//    _titleLabel = [[UILabel alloc] init];
-//    _titleLabel.font = [UIFont systemFontOfSize:14 weight:UIFontWeightMedium];
-//    _titleLabel.textColor = [UIColor blackColor];
-//    _titleLabel.textAlignment = NSTextAlignmentCenter;
-//    [self addSubview:_titleLabel];
-//    
-//    // 单个清洁强度按钮
-//    _modeButton = [UIButton buttonWithType:UIButtonTypeSystem];
-//    _modeButton.layer.cornerRadius = 8.0f;
-//    _modeButton.titleLabel.font = [UIFont systemFontOfSize:12];
-//    [_modeButton setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
-//    [_modeButton addTarget:self action:@selector(modeButtonTapped:) forControlEvents:UIControlEventTouchUpInside];
-//    [self updateModeButtonUI];
-//    [self addSubview:_modeButton];
-//
-//// 简化图标
-//    [_simplifiedIconView mas_makeConstraints:^(MASConstraintMaker *make) {
-//        make.center.equalTo(self);
-//        make.width.height.equalTo(@30);
-//    }];
-//    
-//    // 完整内容
-//    [_iconImageView mas_makeConstraints:^(MASConstraintMaker *make) {
-//        make.top.equalTo(self.mas_top).offset(16);
-//        make.centerX.equalTo(self);
-//        make.width.height.equalTo(@30);
-//    }];
-//    
-//    [_titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-//        make.top.equalTo(_iconImageView.mas_bottom).offset(8);
-//        make.centerX.equalTo(self);
-//        make.leading.trailing.equalTo(self).inset(8);
-//    }];
-//    
-//    [_modeButton mas_makeConstraints:^(MASConstraintMaker *make) {
-//        make.bottom.equalTo(self.mas_bottom).offset(-16);
-//        make.leading.trailing.equalTo(self).inset(16);
-//        make.height.equalTo(@30);
-//    }];
+    [self.cView addSubview:self.iconImgV];
+    [self.iconImgV mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.width.height.offset(40);
+        make.centerX.equalTo(self.cView);
+        make.top.equalTo(self.cView).offset(12);
+    }];
+    
+    [self.cView addSubview:self.titleLabel];
+    [self.titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.right.equalTo(self.cView).inset(20);
+        make.top.equalTo(self.iconImgV.mas_bottom).offset(4);
+    }];
+    
+    [self.cView addSubview:self.modeBtn];
+    [self.modeBtn mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.right.equalTo(self.cView).inset(20);
+        make.top.equalTo(self.titleLabel.mas_bottom).offset(12);
+        make.height.offset(30);
+    }];
 }
 
 #pragma mark - System Delegate
@@ -98,9 +82,29 @@
 
 
 #pragma mark - Event Response
-- (void)modeButtonTapped:(UIButton *)sender
+- (void)modeButtonClick:(UIButton *)sender
 {
-
+    if (_cleanModeSIndex == 0) {
+        _cleanModeSIndex = 1;
+        [self.modeBtn setBackgroundColor:Color_Theme_CFE9EF];
+        [self setCustomView:self.cView shadowColor:Color_Theme_CFE9EF];
+    }else if(_cleanModeSIndex == 1) {
+        _cleanModeSIndex = 2;
+        [self.modeBtn setBackgroundColor:Color_Theme_F6C7A7];
+        [self setCustomView:self.cView shadowColor:Color_Theme_F6C7A7];
+    }else if(_cleanModeSIndex == 2) {
+        _cleanModeSIndex = 0;
+        [self.modeBtn setBackgroundColor:Color_Theme_CDE3A6];
+        [self setCustomView:self.cView shadowColor:Color_Theme_CDE3A6];
+    }
+    
+    NSDictionary *cleanMode = _cleanModes[_cleanModeSIndex];
+    _cleanModeValue = [cleanMode[@"value"] integerValue];
+    [self.modeBtn setTitle:cleanMode[@"title"] forState:UIControlStateNormal];
+    
+    if ([self.delegate respondsToSelector:@selector(CRModeCardCCellDelegateChangeCleanModeValue:)]) {
+        [self.delegate CRModeCardCCellDelegateChangeCleanModeValue:_cleanModeValue];
+    }
 }
 
 #pragma mark - Network Requests
@@ -109,21 +113,111 @@
 #pragma mark - Public Methods
 + (CGSize)cellSize
 {
-    return CGSizeMake(140, 140);
+    return CGSizeMake(Fit_Screen_W(160), Fit_Screen_W(160));
 }
 
-- (void)configCellWithIndexPath:(NSIndexPath*)indexPath
+- (void)configCellWithData:(NSDictionary*)data isSimplified:(BOOL)isSimplified indexPath:(NSIndexPath*)indexPath
 {
+    self.cView.hidden = !isSimplified;
+    self.sView.hidden = isSimplified;
     
+    self.simplifiedIconImgV.image = Image(data[@"icon"]);
+    self.iconImgV.image = Image(data[@"icon"]);
+    self.titleLabel.text = data[@"title"];
+    _cleanModeSIndex = [data[@"preSelectedIdx"] integerValue];
+    _cleanModes = data[@"preferences"];
+    NSDictionary *cleanMode = _cleanModes[_cleanModeSIndex];
+    _cleanModeValue = [cleanMode[@"value"] integerValue];
+    [self.modeBtn setTitle:cleanMode[@"title"] forState:UIControlStateNormal];
+    
+    if (!isSimplified) {
+        UIColor *bgColor = nil;
+        if (_cleanModeSIndex == 0) {
+            bgColor = Color_Theme_CDE3A6;
+        } else if (_cleanModeSIndex == 1) {
+            bgColor = Color_Theme_CFE9EF;
+        } else if (_cleanModeSIndex == 2) {
+            bgColor = Color_Theme_F6C7A7;
+        }
+        [self.modeBtn setBackgroundColor:bgColor];
+        [self setCustomView:self.cView shadowColor:bgColor];
+    }
 }
 #pragma mark - Private Methods
+///设置view的阴影
+- (void)setCustomView:(UIView*)view shadowColor:(UIColor*)color
+{
+    view.layer.cornerRadius = 16.f;
+    view.layer.shadowColor = color.CGColor;
+    view.layer.shadowRadius = 12;
+    view.layer.shadowOpacity = 0.8;
+    view.layer.shadowOffset = CGSizeZero;
+}
 
 
 #pragma mark - Setters
 
 
 #pragma mark - Getters
+- (UIView*)sView
+{
+    if (!_sView) {
+        _sView = [[UIView alloc] initWithFrame:CGRectZero];
+        _sView.backgroundColor = Color_White;
+        [self setCustomView:_sView shadowColor:Color_Theme_131F27_40];
+    }
+    return _sView;
+}
 
+- (UIImageView*)simplifiedIconImgV
+{
+    if (!_simplifiedIconImgV) {
+        _simplifiedIconImgV = [[UIImageView alloc] initWithFrame:CGRectZero];
+    }
+    return _simplifiedIconImgV;
+}
 
+- (UIView*)cView
+{
+    if (!_cView) {
+        _cView = [[UIView alloc] initWithFrame:CGRectZero];
+        _cView.backgroundColor = Color_White;
+        [self setCustomView:_cView shadowColor:Color_Theme_CFE9EF];
+    }
+    return _cView;
+}
+
+- (UIImageView*)iconImgV
+{
+    if (!_iconImgV) {
+        _iconImgV = [[UIImageView alloc] initWithFrame:CGRectZero];
+    }
+    return _iconImgV;
+}
+
+- (UILabel*)titleLabel
+{
+    if (!_titleLabel) {
+        _titleLabel = [[UILabel alloc] initWithFrame:CGRectZero];
+        _titleLabel.font = PoppinsFontMedium(FontSize18);
+        _titleLabel.textColor = Color_Theme_131F27;
+        _titleLabel.textAlignment = NSTextAlignmentCenter;
+        _titleLabel.numberOfLines = 0;
+    }
+    return _titleLabel;
+}
+
+- (UIButton*)modeBtn
+{
+    if (!_modeBtn) {
+        _modeBtn = [[UIButton alloc] initWithFrame:CGRectZero];
+        _modeBtn.layer.cornerRadius = 8.f;
+        [_modeBtn setBackgroundColor:Color_Theme_CFE9EF];
+        _modeBtn.titleLabel.font = PoppinsFontRegular(FontSize14);
+        [_modeBtn setTitleColor:Color_Theme_131F27 forState:UIControlStateNormal];
+        [_modeBtn addTarget:self action:@selector(modeButtonClick:) forControlEvents:UIControlEventTouchUpInside];
+    }
+    return _modeBtn;
+}
 
 @end

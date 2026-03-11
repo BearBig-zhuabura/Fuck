@@ -38,6 +38,8 @@
 
 #define Color_Theme_EB813B          [UIColor colorWithHexString:@"#EB813B"]
 #define Color_Theme_CFE9EF          [UIColor colorWithHexString:@"#CFE9EF"]
+#define Color_Theme_CDE3A6          [UIColor colorWithHexString:@"#CDE3A6"]
+#define Color_Theme_F6C7A7          [UIColor colorWithHexString:@"#F6C7A7"]
 
 #define Color_Theme_3C411A         [UIColor colorWithHexString:@"#3C411A"]
 

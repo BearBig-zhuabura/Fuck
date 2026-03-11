@@ -21,6 +21,7 @@
 // 屏幕宽高（随横竖屏变化）
 #define Screen_W               [[UIScreen mainScreen] bounds].size.width
 #define Screen_H               [[UIScreen mainScreen] bounds].size.height
+#define Fit_Screen_W(w) ((w) * ([UIScreen mainScreen].bounds.size.width) / 375.f)
 
 // 设备物理宽高（不随横竖屏变化）
 #define Device_Screen_W        (IS_LANDSCAPE ? Screen_H : Screen_W)

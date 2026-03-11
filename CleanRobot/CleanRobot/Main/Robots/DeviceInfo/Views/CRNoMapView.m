@@ -5,14 +5,14 @@
 //  Created by weaponChen on 2026/1/29.
 //
 
-#import "CRNoDeviceView.h"
+#import "CRNoMapView.h"
 #import "CRCommonViews.h"
-@interface CRNoDeviceView()
-@property(nonatomic, strong)UIImageView *noDeviceImgv;
+@interface CRNoMapView()
+@property(nonatomic, strong)UIImageView *noMapImgv;
 @property(nonatomic, strong)UILabel *tipLabel;
 @end
 
-@implementation CRNoDeviceView
+@implementation CRNoMapView
 
 #pragma mark - Life Cycle
 
@@ -28,10 +28,10 @@
 #pragma mark - Layout SubViews
 - (void)layoutCustomViews
 {
-    [self addSubview:self.noDeviceImgv];
+    [self addSubview:self.noMapImgv];
     [self addSubview:self.tipLabel];
     
-    [self.noDeviceImgv mas_makeConstraints:^(MASConstraintMaker *make) {
+    [self.noMapImgv mas_makeConstraints:^(MASConstraintMaker *make) {
         make.centerX.equalTo(self);
         make.top.equalTo(self);
         make.width.offset(200);
@@ -39,7 +39,7 @@
     }];
     
     [self.tipLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(self.noDeviceImgv.mas_bottom).offset(20);
+        make.top.equalTo(self.noMapImgv.mas_bottom).offset(20);
         make.left.right.equalTo(self).inset(64);
         make.bottom.equalTo(self);
     }];
@@ -71,12 +71,12 @@
 
 
 #pragma mark - Getters
-- (UIImageView*)noDeviceImgv
+- (UIImageView*)noMapImgv
 {
-    if (!_noDeviceImgv) {
-        _noDeviceImgv = [[UIImageView alloc] initWithImage:Image(@"no_device")];
+    if (!_noMapImgv) {
+        _noMapImgv = [[UIImageView alloc] initWithImage:Image(@"no_map")];
     }
-    return _noDeviceImgv;
+    return _noMapImgv;
 }
 
 - (UILabel*)tipLabel
