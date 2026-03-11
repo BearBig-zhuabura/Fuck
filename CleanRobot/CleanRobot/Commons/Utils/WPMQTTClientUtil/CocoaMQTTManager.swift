@@ -209,9 +209,13 @@ extension CocoaMQTTManager: CocoaMQTTDelegate {
             
             // 自动订阅指定主题
             guard !deviceNo.isEmpty, !userNo.isEmpty, !region.isEmpty else { return }
-            let topic = "/status/\(deviceNo)/\(userNo)/\(region)/"
-            subscribeTopic(topic)
-            print("[WPMQTT] 自动订阅主题：\(topic)")
+            let stopic = "/status/\(deviceNo)/\(userNo)/\(region)/"
+            subscribeTopic(stopic)
+            print("[WPMQTT] 自动订阅主题：\(stopic)")
+            
+            let rtopic = "/result/\(deviceNo)/\(userNo)/\(region)/"
+            subscribeTopic(rtopic)
+            print("[WPMQTT] 自动订阅主题：\(rtopic)")
         } else {
             updateState(.disconnected)
             let error = NSError(domain: "WPMQTTError", code: -5, userInfo: [NSLocalizedDescriptionKey: "连接被拒绝：\(ack.rawValue)"])

@@ -176,6 +176,13 @@
 - (void)wpBluetoothUtilDelegateWithConnectDeviceSuccess:(BOOL)isSuccess
 {
     _isConnetSuccess = isSuccess;
+    if (isSuccess) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            [self getMapData];
+            [self getMapListData];
+        });
+        
+    }
 }
 
 - (void)wpBluetoothUtilDelegateWithGetDeviceBaseInfoRes:(NSDictionary *)data
@@ -251,6 +258,23 @@
 }
 
 #pragma mark - Network Requests
+
+///获取地图列表数据
+- (void)getMapListData
+{
+    [self.bluetoothUtil getMapListWithRes:^(NSDictionary * _Nonnull result) {
+        WPLog(@"获取到地图列表数据%@",result);
+    }];
+}
+
+///获取当前地图数据
+- (void)getMapData
+{
+    [self.bluetoothUtil getMapWithRes:^(NSDictionary * _Nonnull result) {
+        WPLog(@"获取到当前地图数据%@",result);
+    }];
+}
+
 
 - (void)drawView
 {

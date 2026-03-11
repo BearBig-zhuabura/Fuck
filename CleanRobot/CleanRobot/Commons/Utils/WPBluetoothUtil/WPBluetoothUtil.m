@@ -873,7 +873,7 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
 
 #pragma mark - 心跳包管理
 ///======================心跳设置开始========================
-/// 启动心跳定时器（30秒一次）
+/// 启动心跳定时器（15秒一次）
 - (void)startHeartbeatTimer
 {
     // 先销毁已有定时器，避免重复
@@ -886,14 +886,14 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     }
     
     // 创建定时器（主队列，避免子线程操作蓝牙）
-    _heartbeatTimer = [NSTimer scheduledTimerWithTimeInterval:30.0
+    _heartbeatTimer = [NSTimer scheduledTimerWithTimeInterval:15.0
                                                       target:self
                                                     selector:@selector(sendHeartData)
                                                     userInfo:nil
                                                      repeats:YES];
     // 加入主运行循环，确保后台也能触发
     [[NSRunLoop mainRunLoop] addTimer:_heartbeatTimer forMode:NSRunLoopCommonModes];
-    WPLog(@"✅ 心跳定时器已启动（30秒/次）");
+    WPLog(@"✅ 心跳定时器已启动（15秒/次）");
 }
 
 /// 停止心跳定时器
