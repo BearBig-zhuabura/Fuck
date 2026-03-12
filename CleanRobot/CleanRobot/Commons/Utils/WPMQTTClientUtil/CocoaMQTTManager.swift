@@ -8,16 +8,15 @@
 import Foundation
 import CocoaMQTT
 
-// 方案1：移除 Sendable 协议（兼容低版本 Swift，且实际场景无并发风险）
+///CocoaMQTTManager 桥接管理类
 @objc final class CocoaMQTTManager: NSObject {
-    // 单例（主线程初始化，避免并发问题）
     @objc @MainActor static let shared = CocoaMQTTManager()
     private override init() {}
     
-    // MARK: - 配置属性（解决 mutable Sendable 报错）
+    // MARK: - 配置属性
     @objc var clientId: String = ""          // 客户端ID（必填）
     @objc var host: String = ""              // 服务器地址
-    @objc var port: UInt16 = 8883            // WebSocket 端口
+    @objc var port: UInt16 = 9603            // WebSocket 端口
     @objc var username: String?              // 用户名（可选）
     @objc var password: String?              // 密码（可选）
     @objc var keepAlive: UInt16 = 30         // 保活间隔（秒）
@@ -32,7 +31,7 @@ import CocoaMQTT
     private var reconnectCount: Int = 0// 重连次数
     private let maxReconnectCount: Int = 10 // 最大重连次数
     
-    // MARK: - 回调（OC 可调用的 block）
+    // MARK: - 回调供OC调用的
     @objc var onStateChanged: ((WPMQTTConnectState) -> Void)?
     @objc var onMessageReceived: ((String, String) -> Void)?
     @objc var onErrorOccurred: ((NSError) -> Void)?
@@ -40,24 +39,24 @@ import CocoaMQTT
     // MARK: - 对外方法
     /// 连接 MQTT over WebSocket
     @objc func connect() {
-        // 1. 校验必填参数
+        // 校验必填参数
         guard !clientId.isEmpty, !host.isEmpty else {
             let error = NSError(domain: "WPMQTTError", code: -1, userInfo: [NSLocalizedDescriptionKey: "host和clientId不能为空"])
             onErrorOccurred?(error)
             return
         }
         
-        // 2. 断开旧连接
+        // 先断开旧连接
         disconnect()
         
-        // 3. 更新状态
+        // 更新状态
         updateState(.connecting)
         
-        // 4. 配置 WebSocket Socket
+        // 配置 WebSocket Socket
         let wsUrl = "ws://\(host):\(port)\(webSocketPath)"
 
         let wsSocket = CocoaMQTTWebSocket(uri: webSocketPath)
-        // 初始化 CocoaMQTT（正确构造方法）
+        // 初始化 CocoaMQTT
         let mqtt = CocoaMQTT(
             clientID: clientId,
             host: host,
@@ -71,7 +70,7 @@ import CocoaMQTT
         mqtt.delegate = self
         self.mqttClient = mqtt
         
-        // 6. 发起连接
+        // 发起连接
         print("[WPMQTT] 开始连接：clientId=\(clientId)，WebSocket URL=\(wsUrl)")
         _ = mqtt.connect()
     }
@@ -118,7 +117,7 @@ import CocoaMQTT
             print("[WPMQTT] 发布失败：消息/主题为空或未连接")
             return
         }
-        // 修复：publish 返回 Int?（messageId），判断非 nil 即为成功
+        // publish 返回 Int?（messageId），判断非 nil 即为成功
         let messageId = mqttClient?.publish(topic, withString: message, qos: qos, retained: false)
         let success = messageId != nil
         if success {
@@ -181,24 +180,15 @@ import CocoaMQTT
 
 // MARK: - CocoaMQTTDelegate
 extension CocoaMQTTManager: CocoaMQTTDelegate {
-    func mqtt(_ mqtt: CocoaMQTT, didPublishMessage message: CocoaMQTTMessage, id: UInt16) {
-        
-    }
     
-    func mqtt(_ mqtt: CocoaMQTT, didPublishAck id: UInt16) {
-        
-    }
-    
-    func mqtt(_ mqtt: CocoaMQTT, didReceiveMessage message: CocoaMQTTMessage, id: UInt16) {
-        
-    }
-    
+    ///保活ping
     func mqttDidPing(_ mqtt: CocoaMQTT) {
         
     }
     
+    ///收到保活ping消息
     func mqttDidReceivePong(_ mqtt: CocoaMQTT) {
-        
+        print("[WPMQTT] 收到Ping（mqttDidReceivePong）")
     }
     
     /// 连接成功回调
@@ -224,12 +214,21 @@ extension CocoaMQTTManager: CocoaMQTTDelegate {
         }
     }
     
-    /// 接收消息回调（协议要求的正确方法：无 id 参数）
-    func mqtt(_ mqtt: CocoaMQTT, didReceiveMessage message: CocoaMQTTMessage) {
+    /// 发布消息
+    func mqtt(_ mqtt: CocoaMQTT, didPublishMessage message: CocoaMQTTMessage, id: UInt16) {
+        print("[WPMQTT] 发布消息（didPublishMessage）:\(message)")
+    }
+    /// 发布消息回调
+    func mqtt(_ mqtt: CocoaMQTT, didPublishAck id: UInt16) {
+        print("[WPMQTT] 发布消息（didPublishAck）:\(id)")
+    }
+    
+    /// 接收消息回调
+    func mqtt(_ mqtt: CocoaMQTT, didReceiveMessage message: CocoaMQTTMessage, id: UInt16) {
+        print("[WPMQTT] 收到原始消息（didReceiveMessage回调）:\(message)")
         let topic = message.topic
         let msgStr = message.string ?? ""
         onMessageReceived?(topic, msgStr)
-        print("[WPMQTT] 收到消息：\(topic) -> \(msgStr)")
     }
     
     /// 连接断开回调
@@ -249,6 +248,8 @@ extension CocoaMQTTManager: CocoaMQTTDelegate {
         if !failed.isEmpty {
             let error = NSError(domain: "WPMQTTError", code: -6, userInfo: [NSLocalizedDescriptionKey: "订阅失败：\(failed.joined(separator: ","))"])
             onErrorOccurred?(error)
+        }else{
+            print("[WPMQTT] 订阅成功：\(success)")
         }
     }
     

@@ -33,8 +33,15 @@ NS_ASSUME_NONNULL_BEGIN
 /// @param data 二进制数据
 + (NSString *)bytesToHex:(NSData *)data;
 
-/// 创建断开连接请求的JSON字符串
-+ (NSString *)createDisconnectRequest;
+
+/// 将JSON字符串转为NSDictionary字典对象
+/// @param jsonString 待转换的JSON字符串（nil/空字符串会返回nil）
+/// @return 转换后的字典，转换失败返回nil
++ (NSDictionary *)convertJsonStringToDictionary:(NSString *)jsonString;
+
+/// 解析设备心跳数据
+/// @param valueArray 收到的二进制数据数组（必须包含22个NSNumber元素）
++ (NSDictionary *)parseDeviceHeartDataWithValueArray:(NSArray<NSNumber *> *)valueArray;
 
 @end
 

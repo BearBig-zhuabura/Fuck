@@ -40,7 +40,7 @@
     
     CGFloat collectionW = Screen_W ;
     CGFloat collectionH = Fit_Screen_W(160);
-    CGFloat collectionY = 0;
+    CGFloat collectionY = 10;
     
     self.collectionView = [[UICollectionView alloc] initWithFrame:CGRectMake(0, collectionY, collectionW, collectionH) collectionViewLayout:layout];
     self.collectionView.backgroundColor = Color_Clear;

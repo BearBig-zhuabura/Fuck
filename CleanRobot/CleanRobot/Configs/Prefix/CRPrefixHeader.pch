@@ -23,6 +23,7 @@
 #import "Macro_ServiceAddress.h"
 
 //category
+#import "NSDate+wp.h"
 #import "UIColor+wp.h"
 #import "NSString+wp.h"
 #import "UILabel+wp.h"
