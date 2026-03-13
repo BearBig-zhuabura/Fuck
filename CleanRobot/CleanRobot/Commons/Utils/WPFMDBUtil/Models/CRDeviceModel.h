@@ -11,28 +11,30 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface CRDeviceModel : NSObject
 /// 设备名称
-@property (nonatomic, copy) NSString *name;
+@property (nonatomic, copy) NSString *deviceName;
 /// MAC地址
-@property (nonatomic, copy) NSString *macAddress;
-/// 设备SN码（唯一标识，作为主键）
-@property (nonatomic, copy) NSString *sn;
+@property (nonatomic, copy) NSString *deviceMacAddress;
+/// 设备SN码
+@property (nonatomic, copy) NSString *deviceSN;
+/// DID
+@property (nonatomic, copy) NSString *deviceDid;
 /// MQTT地址
 @property (nonatomic, copy) NSString *mqttUrl;
-/// DID
-@property (nonatomic, copy) NSString *did;
 /// wifi名称
 @property (nonatomic, copy) NSString *wifiName;
-/// 是否在线（如：0-不在线 1-在线）
+/// wifi rssi 强度
+@property (nonatomic, copy) NSString *wifiRssi;
+/// 是否在线（如：0-正常开机 1-关机）
 @property (nonatomic, assign) NSInteger onlineStatus;
 /// 电量（0-100）
 @property (nonatomic, assign) NSInteger battery;
 /// 设备类型
 @property (nonatomic, assign) NSInteger deviceType;
-/// 设备状态（如：0-未连接 1-已连接 2-异常）
+/// 设备状态（如：0-关机 1-待机  2 水下运行 3水下通讯 4 低电量 5充电中 6 升级中）
 @property (nonatomic, assign) NSInteger status;
 /// 设备模式（如：0-Standard Mode  1-Floor Mode  2-Wall Mode  3-Waterline Mode  5-Max+ Mode）
 @property (nonatomic, assign) NSInteger mode;
-/// 清洁模式（如：0-ECO  1-Normal  2-Turbo）
+/// 清洁模式（如：0-ECO  1-NORMAL  2-DEEP）
 @property (nonatomic, assign) NSInteger cleanMode;
 ///(x,y)
 @property (nonatomic, copy) NSString *outletPoints;
@@ -41,17 +43,19 @@ NS_ASSUME_NONNULL_BEGIN
 ///运行时间
 @property (nonatomic, copy) NSString *runTime;
 ///运行面积
-@property (nonatomic, copy) NSString *runArea;
+@property (nonatomic, assign) CGFloat runArea;
 ///硬件版本
 @property (nonatomic, copy) NSString *hardwareVersion;
+///主版本
+@property (nonatomic, copy) NSString *version;
+///用户code
+@property (nonatomic, copy) NSString *userCode;
 /// 最后更新时间（用于排查数据）
 @property (nonatomic, copy) NSString *updateTime;
 
 /// 将模型转为字典（用于数据库存储）
 - (NSDictionary *)toDictionary;
 
-/// 从字典初始化模型
-+ (instancetype)deviceWithDictionary:(NSDictionary *)dict;
 @end
 
 NS_ASSUME_NONNULL_END

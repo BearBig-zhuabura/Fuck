@@ -10,33 +10,33 @@
 @implementation CRDeviceModel
 - (NSDictionary *)toDictionary
 {
-    NSDateFormatter *formatter = [[NSDateFormatter alloc] init];
-    formatter.dateFormat = @"yyyy-MM-dd HH:mm:ss";
-    NSString *updateTime = self.updateTime ?: [formatter stringFromDate:[NSDate date]];
+//    NSDateFormatter *formatter = [[NSDateFormatter alloc] init];
+//    formatter.dateFormat = @"yyyy-MM-dd HH:mm:ss";
+//    NSString *updateTime = self.updateTime ?: [formatter stringFromDate:[NSDate date]];
     
     return @{
-        @"name": self.name ?: @"",
-        @"sn": self.sn ?: @"",
-        @"macAddress": self.macAddress ?: @"",
-        @"did": self.did ?: @"",
+        @"deviceName": self.deviceName ?: @"",
+        @"deviceSN": self.deviceSN ?: @"",
+        @"deviceMacAddress": self.deviceMacAddress ?: @"",
+        @"deviceDid": self.deviceDid ?: @"",
+        @"mqttUrl":self.mqttUrl ?:@"",
+        @"wifiName": self.wifiName ?:@"",
+        @"wifiRssi": self.wifiRssi?:@"",
+        @"onlineStatus":@(self.onlineStatus),
+        @"deviceType": @(self.deviceType),
         @"battery": @(self.battery),
         @"status": @(self.status),
         @"mode": @(self.mode),
-        @"updateTime": updateTime
+        @"cleanMode":@(self.cleanMode),
+        @"outletPoints": self.outletPoints?:@"0,0",
+        @"waitTime": self.waitTime?:@"",
+        @"runTime": self.runTime?:@"",
+        @"runArea": @(self.runArea),
+        @"hardwareVersion": self.hardwareVersion ?:@"",
+        @"version": self.version ?:@"",
+        @"userCode": self.userCode ?:@"",
+        @"updateTime": self.updateTime?:@"",
     };
 }
 
-+ (instancetype)deviceWithDictionary:(NSDictionary *)dict
-{
-    CRDeviceModel *device = [[self alloc] init];
-    device.name = dict[@"name"];
-    device.sn = dict[@"sn"];
-    device.macAddress = dict[@"macAddress"];
-    device.did = dict[@"did"];
-    device.battery = [dict[@"battery"] integerValue];
-    device.status = [dict[@"status"] integerValue];
-    device.mode = [dict[@"mode"] integerValue];
-    device.updateTime = dict[@"updateTime"];
-    return device;
-}
 @end
