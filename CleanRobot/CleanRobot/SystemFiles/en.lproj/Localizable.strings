@@ -220,3 +220,9 @@
 "sureUnbindDevice" = "Are you sure you want to unbind the device?";
 "murkyWaterCleaningcomplete" = "Murky Water Cleaning cycle complete: Please empty the dust bag";
 
+"bluetoothConnected" = "Bluetooth Connected";
+"bluetoothPairing" = "Bluetooth Pairing";
+"bluetoothDisconnectedTip" = "Please check if Bluetooth is enabled and paired on your phone";
+
+"wifiConnected" = "WiFi Connected";
+

@@ -81,6 +81,7 @@ static const MBProgressHUD *hud;
     }else{
         hud.label.text = text;
         hud.label.font = PoppinsFontMedium(FontSize14);
+        hud.label.numberOfLines = 0;
         hud.contentColor = [UIColor whiteColor];
         hud.margin = 15;
         hud.bezelView.color = [[UIColor blackColor] colorWithAlphaComponent:0.8];

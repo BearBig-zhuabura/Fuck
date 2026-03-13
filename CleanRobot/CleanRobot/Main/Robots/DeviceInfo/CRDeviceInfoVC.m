@@ -9,6 +9,7 @@
 #import "CRModeChoseVC.h"
 #import "CRDeviceMoreVC.h"
 #import "CRRetrievalSetVC.h"
+#import "CRNetworkConfigurationVC.h"
 
 #import "CRDeviceStatesView.h"
 #import "CRCommonViews.h"
@@ -26,9 +27,15 @@
 
 @interface CRDeviceInfoVC ()<WPBluetoothUtilDelegate, CRModeCardViewDelegate>
 {
+    CBManagerState _state; //蓝牙状态
+    NSTimer *_connetTimer; //连接定时器
     bool _isBluetoothConnetSuccess;
+    NSInteger _wifiRssiValue; //wifi强度 >0
 }
 @property(nonatomic, strong)CRDeviceStatesView *statesView;
+@property(nonatomic, strong)UIButton *bluetoothBtn;
+@property(nonatomic, strong)UIButton *wifiBtn;
+@property(nonatomic, strong)UIButton *deviceBtn;
 @property(nonatomic, strong)CRNoMapView *noMapView;
 @property(nonatomic, strong)WPDynamicDrawView *dynamicDrawView;
 @property(nonatomic, strong)CRModeCardView *modeCardView;
@@ -45,6 +52,7 @@
 {
     [super viewDidLoad];
     self.navigationItem.title = self.model.DeviceName;
+    self.view.backgroundColor = Color_White;
     _isBluetoothConnetSuccess = NO;
     [self setNav];
     [self setSubView];
@@ -109,21 +117,26 @@
         make.top.equalTo(contentView).offset(10);
         make.right.equalTo(contentView).inset(20);
     }];
-    UIButton *blthBtn = [CRCommonViews createCircleBtnWithIcon:@"bluetooth" bgColor:Color_Theme_131F27_10 radius:24.f];
-    UIButton *wifiBtn = [CRCommonViews createCircleBtnWithIcon:@"wifi" bgColor:Color_Theme_131F27_10 radius:24.f];
-    UIButton *addBtn = [CRCommonViews createCircleBtnWithIcon:@"icon1" bgColor:Color_Theme_131F27_10 radius:24.f];
+    UIButton *blthBtn = [CRCommonViews createCircleBtnWithIcon:@"bluetooth_connected" bgColor:Color_Clear radius:24.f];
+    [blthBtn addTarget:self action:@selector(blthClick) forControlEvents:UIControlEventTouchUpInside];
+    UIButton *wifiBtn = [CRCommonViews createCircleBtnWithIcon:@"wifi_connected" bgColor:Color_Clear radius:24.f];
+    [wifiBtn addTarget:self action:@selector(wifiClick) forControlEvents:UIControlEventTouchUpInside];
+    UIButton *deviceBtn = [CRCommonViews createCircleBtnWithIcon:@"device_connected" bgColor:Color_Clear radius:24.f];
+    [deviceBtn addTarget:self action:@selector(deviceClick) forControlEvents:UIControlEventTouchUpInside];
     [btnView addSubview:blthBtn];
     [btnView addSubview:wifiBtn];
-    [btnView addSubview:addBtn];
-    
-    [addBtn mas_makeConstraints:^(MASConstraintMaker *make) {
+    [btnView addSubview:deviceBtn];
+    self.bluetoothBtn = blthBtn;
+    self.wifiBtn = wifiBtn;
+    self.deviceBtn = deviceBtn;
+    [deviceBtn mas_makeConstraints:^(MASConstraintMaker *make) {
         make.right.equalTo(btnView);
         make.width.height.offset(48);
         make.centerY.equalTo(btnView.mas_centerY);
     }];
     
     [wifiBtn mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.right.equalTo(addBtn.mas_left).offset(-12);
+        make.right.equalTo(deviceBtn.mas_left).offset(-12);
         make.width.height.offset(48);
         make.centerY.equalTo(btnView.mas_centerY);
     }];
@@ -169,10 +182,21 @@
 
 #pragma -WPBluetoothUtilDelegate
 
+- (void)wpBluetoothUtilDelegateWithConnectState:(CBManagerState)state
+{
+    _state = state;
+    if (_state == CBManagerStatePoweredOff || _state == CBManagerStateUnauthorized) {
+        [self.bluetoothBtn setImage:Image(@"bluetooth_disconnected") forState:UIControlStateNormal];
+    }else{
+        [self.bluetoothBtn setImage:Image(@"bluetooth_connected") forState:UIControlStateNormal];
+    }
+}
+
 - (void)wpBluetoothUtilDelegateWithConnectDeviceSuccess:(BOOL)isSuccess
 {
     _isBluetoothConnetSuccess = isSuccess;
     if (isSuccess) {
+        [self stopHeartbeatTimer];
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
             [self getMapData];
             [self getMapListData];
@@ -183,6 +207,15 @@
 
 - (void)wpBluetoothUtilDelegateWithGetDeviceBaseInfoRes:(NSDictionary *)data
 {
+    NSDictionary *wifiRssi = data[@"wifi_rssi"];
+    NSNumber *wifi_rssi_value = wifiRssi[@"value"];
+    _wifiRssiValue = [wifi_rssi_value integerValue];
+    if (_wifiRssiValue == 0 ) {
+        [self.wifiBtn setImage:Image(@"wifi_disconnected") forState:UIControlStateNormal];
+    }else{
+        [self.wifiBtn setImage:Image(@"wifi_connected") forState:UIControlStateNormal];
+    }
+    
     [self.statesView configViewWithData:data];
 }
 
@@ -257,11 +290,12 @@
 - (void)disconnectBluetooth
 {
     [self.bluetoothUtil stopScan];
+    [self stopHeartbeatTimer];
     if (_isBluetoothConnetSuccess) {
         [self.bluetoothUtil stopConnectDeviceWithRes:^(NSDictionary * _Nonnull result) {}];
     }
 }
-
+///点击告警
 - (void)alarmClick
 {
     [CRNewVersionView showWithData:@{
@@ -270,13 +304,43 @@
         @"isMust": @(0),
     }];
 }
-
+///点击更多
 - (void)moreClick
 {
     CRDeviceMoreVC *vc = [CRDeviceMoreVC new];
     vc.model = self.model;
     [self.navigationController pushViewController:vc animated:YES];
 }
+
+///点击蓝牙
+- (void)blthClick
+{
+    if (_state == CBManagerStatePoweredOff || _state == CBManagerStateUnauthorized) {
+        [MBProgressHUD showTips:[[WPLanguageUtil sharedManager] localizedStringForKey:@"bluetoothDisconnectedTip"]];
+    }else if(_state == CBManagerStatePoweredOn && _isBluetoothConnetSuccess){
+        [MBProgressHUD showTips:[[WPLanguageUtil sharedManager] localizedStringForKey:@"bluetoothConnected"]];
+    }else{
+        [MBProgressHUD showTips:[[WPLanguageUtil sharedManager] localizedStringForKey:@"bluetoothPairing"]];
+    }
+}
+
+///点击wifi
+- (void)wifiClick
+{
+    if (_wifiRssiValue > 0) {
+        [MBProgressHUD showTips:[[WPLanguageUtil sharedManager] localizedStringForKey:@"wifiConnected"]];
+    }else{
+        CRNetworkConfigurationVC *vc = [CRNetworkConfigurationVC new];
+        [self.navigationController pushViewController:vc animated:YES];
+    }
+}
+
+///点击设备基站
+- (void)deviceClick
+{
+    
+}
+
 
 - (void)retrievalSetTap:(UITapGestureRecognizer*)sender
 {
@@ -354,6 +418,7 @@
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [self.bluetoothUtil checkBluetoothWithService:WPCOMMUNICATION_SERVICE deviceSN:self.model.BluetoothSN];
     });
+    [self startHeartbeatTimer];
 }
 
 
@@ -361,6 +426,26 @@
 
 
 #pragma mark - Private Methods
+/// 启动连接定时器（10秒）
+- (void)startHeartbeatTimer
+{
+    [self stopHeartbeatTimer];
+    _connetTimer = [NSTimer scheduledTimerWithTimeInterval:10.0
+                                                      target:self
+                                                    selector:@selector(disconnectBluetooth)
+                                                    userInfo:nil
+                                                     repeats:YES];
+    [[NSRunLoop mainRunLoop] addTimer:_connetTimer forMode:NSRunLoopCommonModes];
+}
+
+/// 停止心跳定时器
+- (void)stopHeartbeatTimer
+{
+    if (_connetTimer) {
+        [_connetTimer invalidate];
+        _connetTimer = nil;
+    }
+}
 
 
 #pragma mark - Setters

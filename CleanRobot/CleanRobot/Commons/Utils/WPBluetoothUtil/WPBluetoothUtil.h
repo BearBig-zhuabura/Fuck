@@ -48,6 +48,11 @@ typedef void(^WPSendDataToDeviceCallBack)(NSDictionary *result);
 @protocol WPBluetoothUtilDelegate <NSObject>
 
 @optional
+
+/// 蓝牙连接状态
+- (void)wpBluetoothUtilDelegateWithConnectState:(CBManagerState)state;
+
+
 /// 扫描到的符合特征的设备
 - (void)wpBluetoothUtilDelegateWithScanDevices:(NSArray*)devices;
 

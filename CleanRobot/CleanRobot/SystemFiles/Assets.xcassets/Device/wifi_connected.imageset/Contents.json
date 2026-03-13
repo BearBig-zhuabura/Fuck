@@ -5,12 +5,12 @@
       "scale" : "1x"
     },
     {
-      "filename" : "icon1@2x.png",
+      "filename" : "wifi_connected@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "icon1@3x.png",
+      "filename" : "wifi_connected@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

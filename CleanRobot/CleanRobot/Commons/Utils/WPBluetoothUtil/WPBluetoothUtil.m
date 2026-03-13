@@ -334,6 +334,7 @@
         case CBManagerStatePoweredOff:
             WPLog(@"蓝牙未开启");
             WPSetUserDefaults(@"0", WP_FirstAuthBluetooth);
+            [self stopHeartbeatTimer];
             [self showBluetoothSettingTip];
             break;
         case CBManagerStateUnsupported:
@@ -343,6 +344,7 @@
         case CBManagerStateUnauthorized:
             WPLog(@"蓝牙权限未授权");
             WPSetUserDefaults(@"0", WP_FirstAuthBluetooth);
+            [self stopHeartbeatTimer];
             [self showBluetoothSettingTip];
             break;
         case CBManagerStateResetting:
@@ -355,6 +357,10 @@
         default:
             WPLog(@"蓝牙不可用，状态：%ld", (long)central.state);
             break;
+    }
+    
+    if ([self.delegate respondsToSelector:@selector(wpBluetoothUtilDelegateWithConnectState:)]) {
+        [self.delegate wpBluetoothUtilDelegateWithConnectState:central.state];
     }
 }
 
