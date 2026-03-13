@@ -81,7 +81,9 @@
 #pragma mark - Public Methods
 - (void)configViewWithData:(NSDictionary*)data
 {
-    self.powerLabel.text = data[@"battery"];
+    NSDictionary *batteryInfo = data[@"battery_info"];
+    NSNumber *battery_value_percent = batteryInfo[@"battery_value_percent"];
+    self.powerLabel.text = [NSString stringWithFormat:@"%@",battery_value_percent];
 }
 
 #pragma mark - Private Methods

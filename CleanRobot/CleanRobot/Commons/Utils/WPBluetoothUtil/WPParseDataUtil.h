@@ -40,8 +40,8 @@ NS_ASSUME_NONNULL_BEGIN
 + (NSDictionary *)convertJsonStringToDictionary:(NSString *)jsonString;
 
 /// 解析设备心跳数据
-/// @param valueArray 收到的二进制数据数组（必须包含22个NSNumber元素）
-+ (NSDictionary *)parseDeviceHeartDataWithValueArray:(NSArray<NSNumber *> *)valueArray;
+/// @param input 输入的数据，蓝牙模式是NSData  mqtt是10进制数组
++ (NSDictionary *)parseDeviceHeartDataWithInputData:(id)input;
 
 @end
 

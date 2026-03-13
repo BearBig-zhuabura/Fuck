@@ -27,16 +27,12 @@
 @interface CRDeviceInfoVC ()<WPBluetoothUtilDelegate, CRModeCardViewDelegate>
 {
     bool _isBluetoothConnetSuccess;
-    bool _isMQTTConnetSuccess;
 }
 @property(nonatomic, strong)CRDeviceStatesView *statesView;
 @property(nonatomic, strong)CRNoMapView *noMapView;
 @property(nonatomic, strong)WPDynamicDrawView *dynamicDrawView;
 @property(nonatomic, strong)CRModeCardView *modeCardView;
-
 @property(nonatomic, strong)WPBluetoothUtil *bluetoothUtil;
-@property(nonatomic, strong)WPMQTTClientUtil *mqttUtil;
-
 @property(nonatomic, strong)NSArray *modes;
 
 @end
@@ -50,11 +46,9 @@
     [super viewDidLoad];
     self.navigationItem.title = self.model.DeviceName;
     _isBluetoothConnetSuccess = NO;
-    _isMQTTConnetSuccess = NO;
     [self setNav];
     [self setSubView];
     [self initWPBluetoothUtil];
-    [self initWPWebSocketUtil];
 }
 
 - (void)dealloc
@@ -163,7 +157,7 @@
     [self.view addSubview:self.modeCardView];
     [self.modeCardView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.leading.trailing.equalTo(self.view);
-        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom).offset(-20);
+        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
         make.height.offset(Fit_Screen_W(180));
     }];
 }
@@ -201,7 +195,8 @@
         NSDictionary *payload = @{
             @"start_cleaning":@{
                 @"mode":mode[@"value"],
-            }
+            },
+            @"id": [NSDate current13BitTimeStamp],
         };
         [self.bluetoothUtil deviceStartCleaningWithData:payload res:^(NSDictionary * _Nonnull result) {
                     
@@ -212,12 +207,14 @@
 ///切换清洁强度
 - (void)cleanModeDidChangeModeAtCardIndex:(NSInteger)index mode:(NSDictionary *)mode cleanModeValue:(NSInteger)cleanModeValue
 {
+    ///发送蓝牙指令
     if (_isBluetoothConnetSuccess) {
         NSDictionary *payload = @{
             @"switch_mode":@{
                 @"mode":mode[@"value"],
                 @"clean_pre": @(cleanModeValue)
-            }
+            },
+            @"id": [NSDate current13BitTimeStamp],
         };
         
         [self.bluetoothUtil deviceSwitchModeWithData:payload res:^(NSDictionary * _Nonnull result) {
@@ -225,8 +222,9 @@
         }];
     }
     
-    
-    if (_isMQTTConnetSuccess) {
+    ///发送MQTT指令
+    WPMQTTClientUtil *mqttUtil = [WPMQTTClientUtil sharedClient];
+    if (mqttUtil.isConnetSuccess) {
         NSDictionary *payload = @{
             @"method": @"action",
             @"id": [NSDate current13BitTimeStamp],
@@ -249,7 +247,7 @@
                                                                options:0
                                                                  error:&error];
         NSString *jsonString = [[NSString alloc] initWithData:jsonData encoding:NSUTF8StringEncoding];
-        [self.mqttUtil publishMessage:jsonString toTopic:[NSString stringWithFormat:@"/ctrl/%@/",self.model.BluetoothDid] qos:WPMQTTQoSLevelAtMostOnce];
+        [mqttUtil publishMessage:jsonString toTopic:[NSString stringWithFormat:@"/ctrl/%@/",self.model.BluetoothDid] qos:WPMQTTQoSLevelAtMostOnce];
     }
     
 }
@@ -356,17 +354,6 @@
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [self.bluetoothUtil checkBluetoothWithService:WPCOMMUNICATION_SERVICE deviceSN:self.model.BluetoothSN];
     });
-}
-
-- (void)initWPWebSocketUtil
-{
-    self.mqttUtil = [WPMQTTClientUtil sharedClient];
-    self.mqttUtil.deviceNo = self.model.BluetoothDid;
-    
-    self.mqttUtil.onStateChanged = ^(WPOCMQTTConnectState state) {
-        self->_isMQTTConnetSuccess = state == WPOCMQTTConnected;
-    };
-    [self.mqttUtil connect];
 }
 
 

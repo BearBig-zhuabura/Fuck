@@ -21,9 +21,6 @@ import CocoaMQTT
     @objc var password: String?              // 密码（可选）
     @objc var keepAlive: UInt16 = 30         // 保活间隔（秒）
     @objc var webSocketPath: String = "/mqtt"// WebSocket 路径
-    @objc var deviceNo: String = ""          // 设备号（订阅用）
-    @objc var userNo: String = ""            // 用户号（订阅用）
-    @objc var region: String = ""            // 区域（订阅用）
     
     // MARK: - 内部属性
     private var mqttClient: CocoaMQTT? // CocoaMQTT 核心对象
@@ -196,16 +193,15 @@ extension CocoaMQTTManager: CocoaMQTTDelegate {
         if ack == .accept {
             updateState(.connected)
             print("[WPMQTT] 连接成功（MQTT over WebSocket）")
-            
             // 自动订阅指定主题
-            guard !deviceNo.isEmpty, !userNo.isEmpty, !region.isEmpty else { return }
-            let stopic = "/status/\(deviceNo)/\(userNo)/\(region)/"
-            subscribeTopic(stopic)
-            print("[WPMQTT] 自动订阅主题：\(stopic)")
-            
-            let rtopic = "/result/\(deviceNo)/\(userNo)/\(region)/"
-            subscribeTopic(rtopic)
-            print("[WPMQTT] 自动订阅主题：\(rtopic)")
+//            guard !deviceNo.isEmpty, !userNo.isEmpty, !region.isEmpty else { return }
+//            let stopic = "/status/\(deviceNo)/\(userNo)/\(region)/"
+//            subscribeTopic(stopic)
+//            print("[WPMQTT] 自动订阅主题：\(stopic)")
+//            
+//            let rtopic = "/result/\(deviceNo)/\(userNo)/\(region)/"
+//            subscribeTopic(rtopic)
+//            print("[WPMQTT] 自动订阅主题：\(rtopic)")
         } else {
             updateState(.disconnected)
             let error = NSError(domain: "WPMQTTError", code: -5, userInfo: [NSLocalizedDescriptionKey: "连接被拒绝：\(ack.rawValue)"])

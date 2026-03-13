@@ -37,9 +37,7 @@ typedef NS_ENUM(NSInteger, WPMQTTQoSLevel) {
 @property (nonatomic, copy) NSString *password;    // 密码（可选）
 @property (nonatomic, assign) UInt16 keepAlive;    // 保活间隔（默认30秒）
 @property (nonatomic, copy) NSString *webSocketPath;// WebSocket 路径（默认 /mqtt）
-@property (nonatomic, copy) NSString *deviceNo;    // 设备号（订阅用）
-@property (nonatomic, copy) NSString *userNo;      // 用户号（订阅用）
-@property (nonatomic, copy) NSString *region;      // 区域（订阅用）
+@property (nonatomic, assign) BOOL isConnetSuccess; // 是否连接成功
 
 // MARK: - 回调 Block
 @property (nonatomic, copy) void(^onStateChanged)(WPOCMQTTConnectState state);

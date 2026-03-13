@@ -14,6 +14,7 @@
 
 @implementation WPMQTTClientUtil
 
+#pragma 初始化
 + (instancetype)sharedClient
 {
     static WPMQTTClientUtil *instance;
@@ -30,28 +31,26 @@
     if (self) {
         // 初始化Swift管理类
         self.swiftManager = [CocoaMQTTManager shared];
-        
         NSString *userCode = WPGetUserDefaults(WP_UserCode);
         // 配置
         self.clientId = userCode;
         self.host = @"124.71.207.93";
         self.port = 9603;
         self.webSocketPath = @"/mqtt";
-        self.userNo = userCode;
-        self.region = @"cn";
         // 绑定回调
         WPWeakSelf(self);
         self.swiftManager.onStateChanged = ^(WPMQTTConnectState state) {
+            weakself.isConnetSuccess = state == WPMQTTConnectStateConnected;
             if (weakself.onStateChanged) weakself.onStateChanged((WPOCMQTTConnectState)state);
         };
         self.swiftManager.onMessageReceived = ^(NSString *topic, NSString *message) {
             
-            if ([topic isEqualToString:[NSString stringWithFormat:@"/status/%@/%@/%@/",weakself.deviceNo,userCode,weakself.region]]) {
+            if ([topic containsString:@"/status/"]) {
                 NSDictionary *baseInfo =  [weakself extractValueFromJsonString: message];
-                WPLog(@"收到设备心跳数据---->%@",baseInfo);
-            }else if([topic isEqualToString:[NSString stringWithFormat:@"/result/%@/%@/%@/",weakself.deviceNo,userCode,weakself.region]]){
+                WPLog(@"收到设备MQTT心跳数据---->%@",baseInfo);
+            }else if([topic containsString:@"/result/"]){
                 NSDictionary *respond =  [WPParseDataUtil convertJsonStringToDictionary: message];
-                WPLog(@"收到发送指令回复---->%@",respond);
+                WPLog(@"收到发送指令设备MQTT回复---->%@",respond);
             }
 //            if (weakself.onMessageReceived) weakself.onMessageReceived(topic, message);
         };
@@ -62,7 +61,8 @@
     return self;
 }
 
-// MARK: - 配置属性映射
+#pragma mark - Setters & Getters
+
 - (void)setClientId:(NSString *)clientId
 {
     self.swiftManager.clientId = clientId;
@@ -126,34 +126,8 @@
     return self.swiftManager.webSocketPath;
 }
 
-- (void)setDeviceNo:(NSString *)deviceNo
-{
-    self.swiftManager.deviceNo = deviceNo;
-}
-- (NSString *)deviceNo
-{
-    return self.swiftManager.deviceNo;
-}
 
-- (void)setUserNo:(NSString *)userNo
-{
-    self.swiftManager.userNo = userNo;
-}
-- (NSString *)userNo
-{
-    return self.swiftManager.userNo;
-}
-
-- (void)setRegion:(NSString *)region
-{
-    self.swiftManager.region = region;
-}
-- (NSString *)region
-{
-    return self.swiftManager.region;
-}
-
-// MARK: - 核心方法实现
+#pragma mark - Public Methods
 - (void)connect
 {
     [self.swiftManager connect];
@@ -182,8 +156,9 @@
 }
 
 
-#pragma 解析message数据
-/// 从指定JSON字符串中提取value数组
+#pragma Private Methods
+
+/// 解析message JSON字符串，并提取value数组
 /// @param message 待解析的JSON字符串
 /// @return（NSDictionary），失败返回nil
 - (NSDictionary *)extractValueFromJsonString:(NSString *)message
@@ -212,7 +187,7 @@
         return nil;
     }
     
-    NSDictionary * dict = [WPParseDataUtil parseDeviceHeartDataWithValueArray:valueArray];
+    NSDictionary * dict = [WPParseDataUtil parseDeviceHeartDataWithInputData:valueArray];
     
     return dict;
 }

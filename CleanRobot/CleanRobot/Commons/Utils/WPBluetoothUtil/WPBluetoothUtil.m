@@ -142,7 +142,7 @@
 {
     _method = WPMethodStopConnect;
     _resCallBack = result;
-    [self sendToDeviceData:@{@"disconnect": @{}} methods:@"stop_connect"];
+    [self sendToDeviceData:@{@"disconnect": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"stop_connect"];
 }
 
 #pragma 设备开始清洁
@@ -158,7 +158,7 @@
 {
     _method = WPMethodStopCleaning;
     _resCallBack = result;
-    [self sendToDeviceData:@{@"clean_stop": @{}} methods:@"stop_cleaning"];
+    [self sendToDeviceData:@{@"clean_stop": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"stop_cleaning"];
 }
 
 #pragma 设备清洁模式切换
@@ -174,7 +174,7 @@
 {
     _method = WPMethodGetCleanPre;
     _resCallBack = result;
-    [self sendToDeviceData:@{@"get_clean_pre": @{}} methods:@"get_clean_pre"];
+    [self sendToDeviceData:@{@"get_clean_pre": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"get_clean_pre"];
 }
 
 #pragma 获取/设置设备出水挂岸参数
@@ -182,7 +182,7 @@
 {
     _method = WPMethodGetCleanParams;
     _resCallBack = result;
-    [self sendToDeviceData:@{@"clean_params": @{}} methods:@"get_clean_params"];
+    [self sendToDeviceData:@{@"clean_params": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"get_clean_params"];
 }
 - (void)setDeviceCleanParamsWithData:(NSDictionary*)data res:(WPSendDataToDeviceCallBack)result
 {
@@ -196,7 +196,7 @@
 {
     _method = WPMethodSetCleanLog;
     _resCallBack = result;
-    [self sendToDeviceData:@{@"get_clean_log": @{}} methods:@"get_clean_log"];
+    [self sendToDeviceData:@{@"get_clean_log": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"get_clean_log"];
 }
 
 #pragma 获取设备信息
@@ -204,7 +204,7 @@
 {
     _method = WPMethodGetDev;
     _resCallBack = result;
-    [self sendToDeviceData:@{@"DEV": @{}} methods:@"dev"];
+    [self sendToDeviceData:@{@"DEV": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"dev"];
 }
 
 #pragma 地图相关
@@ -212,13 +212,13 @@
 {
     _method = WPMethodGetMap;
     _resCallBack = result;
-    [self sendToDeviceData:@{@"get_map": @{}} methods:@"get_map"];
+    [self sendToDeviceData:@{@"get_map": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"get_map"];
 }
 - (void)getMapListWithRes:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodGetMapList;
     _resCallBack = result;
-    [self sendToDeviceData:@{@"get_map": @{@"list_maps":@(true)}} methods:@"get_map_list"];
+    [self sendToDeviceData:@{@"get_map": @{@"list_maps":@(true)},@"id": [NSDate current13BitTimeStamp]} methods:@"get_map_list"];
 }
 - (void)switchMapWithData:(NSDictionary*)data res:(WPSendDataToDeviceCallBack)result
 {
@@ -246,7 +246,7 @@
 {
     _method = WPMethodGetRollerBrush;
     _resCallBack = result;
-    [self sendToDeviceData:@{@"get_roller_brush": @{}} methods:@"get_roller_brush"];
+    [self sendToDeviceData:@{@"get_roller_brush": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"get_roller_brush"];
 }
 
 #pragma 耗材滚刷耐久及当前更换时间重置
@@ -262,7 +262,7 @@
 {
     _method = WPMethodGetUltraFineFilter;
     _resCallBack = result;
-    [self sendToDeviceData:@{@"get_ultra_fine_filter": @{}} methods:@"get_ultra_fine_filter"];
+    [self sendToDeviceData:@{@"get_ultra_fine_filter": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"get_ultra_fine_filter"];
 }
 
 #pragma 超细滤网耐久及当前更换时间重置
@@ -278,7 +278,7 @@
 {
     _method = WPMethodGetCaterpillarTread;
     _resCallBack = result;
-    [self sendToDeviceData:@{@"get_caterpillar_tread": @{}} methods:@"get_caterpillar_tread"];
+    [self sendToDeviceData:@{@"get_caterpillar_tread": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"get_caterpillar_tread"];
 }
 
 #pragma 履带耐久及当前更换时间重置
@@ -294,7 +294,7 @@
 {
     _method = WPMethodResetScan;
     _resCallBack = result;
-    [self sendToDeviceData:@{@"reset_scan": @{}} methods:@"reset_scan"];
+    [self sendToDeviceData:@{@"reset_scan": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"reset_scan"];
 }
 
 #pragma 擦拭摄像头次数重置
@@ -302,7 +302,7 @@
 {
     _method = WPMethodResetCamera;
     _resCallBack = result;
-    [self sendToDeviceData:@{@"reset_camera": @{}} methods:@"reset_camera"];
+    [self sendToDeviceData:@{@"reset_camera": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"reset_camera"];
 }
 
 
@@ -554,13 +554,11 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
             WPLog(@"⚠️ 接收到普通模式空数据");
             return;
         }
-
+        WPLog(@"✅ 接收到普通模式原始数据：%@", receivedData);
         if (receivedData.length == 22) {
-            NSString *hexStr = [WPParseDataUtil bytesToHex:receivedData];
-            WPLog(@"✅ 接收到普通模式原始16进制字符串数据：%@", hexStr);
-            NSDictionary *infoRes = [self parseDeviceStatusFromHexString: hexStr];
+            NSDictionary *infoRes = [WPParseDataUtil parseDeviceHeartDataWithInputData:receivedData];
             if (infoRes) {
-                WPLog(@"✅ 普通模式基本信息提取的有效JSON：%@", infoRes);
+                WPLog(@"✅ 收到蓝牙模式设备基本信息：%@", infoRes);
                 if ([self.delegate respondsToSelector:@selector(wpBluetoothUtilDelegateWithGetDeviceBaseInfoRes:)]) {
                     [self.delegate wpBluetoothUtilDelegateWithGetDeviceBaseInfoRes:infoRes];
                 }

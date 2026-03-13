@@ -11,14 +11,19 @@
 #import "CRCommonViews.h"
 #import "CRDevicesView.h"
 #import "CRDevicesEmptyView.h"
-#import "WPBluetoothUtil.h"
+#import "WPMQTTClientUtil.h"
 #import "CRUserApiManager.h"
 #import "CRDeviceItemModel.h"
 #import "CRUserInfoModel.h"
 @interface CRRobotsVC ()<CRDevicesEmptyViewDelegate,CRDevicesViewDelegate>
+{
+    NSInteger _mqttConnetState;
+}
+@property(nonatomic, strong)CRUserInfoModel *userInfoModel;
 @property(nonatomic, strong)CRDevicesEmptyView *devicesEmptyView;
 @property(nonatomic, strong)CRDevicesView *devicesView;
 @property(nonatomic, strong)NSMutableArray *mData;
+@property(nonatomic, strong)WPMQTTClientUtil *mqttUtil;
 @end
 
 @implementation CRRobotsVC
@@ -28,16 +33,19 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    [self getUserData];
-    [self setSubView];
+    
     self.isNavBarHidden = YES;
+    _mqttConnetState = WPOCMQTTConnectStateDisconnected;
+    [self setSubView];
+    [self getUserData];
 }
 
-- (void)viewWillAppear:(BOOL)animated
+- (void)viewDidAppear:(BOOL)animated
 {
-    [super viewWillAppear: animated];
+    [super viewDidAppear:animated];
     [self getData];
 }
+
 
 #pragma mark - Layout SubViews
 - (void)setSubView
@@ -124,16 +132,20 @@
 }
 
 #pragma mark - Network Requests
+///获取用户信息
 - (void)getUserData
 {
     [CRUserApiManager doGetMartUserInfoWithResult:^(NSDictionary * _Nonnull data, NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"]) {
-            CRUserInfoModel *userInfoModel = [CRUserInfoModel mj_objectWithKeyValues:data];
-            WPSetUserDefaults(userInfoModel.UserCode, WP_UserCode);
+            self.userInfoModel = [CRUserInfoModel mj_objectWithKeyValues:data];
+            WPSetUserDefaults(self.userInfoModel.UserCode, WP_UserCode);
+            [self initWPMQTTClient];
         }
     }];
 }
 
+
+///获取绑定的设备
 - (void)getData
 {
     [CRUserApiManager doGetGetBindListByMartUserIDResult:^(NSArray * _Nonnull data, NSString * _Nonnull resultCode) {
@@ -144,11 +156,40 @@
             self.devicesEmptyView.hidden = YES;
             self.devicesView.hidden = NO;
             [self.devicesView configViewWithData:tempArr];
+            if (self->_mqttConnetState == WPOCMQTTConnected) {
+                [self subscribeTopic];
+            }
         }else{
             self.devicesEmptyView.hidden = NO;
             self.devicesView.hidden = YES;
         }
     }];
+}
+
+///初始化mqtt
+- (void)initWPMQTTClient
+{
+    self.mqttUtil = [WPMQTTClientUtil sharedClient];
+    WPWeakSelf(self);
+    self.mqttUtil.onStateChanged = ^(WPOCMQTTConnectState state) {
+        self->_mqttConnetState = state;
+        if (state == WPOCMQTTConnected) {
+            [weakself subscribeTopic];
+        }
+    };
+    [self.mqttUtil connect];
+}
+
+///订阅每个设备的topic
+- (void)subscribeTopic
+{
+    for (CRDeviceItemModel *model in self.mData) {
+        NSString *stopic = [NSString stringWithFormat:@"/status/%@/%@/cn/",model.BluetoothDid,self.userInfoModel.UserCode];
+        NSString *rtopic = [NSString stringWithFormat:@"/result/%@/%@/cn/",model.BluetoothDid,self.userInfoModel.UserCode];
+        
+        [self.mqttUtil subscribeTopic:stopic qos:WPMQTTQoSLevelAtMostOnce];
+        [self.mqttUtil subscribeTopic:rtopic qos:WPMQTTQoSLevelAtMostOnce];
+    }
 }
 
 #pragma mark - Public Methods
