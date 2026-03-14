@@ -39,19 +39,22 @@
     layout.itemSize = CGSizeMake(Fit_Screen_W(160), Fit_Screen_W(160));
     
     CGFloat collectionW = Screen_W ;
-    CGFloat collectionH = Fit_Screen_W(160);
-    CGFloat collectionY = 10;
+    // 增加 collectionView 高度，为上下阴影预留空间（每边预留 40pt）
+    CGFloat collectionH = Fit_Screen_W(160) + 80;
+    CGFloat collectionY = 10 - 40;
     
     self.collectionView = [[UICollectionView alloc] initWithFrame:CGRectMake(0, collectionY, collectionW, collectionH) collectionViewLayout:layout];
     self.collectionView.backgroundColor = Color_Clear;
     self.collectionView.showsHorizontalScrollIndicator = NO;
     self.collectionView.delegate = self;
     self.collectionView.dataSource = self;
+    // 禁用裁剪，让阴影可以显示出来
+    self.collectionView.clipsToBounds = NO;
     [self.collectionView registerClass:[CRModeCardCCell class] forCellWithReuseIdentifier:@"CRModeCardCCell"];
     
     [self addSubview:self.collectionView];
     
-    // models数量小于2时禁用滚动
+    // models 数量小于 2 时禁用滚动
     if (self.modeModels.count < 2) {
         self.collectionView.scrollEnabled = NO;
     } else {
