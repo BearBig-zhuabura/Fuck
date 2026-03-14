@@ -59,6 +59,12 @@
     [self initWPBluetoothUtil];
 }
 
+- (void)viewDidDisappear:(BOOL)animated
+{
+    [super viewDidDisappear:animated];
+    [self stopConnectTimer];
+}
+
 - (void)dealloc
 {
     WPLog(@"CRDeviceInfoVC-----dealloc");
@@ -196,7 +202,7 @@
 {
     _isBluetoothConnetSuccess = isSuccess;
     if (isSuccess) {
-        [self stopHeartbeatTimer];
+        [self stopConnectTimer];
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
             [self getMapData];
             [self getMapListData];
@@ -292,7 +298,7 @@
 - (void)disconnectBluetooth
 {
     [self.bluetoothUtil stopScan];
-    [self stopHeartbeatTimer];
+    [self stopConnectTimer];
     if (_isBluetoothConnetSuccess) {
         [self.bluetoothUtil stopConnectDeviceWithRes:^(NSDictionary * _Nonnull result) {}];
     }
@@ -420,7 +426,7 @@
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [self.bluetoothUtil checkBluetoothWithService:WPCOMMUNICATION_SERVICE deviceSN:self.model.deviceSN];
     });
-    [self startHeartbeatTimer];
+    [self startConnectTimer];
 }
 
 
@@ -429,9 +435,9 @@
 
 #pragma mark - Private Methods
 /// 启动连接定时器（300秒）
-- (void)startHeartbeatTimer
+- (void)startConnectTimer
 {
-    [self stopHeartbeatTimer];
+    [self stopConnectTimer];
     _connetTimer = [NSTimer scheduledTimerWithTimeInterval:300.0
                                                       target:self
                                                     selector:@selector(disconnectBluetooth)
@@ -441,7 +447,7 @@
 }
 
 /// 停止心跳定时器
-- (void)stopHeartbeatTimer
+- (void)stopConnectTimer
 {
     if (_connetTimer) {
         [_connetTimer invalidate];
