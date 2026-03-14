@@ -15,6 +15,7 @@
 @interface CRSettingsVC ()<CRChangeLanguageVCDelegate>
 {
     NSString *_language;
+    NSString *_languageValue;
 }
 @property(nonatomic, strong)NSArray *mData;
 @property (nonatomic, strong) NSMutableDictionary<NSNumber *, CRNoIconItemCellView *> *cellViewDict;
@@ -30,12 +31,19 @@
     [super viewDidLoad];
     self.navigationItem.title = [[WPLanguageUtil sharedManager] localizedStringForKey:@"setting"];
     self.cellViewDict = [NSMutableDictionary dictionary];
-    _language = @"English";
+    _language = WPGetUserDefaults(WP_Language);
+    _languageValue = WPGetUserDefaults(WP_LanguageValue);
     [self setSubView];
 }
 
 
 #pragma mark - Layout SubViews
+
+- (void)refreshTitle
+{
+    self.navigationItem.title = [[WPLanguageUtil sharedManager] localizedStringForKey:@"setting"];
+}
+
 - (void)setSubView
 {
     self.itemContainerView = [[UIView alloc] initWithFrame:CGRectZero];
@@ -72,7 +80,12 @@
             NSInteger tag = [sitem[@"tag"] integerValue];
             CRNoIconItemCellView *sView = [[CRNoIconItemCellView alloc] initWithFrame:CGRectMake(0, 64*j, view.width, 64) isShowLine:[isShowLine isEqual:@1]];
             sView.tag = tag;
-            [sView configViewWithTitle:sitem[@"title"] subTitle:sitem[@"subTitle"]];
+            if (tag == 1001) {
+                [sView configViewWithTitle:sitem[@"title"] subTitle:_language];
+            }else{
+                [sView configViewWithTitle:sitem[@"title"] subTitle:sitem[@"subTitle"]];
+            }
+            
             [view addSubview:sView];
             sView.userInteractionEnabled = YES;
             [sView addGestureRecognizer: [[UITapGestureRecognizer alloc]initWithTarget: self action:@selector(itemTap:)]];
@@ -91,6 +104,7 @@
 - (void)crChangeLanguageVCDelegateWithLanguage:(NSString *)language
 {
     _language = language;
+    [self refreshTitle];
     [self refreshCellViewWithTag:1001 title:@"Language" subTitle:_language];
 }
 

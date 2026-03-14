@@ -7,11 +7,6 @@
 
 #import "WPLanguageUtil.h"
 
-@interface WPLanguageUtil ()
-// 保存语言的UserDefaults Key
-@property (nonatomic, copy, readonly) NSString *languageKey;
-@end
-
 @implementation WPLanguageUtil
 #pragma mark - 单例
 + (instancetype)sharedManager
@@ -29,8 +24,30 @@
 {
     if (self = [super init]) {
         // 初始化支持的语言列表（zh-Hans=简体中文，en=英文，可自行扩展）
-        _supportedLanguages = @[@"en", @"zh-Hans"];
-        _languageKey = @"AppSelectedLanguage";
+        _supportedLanguages = @[@{
+            @"title": @"English",
+            @"value": @"en"
+        },
+        @{
+            @"title": @"Deutsch",
+            @"value": @"Deutsch"
+        },
+        @{
+            @"title": @"Español",
+            @"value": @"Español"
+        },
+        @{
+            @"title": @"Français",
+            @"value": @"Français"
+        },
+        @{
+            @"title": @"Italiano",
+            @"value": @"Italiano"
+        },
+        @{
+            @"title": @"Chinese",
+            @"value": @"zh-Hans"
+        },];
     }
     return self;
 }
@@ -39,36 +56,40 @@
 - (NSString *)currentLanguage
 {
     //优先读取用户手动设置的语言
-    NSString *savedLang = [[NSUserDefaults standardUserDefaults] stringForKey:self.languageKey];
-    if (savedLang && [self.supportedLanguages containsObject:savedLang]) {
+    NSString *savedLang = WPGetUserDefaults(WP_LanguageValue);
+    if (WPStrIsNotEmpty(savedLang)) {
         return savedLang;
     }
     
-//    //无用户设置时，读取系统首选语言
-//    NSString *systemLang = [[NSLocale preferredLanguages] firstObject] ?: @"en";
-//    for (NSString *lang in self.supportedLanguages) {
-//        if ([systemLang hasPrefix:lang]) {
-//            return lang;
-//        }
-//    }
+    //无用户设置时，读取系统首选语言
+    NSString *systemLang = [[NSLocale preferredLanguages] firstObject] ?: @"en";
+    for (NSDictionary *dict in self.supportedLanguages) {
+        if ([systemLang hasPrefix:dict[@"value"]]) {
+            WPSetUserDefaults(dict[@"value"], WP_LanguageValue);
+            WPSetUserDefaults(dict[@"title"], WP_Language);
+            return dict[@"value"];
+        }
+    }
     
     //默认返回en
+    WPSetUserDefaults(@"en", WP_LanguageValue);
+    WPSetUserDefaults(@"English", WP_Language);
     return @"en";
 }
 
 - (void)setCurrentLanguage:(NSString *)currentLanguage
 {
-    // 校验语言是否在支持列表中
-    if (![self.supportedLanguages containsObject:currentLanguage]) {
-        return;
+    NSString *languages = @"";
+    for (NSDictionary *dict in self.supportedLanguages) {
+        if ([currentLanguage isEqualToString:dict[@"value"]]) {
+            languages = dict[@"title"];
+            break;
+        }
     }
-    
     // 保存到UserDefaults
-    [[NSUserDefaults standardUserDefaults] setObject:currentLanguage forKey:self.languageKey];
-    [[NSUserDefaults standardUserDefaults] synchronize];
+    WPSetUserDefaults(currentLanguage, WP_LanguageValue);
+    WPSetUserDefaults(languages, WP_Language);
     
-    // 发送通知，通知所有页面刷新语言
-    [[NSNotificationCenter defaultCenter] postNotificationName:kAppLanguageDidChangeNotification object:nil];
 }
 
 #pragma mark - 读取本地化字符串

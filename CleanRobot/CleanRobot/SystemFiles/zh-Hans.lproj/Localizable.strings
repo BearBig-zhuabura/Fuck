@@ -211,4 +211,8 @@
 "unBindTips" = "解绑提示";
 "sureUnbindDevice" = "确认解绑该设备吗？";
 "murkyWaterCleaningcomplete" = "脏水清洗周期完成：请清空集尘袋";
+"bluetoothConnected" = "蓝牙已连接";
+"bluetoothPairing" = "蓝牙准备中";
+"bluetoothDisconnectedTip" = "请确认蓝牙是否打开";
 
+"wifiConnected" = "WiFi已连接";

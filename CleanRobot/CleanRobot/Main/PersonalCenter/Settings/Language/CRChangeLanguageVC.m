@@ -11,6 +11,7 @@
 @interface CRChangeLanguageVC ()<UITableViewDelegate,UITableViewDataSource>
 {
     NSString *_language;
+    NSString *_languageValue;
 }
 @property (nonatomic, strong) UITableView* tableView;
 @property (nonatomic, strong) NSMutableArray* mData;
@@ -70,6 +71,7 @@
 {
     NSDictionary *item = self.mData[indexPath.row];
     _language = item[@"title"];
+    _languageValue = item[@"value"];
     [self.tableView reloadData];
 }
 
@@ -86,6 +88,8 @@
 #pragma mark - Event Response
 - (void)saveClick
 {
+    [[WPLanguageUtil sharedManager] setCurrentLanguage:_languageValue];
+    
     if ([self.delegate respondsToSelector:@selector(crChangeLanguageVCDelegateWithLanguage:)]) {
         [self.delegate crChangeLanguageVCDelegateWithLanguage:_language];
         [self.navigationController popViewControllerAnimated:YES];
@@ -100,30 +104,35 @@
     NSArray *data = @[
         @{
             @"title": @"English",
-            @"value": @"English"
+            @"value": @"en"
         },
         @{
             @"title": @"Deutsch",
-            @"value": @"Deutsch"
+            @"value": @"en"
         },
         @{
             @"title": @"Español",
-            @"value": @"Español"
+            @"value": @"en"
         },
         @{
             @"title": @"Français",
-            @"value": @"Français"
+            @"value": @"en"
         },
         @{
             @"title": @"Italiano",
-            @"value": @"Italiano"
-        }
+            @"value": @"en"
+        },
+        @{
+            @"title": @"Chinese",
+            @"value": @"zh-Hans"
+        },
     ];
     
     for (int i = 0; i<data.count; i++) {
         NSDictionary *item = data[i];
         if ([item[@"title"] isEqualToString:self.language]) {
             _language = item[@"title"];
+            _languageValue = item[@"value"];
             break;
         }
     }

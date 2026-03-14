@@ -36,7 +36,8 @@ NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];       \
 /*********************************************************************************/
 #define WP_FirstInstallApp           @"WP_FirstInstallApp"            //初次安装App
 #define WP_FirstAuthBluetooth        @"WP_FirstAuthBluetooth"         //初次授权蓝牙
-
+#define WP_Language                  @"WP_Language"                   //语言
+#define WP_LanguageValue             @"WP_LanguageValue"              //语言value
 
 #define WP_DefaultDomainName         @"WP_DefaultDomainName"          //域名更改
 #define WP_DefaultImageDomainName    @"WP_DefaultImageDomainName"     //图片域名更改

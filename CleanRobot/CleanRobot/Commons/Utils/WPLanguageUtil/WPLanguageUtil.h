@@ -15,7 +15,7 @@ NS_ASSUME_NONNULL_BEGIN
 + (instancetype)sharedManager;
 
 // 支持的语言列表（根据你的项目调整，例如：简体中文、英文）
-@property (nonatomic, strong, readonly) NSArray<NSString *> *supportedLanguages;
+@property (nonatomic, strong, readonly) NSArray *supportedLanguages;
 
 // 当前选中的语言（读写，设置时会触发通知）
 @property (nonatomic, copy) NSString *currentLanguage;

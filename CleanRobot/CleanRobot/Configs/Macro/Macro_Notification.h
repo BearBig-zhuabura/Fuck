@@ -13,13 +13,5 @@
 /*********************************************************************************/
 #define NotificationCenter [NSNotificationCenter defaultCenter]
 
-/// 语言切换通知名称
-#define kAppLanguageDidChangeNotification   @"kAppLanguageDidChangeNotification"
-
-///获取到设备信息通知
-#define kDeviceBaseInfoNotification   @"kDeviceBaseInfoNotification"
-
-///获取到设备切换模式信息通知
-#define kDeviceSetModeNotification   @"kDeviceSetModeNotification"
 
 #endif /* Macro_Notification_h */
