@@ -8,7 +8,7 @@
 #import "CRDevicesView.h"
 #import "CRDeviceItemCardView.h"
 #import "WPPageControl.h"
-#import "CRDeviceItemModel.h"
+#import "CRDeviceModel.h"
 @interface CRDevicesView()<UIScrollViewDelegate>
 @property(nonatomic, strong)UIScrollView *scrollView;
 @property(nonatomic, strong)WPPageControl *pageControl;
@@ -69,7 +69,7 @@
 - (void)handleTap
 {
     WPLog(@"self.pageControl.currentPage---->%ld",(long)self.pageControl.currentPage);
-    CRDeviceItemModel *model = self.dataArr[self.pageControl.currentPage];
+    CRDeviceModel *model = self.dataArr[self.pageControl.currentPage];
     if ([self.delegate respondsToSelector:@selector(crDevicesViewDelegateWithModel:)]) {
         [self.delegate crDevicesViewDelegateWithModel:model];
     }
@@ -89,7 +89,7 @@
     self.scrollView.contentSize = CGSizeMake((Screen_W-20)*self.dataArr.count, 440);
     self.pageControl.numberOfPages = (int)self.dataArr.count;
     for (int i = 0; i<self.dataArr.count; i++) {
-        CRDeviceItemModel *model = self.dataArr[i];
+        CRDeviceModel *model = self.dataArr[i];
         CRDeviceItemCardView *itemCardView = [[CRDeviceItemCardView alloc]initWithFrame:CGRectMake((Screen_W-20)*i, 0, Screen_W-20, 440)];
         [self.deviceCardArr addObject:itemCardView];
         itemCardView.tag = 10000+i;

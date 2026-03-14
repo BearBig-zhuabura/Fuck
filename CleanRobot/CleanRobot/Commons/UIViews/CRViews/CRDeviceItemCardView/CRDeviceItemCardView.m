@@ -7,7 +7,7 @@
 
 #import "CRDeviceItemCardView.h"
 #import "CRCommonViews.h"
-#import "CRDeviceItemModel.h"
+#import "CRDeviceModel.h"
 @interface CRDeviceItemCardView()
 @property(nonatomic, strong)UILabel *nameLabel;
 @property(nonatomic, strong)UILabel *statesLabel;
@@ -130,10 +130,28 @@
 
 
 #pragma mark - Public Methods
-- (void)configViewWithModel:(CRDeviceItemModel*)model
+- (void)configViewWithModel:(CRDeviceModel*)model
 {
-    self.nameLabel.text = model.DeviceName;
+    self.nameLabel.text = model.deviceName;
     
+    if (model.status > 0) {
+        self.statesLabel.text = @"· Stand by";
+        self.statesLabel.textColor = Color_Theme_131F27;
+        
+        if (model.battery <= 20) {
+            self.statesLabel.text = @"· Low power";
+            self.statesLabel.textColor = Color_Theme_FF4433;
+        }
+        
+        if (model.status == 5) {
+            self.statesLabel.text = @"· Charging";
+            self.statesLabel.textColor = Color_Theme_34C759;
+        }
+        
+    }else{
+        self.statesLabel.text = @"· Offline";
+        self.statesLabel.textColor = Color_Theme_131F27_40;
+    }
 }
 
 - (void)configViewWithDeviceData:(NSDictionary*)data

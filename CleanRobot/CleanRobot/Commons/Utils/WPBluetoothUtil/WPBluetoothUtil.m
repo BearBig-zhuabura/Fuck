@@ -538,7 +538,7 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
         NSString *hexStr = [WPParseDataUtil bytesToHex:receivedData];
         WPLog(@"✅ 接收到配网原始16进制字符串数据：%@", hexStr);
 
-        NSData *validJsonData = [self extractValidJsonDataFromRawData:receivedData];
+        NSData *validJsonData = [WPParseDataUtil extractValidJsonDataFromRawData:receivedData];
         if (!validJsonData) {
             WPLog(@"❌ 提取配网有效JSON数据失败");
             return;
@@ -570,7 +570,7 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
                 }
             }
         }else{
-            NSData *validJsonData = [self extractValidJsonDataFromRawData:receivedData];
+            NSData *validJsonData = [WPParseDataUtil extractValidJsonDataFromRawData:receivedData];
             if (!validJsonData) {
                 WPLog(@"❌ 提取主动发送指令的有效JSON数据失败");
                 return;
@@ -792,7 +792,7 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     WPLog(@"✅ 配网数据已发送，长度：%lu字节", (unsigned long)networkPduData.length);
 }
 
-///处理外设返回的数据
+///处理配网流程设备返回的数据
 - (void)handlePeripheralResponse:(NSDictionary *)responseDict
 {
     NSString *method = responseDict[@"method"];
@@ -832,46 +832,6 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
             [self.delegate wpBluetoothUtilDelegateWithSendSetWifiDataSuccess:isSuccess];
         }
     }
-}
-
-///解析配网返回数据
-- (NSData * _Nullable)extractValidJsonDataFromRawData:(NSData *)rawData
-{
-    if (!rawData || rawData.length < 4) {
-        WPLog(@"❌ 原始数据为空或长度不足");
-        return nil;
-    }
-
-    NSString *hexStr = [WPParseDataUtil bytesToHex:rawData];
-    WPLog(@"🔍 原始16进制数据：%@", hexStr);
-
-    NSString *jsonStartMark = @"7b";
-    NSString *jsonEndMark = @"7d";
-
-    NSRange jsonStartRange = [hexStr rangeOfString:jsonStartMark];
-    if (jsonStartRange.location == NSNotFound) {
-        WPLog(@"❌ 未找到JSON起始符 { ");
-        return nil;
-    }
-
-    NSRange jsonEndRange = [hexStr rangeOfString:jsonEndMark options:NSBackwardsSearch];
-    if (jsonEndRange.location == NSNotFound) {
-        WPLog(@"❌ 未找到JSON结束符 } ");
-        return nil;
-    }
-
-    NSInteger jsonStartIndex = jsonStartRange.location;
-    NSInteger jsonEndIndex = jsonEndRange.location + jsonEndRange.length;
-    NSString *jsonHexStr = [hexStr substringWithRange:NSMakeRange(jsonStartIndex, jsonEndIndex - jsonStartIndex)];
-    WPLog(@"🔍 提取的JSON16进制：%@", jsonHexStr);
-
-    NSData *jsonData = [self dataFromHexString:jsonHexStr];
-    if (!jsonData) {
-        WPLog(@"❌ 16进制转Data失败");
-        return nil;
-    }
-
-    return jsonData;
 }
 ///======================配网设置结束========================
 
@@ -967,98 +927,5 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
 
 
 
-#pragma mark - 处理外设广播数据
-///======================广播数据开始========================
-- (NSDictionary *)parseDeviceStatusFromHexString:(NSString *)hexStr
-{
-    // 数据长度是22位16进制（11字节）
-    if (!hexStr || hexStr.length < 22) {
-        return @{@"error": @"数据长度不足"};
-    }
-    
-    // 拆分16进制为字节数组
-    NSMutableArray *bytes = [NSMutableArray array];
-    for (NSInteger i = 0; i < hexStr.length; i += 2) {
-        NSRange range = NSMakeRange(i, MIN(2, hexStr.length - i));
-        NSString *byteHex = [hexStr substringWithRange:range];
-        NSScanner *scanner = [NSScanner scannerWithString:byteHex];
-        unsigned int byteVal;
-        [scanner scanHexInt:&byteVal];
-        [bytes addObject:@(byteVal)];
-    }
-    
-    NSInteger cmdType = [bytes[0] integerValue]; // 指令类型：1
-    NSInteger subCmd = [bytes[1] integerValue];  // 子指令：0
-    NSInteger workMode = [bytes[2] integerValue];// 工作模式：16
-    
-    // 解析小端序数值（下标9-10）
-    NSInteger lowByte = [bytes[9] integerValue];
-    NSInteger highByte = [bytes[10] integerValue];
-    NSInteger coreValue = highByte * 256 + lowByte;
-    NSString *coreValueStr = [NSString stringWithFormat:@"%ld", coreValue];
-    NSString *battery = coreValueStr;
-    if (coreValueStr.length > 2) {
-        CGFloat coreDValue = coreValue/10;
-        battery = [NSString stringWithFormat:@"%.f", coreDValue];
-    }
-    
-    if (!WPStrIsNotEmpty(battery)) {
-        battery = @"0.0";
-    }
-    NSDictionary *data = @{
-        @"cmdType": @(cmdType),
-        @"cmdDesc": @"",
-        @"subCmd": @(subCmd),
-        @"workMode": @(workMode),
-        @"workModeDesc": workMode == 16 ? @"静音/低功耗模式" : [NSString stringWithFormat:@"未知模式(%ld)", workMode],
-        @"coreValue": @(coreValue),
-        @"battery": battery, // 电池电量（核心结论）
-        @"isNormal": @(YES), // 设备是否正常
-        @"extendData": @""
-    };
-    return data;
-}
-///======================广播数据结束========================
-
-
-- (NSData * _Nullable)dataFromHexString:(NSString *)hexString
-{
-    if (!hexString || hexString.length % 2 != 0) {
-        WPLog(@"❌ 16进制字符串为空或长度为奇数");
-        return nil;
-    }
-
-    NSMutableData *data = [NSMutableData data];
-    for (NSUInteger i = 0; i < hexString.length; i += 2) {
-        NSString *subStr = [hexString substringWithRange:NSMakeRange(i, 2)];
-        NSScanner *scanner = [NSScanner scannerWithString:subStr];
-        unsigned int hexVal;
-        if ([scanner scanHexInt:&hexVal]) {
-            [data appendBytes:&hexVal length:1];
-        } else {
-            WPLog(@"❌ 16进制字符解析失败：%@", subStr);
-            return nil;
-        }
-    }
-    return data;
-}
-
-- (NSDictionary * _Nullable)parseJsonDataToDict:(NSData *)jsonData
-{
-    if (!jsonData) return nil;
-
-    NSError *error = nil;
-    NSDictionary *dict = [NSJSONSerialization JSONObjectWithData:jsonData
-                                                         options:NSJSONReadingMutableContainers
-                                                           error:&error];
-    if (error) {
-        WPLog(@"❌ JSON解析失败：%@", error.localizedDescription);
-        NSString *rawStr = [[NSString alloc] initWithData:jsonData encoding:NSUTF8StringEncoding];
-        WPLog(@"⚠️ 原始JSON字符串：%@", rawStr ?: @"无法转字符串");
-        return nil;
-    }
-
-    return dict;
-}
 
 @end

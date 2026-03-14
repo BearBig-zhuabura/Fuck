@@ -7,7 +7,7 @@
 
 #import "CRDeviceInfoView.h"
 #import "CRCommonViews.h"
-#import "CRDeviceItemModel.h"
+#import "CRDeviceModel.h"
 @interface CRDeviceInfoView()
 @property (nonatomic, strong) UIImageView *deviceImgv;
 @property (nonatomic, strong) UILabel *nameLabel;
@@ -84,9 +84,9 @@
 
 
 #pragma mark - Public Methods
-- (void)configViewWithModel:(CRDeviceItemModel *)model
+- (void)configViewWithModel:(CRDeviceModel *)model
 {
-    self.nameLabel.text = model.DeviceName;
+    self.nameLabel.text = model.deviceName;
 }
 
 #pragma mark - Private Methods

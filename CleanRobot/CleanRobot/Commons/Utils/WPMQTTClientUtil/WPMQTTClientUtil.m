@@ -48,11 +48,11 @@
             if ([topic containsString:@"/status/"]) {
                 NSDictionary *baseInfo =  [weakself extractValueFromJsonString: message];
                 WPLog(@"收到设备MQTT心跳数据---->%@",baseInfo);
+                [weakself getDeviceIdFromTopic:topic data:baseInfo];
             }else if([topic containsString:@"/result/"]){
                 NSDictionary *respond =  [WPParseDataUtil convertJsonStringToDictionary: message];
                 WPLog(@"收到发送指令设备MQTT回复---->%@",respond);
             }
-//            if (weakself.onMessageReceived) weakself.onMessageReceived(topic, message);
         };
         self.swiftManager.onErrorOccurred = ^(NSError *error) {
             if (weakself.onErrorOccurred) weakself.onErrorOccurred(error);
@@ -157,6 +157,12 @@
 
 
 #pragma Private Methods
+
+- (void)getDeviceIdFromTopic:(NSString*)topic data:(NSDictionary*)data
+{
+    NSString *deviceId = [WPParseDataUtil extractNumberFromPath:topic];
+    [[WPFMDBUtil sharedManager] deviceInfoToModelWithData:data deviceId:deviceId];
+}
 
 /// 解析message JSON字符串，并提取value数组
 /// @param message 待解析的JSON字符串

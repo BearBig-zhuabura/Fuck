@@ -7,7 +7,7 @@
 
 #import "CRDeviceStatesView.h"
 #import "CRCommonViews.h"
-
+#import "CRDeviceModel.h"
 @interface CRDeviceStatesView()
 {
     BOOL _isChargeing;
@@ -91,6 +91,38 @@
 
 
 #pragma mark - Public Methods
+
+- (void)configViewWithModel:(CRDeviceModel*)model
+{
+    if (model.status > 0) {
+        self.statesLabel.text = @"· Stand by";
+        self.statesLabel.textColor = Color_Theme_131F27;
+        self.powerLabel.text = [NSString stringWithFormat:@"%ld",model.battery];
+        self.powerLabel.textColor = Color_Theme_131F27;
+        if (model.battery <= 20) {
+            self.statesLabel.text = @"· Low power";
+            self.statesLabel.textColor = Color_Theme_FF4433;
+            self.powerLabel.textColor = Color_Theme_FF4433;
+            self.powerPercentLabel.textColor = Color_Theme_FF4433;
+        }
+        
+        if (model.status == 5) {
+            self.statesLabel.text = @"· Charging";
+            self.statesLabel.textColor = Color_Theme_34C759;
+            if (!_isChargeing) {
+                [self startHeartbeatAnimation];
+            }
+        }else{
+            [self stopHeartbeatAnimation];
+        }
+        
+    }else{
+        self.statesLabel.text = @"· Offline";
+        self.statesLabel.textColor = Color_Theme_131F27_40;
+    }
+}
+
+
 - (void)configViewWithData:(NSDictionary*)data
 {
     NSDictionary *buttonSignal = data[@"button_signal"];

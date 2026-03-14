@@ -7,10 +7,10 @@
 
 #import <UIKit/UIKit.h>
 
-@class CRDeviceItemModel;
+@class CRDeviceModel;
 
 @protocol CRDevicesViewDelegate <NSObject>
-- (void)crDevicesViewDelegateWithModel:(CRDeviceItemModel*)model;
+- (void)crDevicesViewDelegateWithModel:(CRDeviceModel*)model;
 @end
 
 

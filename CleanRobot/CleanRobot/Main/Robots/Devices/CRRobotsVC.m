@@ -15,6 +15,7 @@
 #import "CRUserApiManager.h"
 #import "CRDeviceItemModel.h"
 #import "CRUserInfoModel.h"
+#import "CRDeviceModel.h"
 @interface CRRobotsVC ()<CRDevicesEmptyViewDelegate,CRDevicesViewDelegate>
 {
     NSInteger _mqttConnetState;
@@ -43,7 +44,7 @@
 - (void)viewDidAppear:(BOOL)animated
 {
     [super viewDidAppear:animated];
-    [self getData];
+    [self getLocalData];
 }
 
 
@@ -113,7 +114,7 @@
 
 
 #pragma CRDevicesViewDelegate
-- (void)crDevicesViewDelegateWithModel:(CRDeviceItemModel *)model
+- (void)crDevicesViewDelegateWithModel:(CRDeviceModel *)model
 {
     CRDeviceInfoVC *vc = [CRDeviceInfoVC new];
     vc.model = model;
@@ -144,21 +145,35 @@
     }];
 }
 
+///获取本地数据库数据
+- (void)getLocalData
+{
+    WPFMDBUtil *db = [WPFMDBUtil sharedManager];
+    NSArray *deviceData = [db getAllDevices];
+    ///如果本地没有数据获取网络数据
+    if (deviceData.count == 0) {
+        [self getNetData];
+    }else{
+        self.devicesEmptyView.hidden = YES;
+        self.devicesView.hidden = NO;
+        [self.mData removeAllObjects];
+        [self.mData addObjectsFromArray:deviceData];
+        [self.devicesView configViewWithData:self.mData];
+        if (self->_mqttConnetState == WPOCMQTTConnected) {
+            [self subscribeTopic];
+        }
+    }
+}
 
 ///获取绑定的设备
-- (void)getData
+- (void)getNetData
 {
     [CRUserApiManager doGetGetBindListByMartUserIDResult:^(NSArray * _Nonnull data, NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"] && WPArrIsNotEmpty(data)) {
             NSArray *tempArr = [CRDeviceItemModel mj_objectArrayWithKeyValuesArray:data];
-            [self.mData removeAllObjects];
-            [self.mData addObjectsFromArray:tempArr];
+            [self netDataToLocalDBWithData:tempArr];
             self.devicesEmptyView.hidden = YES;
             self.devicesView.hidden = NO;
-            [self.devicesView configViewWithData:tempArr];
-            if (self->_mqttConnetState == WPOCMQTTConnected) {
-                [self subscribeTopic];
-            }
         }else{
             self.devicesEmptyView.hidden = NO;
             self.devicesView.hidden = YES;
@@ -183,9 +198,9 @@
 ///订阅每个设备的topic
 - (void)subscribeTopic
 {
-    for (CRDeviceItemModel *model in self.mData) {
-        NSString *stopic = [NSString stringWithFormat:@"/status/%@/%@/cn/",model.BluetoothDid,self.userInfoModel.UserCode];
-        NSString *rtopic = [NSString stringWithFormat:@"/result/%@/%@/cn/",model.BluetoothDid,self.userInfoModel.UserCode];
+    for (CRDeviceModel *model in self.mData) {
+        NSString *stopic = [NSString stringWithFormat:@"/status/%@/%@/cn/",model.deviceId,self.userInfoModel.UserCode];
+        NSString *rtopic = [NSString stringWithFormat:@"/result/%@/%@/cn/",model.deviceId,self.userInfoModel.UserCode];
         
         [self.mqttUtil subscribeTopic:stopic qos:WPMQTTQoSLevelAtMostOnce];
         [self.mqttUtil subscribeTopic:rtopic qos:WPMQTTQoSLevelAtMostOnce];
@@ -196,7 +211,46 @@
 
 
 #pragma mark - Private Methods
-
+///将当前用户绑定的数据写入到本地数据库
+- (void)netDataToLocalDBWithData:(NSArray*)data
+{
+    [self.mData removeAllObjects];
+    
+    for (CRDeviceItemModel *model in data) {
+        CRDeviceModel *device = [[CRDeviceModel alloc] init];
+        device.deviceName = model.DeviceName;
+        device.deviceImage = @"";
+        device.deviceMacAddress = model.MacAddress;
+        device.deviceSN = model.BluetoothSN;
+        device.deviceId = model.BluetoothDid;
+        device.mqttUrl = @"124.71.207.93:8883";
+        device.wifiName = @"";
+        device.wifiRssi = 0;
+        device.onlineStatus = 0;
+        device.battery = 0;
+        device.deviceType = model.DeviceType;
+        device.notificationFlag = 0;
+        device.status = 0;
+        device.mode = 0;
+        device.cleanMode = 0;
+        device.outletPoints = @"0,0";
+        device.waitTime = @"";
+        device.runTime = @"";
+        device.runArea = 0;
+        device.hardwareVersion = @"1.0.0";
+        device.version = @"1.0.0";
+        device.userCode = @"";
+        device.updateTime = [NSDate currentTimes];
+        [self.mData addObject:model];
+        ///写入数据库
+        [[WPFMDBUtil sharedManager] recordLatestDeviceData:device];
+    }
+    
+    [self.devicesView configViewWithData:self.mData];
+    if (self->_mqttConnetState == WPOCMQTTConnected) {
+        [self subscribeTopic];
+    }
+}
 
 #pragma mark - Setters
 

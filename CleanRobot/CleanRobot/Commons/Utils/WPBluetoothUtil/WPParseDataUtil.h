@@ -29,15 +29,27 @@ NS_ASSUME_NONNULL_BEGIN
                            identification:(uint8_t)identification;
 
 
-/// 将字节数据转换为十六进制字符串（调试用）
+/// 将字节数据转换为十六进制字符串
 /// @param data 二进制数据
 + (NSString *)bytesToHex:(NSData *)data;
 
+/// 将十六进制字符串转换为NSdata
+/// @param hexString 十六进制字符串
++ (NSData *)dataFromHexString:(NSString *)hexString;
+
+/// 解析配网模式下设备返回的数据
+/// @param data 二进制数据
++ (NSData *)extractValidJsonDataFromRawData:(NSData *)data;
 
 /// 将JSON字符串转为NSDictionary字典对象
 /// @param jsonString 待转换的JSON字符串（nil/空字符串会返回nil）
 /// @return 转换后的字典，转换失败返回nil
 + (NSDictionary *)convertJsonStringToDictionary:(NSString *)jsonString;
+
+/// 解析topic里面的设备id
+/// @param path 待解析的路径字符串（如@"/status/10000052/AAAA0004/cn/"）
+/// @return 提取的数字字符串（如@"10000052"），失败返回nil
++ (NSString *)extractNumberFromPath:(NSString *)path;
 
 /// 解析设备心跳数据
 /// @param input 输入的数据，蓝牙模式是NSData  mqtt是10进制数组

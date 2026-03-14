@@ -18,20 +18,24 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)initDatabase;
 
 #pragma mark - 设备相关操作
-/// 记录最新设备数据（蓝牙200ms推送数据时调用，仅存内存）
+
+///设备基本信息
+- (void)deviceInfoToModelWithData:(NSDictionary*)data deviceId:(NSString*)deviceId;
+
+/// 记录最新设备数据
 - (void)recordLatestDeviceData:(CRDeviceModel *)device;
 
-/// 手动触发一次数据库更新（App退出/设备断开时调用）
+/// 手动触发一次数据库更新
 - (void)manualUpdateDeviceToDB;
 
 /// 获取所有已存储的设备列表
 - (NSArray<CRDeviceModel *> *)getAllDevices;
 
 /// 根据SN获取单个设备
-- (CRDeviceModel *)getDeviceWithSN:(NSString *)sn;
+- (CRDeviceModel *)getDeviceWithId:(NSString *)Id;
 
 /// 删除指定SN的设备
-- (void)deleteDeviceWithSN:(NSString *)sn;
+- (void)deleteDeviceWithId:(NSString *)Id;
 
 /// 清空所有设备数据
 - (void)clearAllDevices;
@@ -41,26 +45,26 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)saveOrUpdateConsumables:(CRConsumablesModel *)consumables;
 
 /// 根据SN获取耗材信息
-- (CRConsumablesModel *)getConsumablesWithSN:(NSString *)sn;
+- (CRConsumablesModel *)getConsumablesWithId:(NSString *)Id;
 
 /// 获取所有耗材列表
 - (NSArray<CRConsumablesModel *> *)getAllConsumables;
 
 /// 删除指定SN的耗材
-- (void)deleteConsumablesWithSN:(NSString *)sn;
+- (void)deleteConsumablesWithId:(NSString *)Id;
 
 #pragma mark - 配件相关操作
 /// 新增/更新配件数据
 - (void)saveOrUpdateAccessories:(CRAccessoriesModel *)accessories;
 
 /// 根据SN获取配件信息
-- (CRAccessoriesModel *)getAccessoriesWithSN:(NSString *)sn;
+- (CRAccessoriesModel *)getAccessoriesWithId:(NSString *)Id;
 
 /// 获取所有配件列表
 - (NSArray<CRAccessoriesModel *> *)getAllAccessories;
 
 /// 删除指定SN的配件
-- (void)deleteAccessoriesWithSN:(NSString *)sn;
+- (void)deleteAccessoriesWithId:(NSString *)Id;
 
 #pragma mark - 任务相关操作
 /// 新增/更新任务数据
@@ -70,7 +74,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (CRTaskModel *)getTaskWithTaskId:(NSString *)taskId;
 
 /// 根据设备SN获取任务列表
-- (NSArray<CRTaskModel *> *)getTasksWithDeviceSN:(NSString *)sn;
+- (NSArray<CRTaskModel *> *)getTasksWithDeviceId:(NSString *)Id;
 
 /// 获取所有任务列表
 - (NSArray<CRTaskModel *> *)getAllTasks;

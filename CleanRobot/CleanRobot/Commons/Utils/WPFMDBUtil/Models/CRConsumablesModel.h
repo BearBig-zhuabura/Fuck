@@ -10,8 +10,14 @@
 NS_ASSUME_NONNULL_BEGIN
 
 @interface CRConsumablesModel : NSObject
+/// 耗材关联设备id
+@property (nonatomic, copy) NSString *deviceId;
+/// 设备SN码
+@property (nonatomic, copy) NSString *deviceSN;
 /// 耗材名称
 @property (nonatomic, copy) NSString *consumablesName;
+/// 耗材图片
+@property (nonatomic, copy) NSString *consumablesImage;
 /// 耗材id
 @property (nonatomic, copy) NSString *consumablesId;
 /// 耗材SN码

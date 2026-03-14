@@ -17,4 +17,30 @@
     return @(milliSeconds);
 }
 
+/// 获取当前时间（默认格式：yyyy-MM-dd HH:mm:ss）
++ (NSString *)currentTimes
+{
+    return [self currentTimesWithFormat:@"yyyy-MM-dd HH:mm:ss"];
+}
+
++ (NSString *)currentTimesWithFormat:(NSString *)format
+{
+    NSString *finalFormat = (format && ![format isEqualToString:@""]) ? format : @"yyyy-MM-dd HH:mm:ss";
+    static NSDateFormatter *formatter = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        formatter = [[NSDateFormatter alloc] init];
+        formatter.locale = [NSLocale currentLocale];
+        formatter.timeZone = [NSTimeZone systemTimeZone];
+    });
+    formatter.dateFormat = finalFormat;
+    NSString *timeString = [formatter stringFromDate:[NSDate date]];
+    
+    if (!format || [format isEqualToString:@""]) {
+        WPLog(@"传入的format为空，已使用默认格式：yyyy-MM-dd HH:mm:ss");
+    }
+    
+    return timeString;
+}
+
 @end

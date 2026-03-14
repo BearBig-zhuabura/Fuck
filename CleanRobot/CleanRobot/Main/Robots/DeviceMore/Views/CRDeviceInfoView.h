@@ -6,7 +6,7 @@
 //
 
 #import <UIKit/UIKit.h>
-@class CRDeviceItemModel;
+@class CRDeviceModel;
 @protocol CRDeviceInfoViewDelegate <NSObject>
 
 - (void)crDeviceInfoViewDelegateEditClick;
@@ -15,5 +15,5 @@
 
 @interface CRDeviceInfoView : UIView
 @property(nonatomic, weak)id<CRDeviceInfoViewDelegate>delegate;
-- (void)configViewWithModel:(CRDeviceItemModel*)model;
+- (void)configViewWithModel:(CRDeviceModel*)model;
 @end

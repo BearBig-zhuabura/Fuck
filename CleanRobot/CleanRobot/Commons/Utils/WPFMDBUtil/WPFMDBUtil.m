@@ -15,11 +15,6 @@
 #import <FMDB/FMResultSet.h>
 #import <UIKit/UIKit.h>
 
-// 日志宏定义（如果项目有自定义日志，替换为项目实际宏）
-#ifndef WPLog
-#define WPLog(format, ...) NSLog((@"[WPFMDBUtil] " format), ##__VA_ARGS__)
-#endif
-
 // 数据库当前版本（新增字段/表时升级此版本号）
 static NSInteger const kCurrentDBVersion = 1;
 // 版本表名
@@ -72,7 +67,7 @@ static NSString *const kTaskTableName = @"t_task";
     // 数据库文件路径（Documents目录，防止被系统清理）
     NSString *docPath = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
     NSString *dbPath = [docPath stringByAppendingPathComponent:@"CleanRobot.db"];
-    
+    WPLog(@"数据库地址---->%@",dbPath);
     // 创建线程安全的数据库队列
     self.dbQueue = [FMDatabaseQueue databaseQueueWithPath:dbPath];
     
@@ -186,16 +181,18 @@ static NSString *const kTaskTableName = @"t_task";
 {
     [self.dbQueue inDatabase:^(FMDatabase *db) {
         NSString *createTableSQL = [NSString stringWithFormat:@"CREATE TABLE IF NOT EXISTS %@ ("
-        "deviceSN TEXT PRIMARY KEY NOT NULL,"
+        "deviceId TEXT PRIMARY KEY NOT NULL,"
         "deviceName TEXT,"
+        "deviceImage TEXT,"
         "deviceMacAddress TEXT,"
-        "deviceDid TEXT,"
+        "deviceSN TEXT,"
         "mqttUrl TEXT,"
         "wifiName TEXT,"
-        "wifiRssi TEXT,"
+        "wifiRssi INTEGER DEFAULT 0,"
         "onlineStatus INTEGER DEFAULT 0,"
         "battery INTEGER DEFAULT 0,"
         "deviceType INTEGER DEFAULT 0,"
+        "notificationFlag INTEGER DEFAULT 0,"
         "status INTEGER DEFAULT 0,"
         "mode INTEGER DEFAULT 0,"
         "cleanMode INTEGER DEFAULT 0,"
@@ -220,9 +217,11 @@ static NSString *const kTaskTableName = @"t_task";
 {
     [self.dbQueue inDatabase:^(FMDatabase *db) {
         NSString *createTableSQL = [NSString stringWithFormat:@"CREATE TABLE IF NOT EXISTS %@ ("
-        "consumablesSN TEXT PRIMARY KEY NOT NULL,"
+        "consumablesId TEXT PRIMARY KEY NOT NULL,"
+        "deviceId TEXT,"
+        "deviceSN TEXT,"
         "consumablesName TEXT,"
-        "consumablesId TEXT,"
+        "consumablesSN TEXT,"
         "consumablesType TEXT,"
         "status INTEGER DEFAULT 0,"
         "lastReplacementTime TEXT,"
@@ -241,9 +240,11 @@ static NSString *const kTaskTableName = @"t_task";
 {
     [self.dbQueue inDatabase:^(FMDatabase *db) {
         NSString *createTableSQL = [NSString stringWithFormat:@"CREATE TABLE IF NOT EXISTS %@ ("
-        "accessoriesSN TEXT PRIMARY KEY NOT NULL,"
+        "accessoriesId TEXT PRIMARY KEY NOT NULL,"
+        "deviceId TEXT,"
+        "deviceSN TEXT,"
         "accessoriesName TEXT,"
-        "accessoriesId TEXT,"
+        "accessoriesSN TEXT,"
         "accessoriesType TEXT,"
         "status INTEGER DEFAULT 0,"
         "updateTime TEXT)", kAccessoriesTableName];
@@ -312,6 +313,50 @@ static NSString *const kTaskTableName = @"t_task";
 }
 
 #pragma mark - 设备数据核心操作
+///设备基本信息
+- (void)deviceInfoToModelWithData:(NSDictionary*)data deviceId:(NSString *)deviceId
+{
+    CRDeviceModel *device = [self getDeviceWithId:deviceId];
+    
+    NSDictionary *buttonSignal = data[@"button_signal"];
+    NSNumber *button_signal_value = buttonSignal[@"value"];
+    
+    NSNumber *notification_flag_value = data[@"notification_flag"];
+    
+    device.notificationFlag = [notification_flag_value integerValue];
+    
+    NSDictionary *wifiRssi = data[@"wifi_rssi"];
+    NSNumber *wifi_rssi_value = wifiRssi[@"value"];
+    
+    device.wifiRssi = [wifi_rssi_value integerValue];
+    
+    NSDictionary *taskAndCleanMode = data[@"task_and_clean_mode"];
+    NSNumber *clean_mode_value = taskAndCleanMode[@"clean_mode"];
+    
+    device.cleanMode = [clean_mode_value integerValue];
+    
+    ///设备正常在线
+    if ([button_signal_value integerValue] == 0) {
+        device.status = 1;
+        NSDictionary *batteryInfo = data[@"battery_info"];
+        NSNumber *battery_value_percent = batteryInfo[@"battery_value_percent"];
+        device.battery = [battery_value_percent integerValue];
+        
+        
+        NSDictionary *chargingStateInfo = batteryInfo[@"charging_state"];
+        NSNumber *charging_state = chargingStateInfo[@"value"];
+        
+        if ([charging_state integerValue] == 1) {
+            device.status = 5;
+        }
+    }else{
+        device.status = 0;
+    }
+    device.updateTime = [NSDate currentTimes];
+    
+    [self recordLatestDeviceData:device];
+}
+
 /// 记录最新设备数据（仅存内存）
 - (void)recordLatestDeviceData:(CRDeviceModel *)device
 {
@@ -341,24 +386,26 @@ static NSString *const kTaskTableName = @"t_task";
     // 批量更新到数据库（事务保证效率）
     [self.dbQueue inTransaction:^(FMDatabase *db, BOOL *rollback) {
         NSString *sql = [NSString stringWithFormat:@"REPLACE INTO %@ ("
-        "deviceSN, deviceName, deviceMacAddress, deviceDid, mqttUrl, wifiName, wifiRssi,"
-        "onlineStatus, battery, deviceType, status, mode, cleanMode, outletPoints,"
+        "deviceSN, deviceName, deviceImage, deviceMacAddress, deviceId, mqttUrl, wifiName, wifiRssi,"
+        "onlineStatus, battery, deviceType, notificationFlag, status, mode, cleanMode, outletPoints,"
         "waitTime, runTime, runArea, hardwareVersion, version, userCode, updateTime) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", kDeviceTableName];
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", kDeviceTableName];
         
         for (CRDeviceModel *device in tempDatas.allValues) {
             NSDictionary *dict = [device toDictionary];
             BOOL success = [db executeUpdate:sql,
                             dict[@"deviceSN"],
                             dict[@"deviceName"],
+                            dict[@"deviceImage"],
                             dict[@"deviceMacAddress"],
-                            dict[@"deviceDid"],
+                            dict[@"deviceId"],
                             dict[@"mqttUrl"],
                             dict[@"wifiName"],
                             dict[@"wifiRssi"],
                             dict[@"onlineStatus"],
                             dict[@"battery"],
                             dict[@"deviceType"],
+                            dict[@"notificationFlag"],
                             dict[@"status"],
                             dict[@"mode"],
                             dict[@"cleanMode"],
@@ -372,7 +419,7 @@ static NSString *const kTaskTableName = @"t_task";
                             dict[@"updateTime"]];
             
             if (!success) {
-                WPLog(@"更新设备[%@]失败：%@", device.deviceSN, [db lastError]);
+                WPLog(@"更新设备[%@]失败：%@", device.deviceId, [db lastError]);
                 *rollback = YES; // 事务回滚
                 break;
             }
@@ -396,15 +443,17 @@ static NSString *const kTaskTableName = @"t_task";
         while ([rs next]) {
             CRDeviceModel *device = [[CRDeviceModel alloc] init];
             device.deviceName = [rs stringForColumn:@"deviceName"];
+            device.deviceImage = [rs stringForColumn:@"deviceImage"];
             device.deviceMacAddress = [rs stringForColumn:@"deviceMacAddress"];
             device.deviceSN = [rs stringForColumn:@"deviceSN"];
-            device.deviceDid = [rs stringForColumn:@"deviceDid"];
+            device.deviceId = [rs stringForColumn:@"deviceId"];
             device.mqttUrl = [rs stringForColumn:@"mqttUrl"];
             device.wifiName = [rs stringForColumn:@"wifiName"];
-            device.wifiRssi = [rs stringForColumn:@"wifiRssi"];
+            device.wifiRssi = [rs intForColumn:@"wifiRssi"];
             device.onlineStatus = [rs intForColumn:@"onlineStatus"];
             device.battery = [rs intForColumn:@"battery"];
             device.deviceType = [rs intForColumn:@"deviceType"];
+            device.notificationFlag = [rs intForColumn:@"notificationFlag"];
             device.status = [rs intForColumn:@"status"];
             device.mode = [rs intForColumn:@"mode"];
             device.cleanMode = [rs intForColumn:@"cleanMode"];
@@ -425,26 +474,28 @@ static NSString *const kTaskTableName = @"t_task";
     return devices;
 }
 
-/// 根据SN获取单个设备
-- (CRDeviceModel *)getDeviceWithSN:(NSString *)sn
+/// 根据Id获取单个设备
+- (CRDeviceModel *)getDeviceWithId:(NSString *)Id
 {
-    if (!sn.length) return nil;
+    if (!Id.length) return nil;
     
     __block CRDeviceModel *device = nil;
     [self.dbQueue inDatabase:^(FMDatabase *db) {
-        FMResultSet *rs = [db executeQuery:[NSString stringWithFormat:@"SELECT * FROM %@ WHERE deviceSN = ?", kDeviceTableName], sn];
+        FMResultSet *rs = [db executeQuery:[NSString stringWithFormat:@"SELECT * FROM %@ WHERE deviceId = ?", kDeviceTableName], Id];
         if ([rs next]) {
             device = [[CRDeviceModel alloc] init];
             device.deviceName = [rs stringForColumn:@"deviceName"];
+            device.deviceImage = [rs stringForColumn:@"deviceImage"];
             device.deviceMacAddress = [rs stringForColumn:@"deviceMacAddress"];
             device.deviceSN = [rs stringForColumn:@"deviceSN"];
-            device.deviceDid = [rs stringForColumn:@"deviceDid"];
+            device.deviceId = [rs stringForColumn:@"deviceId"];
             device.mqttUrl = [rs stringForColumn:@"mqttUrl"];
             device.wifiName = [rs stringForColumn:@"wifiName"];
-            device.wifiRssi = [rs stringForColumn:@"wifiRssi"];
+            device.wifiRssi = [rs intForColumn:@"wifiRssi"];
             device.onlineStatus = [rs intForColumn:@"onlineStatus"];
             device.battery = [rs intForColumn:@"battery"];
             device.deviceType = [rs intForColumn:@"deviceType"];
+            device.notificationFlag = [rs intForColumn:@"notificationFlag"];
             device.status = [rs intForColumn:@"status"];
             device.mode = [rs intForColumn:@"mode"];
             device.cleanMode = [rs intForColumn:@"cleanMode"];
@@ -463,15 +514,15 @@ static NSString *const kTaskTableName = @"t_task";
     return device;
 }
 
-/// 删除指定SN的设备
-- (void)deleteDeviceWithSN:(NSString *)sn
+/// 删除指定Id的设备
+- (void)deleteDeviceWithId:(NSString *)Id
 {
-    if (!sn.length) return;
+    if (!Id.length) return;
     
     [self.dbQueue inDatabase:^(FMDatabase *db) {
-        BOOL success = [db executeUpdate:[NSString stringWithFormat:@"DELETE FROM %@ WHERE deviceSN = ?", kDeviceTableName], sn];
+        BOOL success = [db executeUpdate:[NSString stringWithFormat:@"DELETE FROM %@ WHERE deviceId = ?", kDeviceTableName], Id];
         if (!success) {
-            WPLog(@"删除设备[%@]失败：%@", sn, [db lastError]);
+            WPLog(@"删除设备[%@]失败：%@", Id, [db lastError]);
         }
     }];
 }
@@ -498,14 +549,17 @@ static NSString *const kTaskTableName = @"t_task";
     
     [self.dbQueue inTransaction:^(FMDatabase *db, BOOL *rollback) {
         NSString *sql = [NSString stringWithFormat:@"REPLACE INTO %@ ("
-        "consumablesSN, consumablesName, consumablesId, consumablesType, status,"
+        "consumablesSN, deviceId, deviceSN, consumablesName, consumablesImage, consumablesId, consumablesType, status,"
         "lastReplacementTime, nextReplacementTime, updateTime) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", kConsumablesTableName];
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", kConsumablesTableName];
         
         NSDictionary *dict = [consumables toDictionary];
         BOOL success = [db executeUpdate:sql,
                         dict[@"consumablesSN"],
+                        dict[@"deviceId"],
+                        dict[@"deviceSN"],
                         dict[@"consumablesName"],
+                        dict[@"consumablesImage"],
                         dict[@"consumablesId"],
                         dict[@"consumablesType"],
                         dict[@"status"],
@@ -520,17 +574,20 @@ static NSString *const kTaskTableName = @"t_task";
     }];
 }
 
-/// 根据SN获取耗材信息
-- (CRConsumablesModel *)getConsumablesWithSN:(NSString *)sn
+/// 根据Id获取耗材信息
+- (CRConsumablesModel *)getConsumablesWithId:(NSString *)Id
 {
-    if (!sn.length) return nil;
+    if (!Id.length) return nil;
     
     __block CRConsumablesModel *model = nil;
     [self.dbQueue inDatabase:^(FMDatabase *db) {
-        FMResultSet *rs = [db executeQuery:[NSString stringWithFormat:@"SELECT * FROM %@ WHERE consumablesSN = ?", kConsumablesTableName], sn];
+        FMResultSet *rs = [db executeQuery:[NSString stringWithFormat:@"SELECT * FROM %@ WHERE consumablesId = ?", kConsumablesTableName], Id];
         if ([rs next]) {
             model = [[CRConsumablesModel alloc] init];
             model.consumablesName = [rs stringForColumn:@"consumablesName"];
+            model.consumablesImage = [rs stringForColumn:@"consumablesImage"];
+            model.deviceId = [rs stringForColumn:@"deviceId"];
+            model.deviceSN = [rs stringForColumn:@"deviceSN"];
             model.consumablesId = [rs stringForColumn:@"consumablesId"];
             model.consumablesSN = [rs stringForColumn:@"consumablesSN"];
             model.consumablesType = [rs stringForColumn:@"consumablesType"];
@@ -555,6 +612,9 @@ static NSString *const kTaskTableName = @"t_task";
         while ([rs next]) {
             CRConsumablesModel *model = [[CRConsumablesModel alloc] init];
             model.consumablesName = [rs stringForColumn:@"consumablesName"];
+            model.consumablesImage = [rs stringForColumn:@"consumablesImage"];
+            model.deviceId = [rs stringForColumn:@"deviceId"];
+            model.deviceSN = [rs stringForColumn:@"deviceSN"];
             model.consumablesId = [rs stringForColumn:@"consumablesId"];
             model.consumablesSN = [rs stringForColumn:@"consumablesSN"];
             model.consumablesType = [rs stringForColumn:@"consumablesType"];
@@ -571,15 +631,15 @@ static NSString *const kTaskTableName = @"t_task";
     return list;
 }
 
-/// 删除指定SN的耗材
-- (void)deleteConsumablesWithSN:(NSString *)sn
+/// 删除指定Id的耗材
+- (void)deleteConsumablesWithId:(NSString *)Id
 {
-    if (!sn.length) return;
+    if (!Id.length) return;
     
     [self.dbQueue inDatabase:^(FMDatabase *db) {
-        BOOL success = [db executeUpdate:[NSString stringWithFormat:@"DELETE FROM %@ WHERE consumablesSN = ?", kConsumablesTableName], sn];
+        BOOL success = [db executeUpdate:[NSString stringWithFormat:@"DELETE FROM %@ WHERE consumablesId = ?", kConsumablesTableName], Id];
         if (!success) {
-            WPLog(@"删除耗材[%@]失败：%@", sn, [db lastError]);
+            WPLog(@"删除耗材[%@]失败：%@", Id, [db lastError]);
         }
     }];
 }
@@ -595,13 +655,16 @@ static NSString *const kTaskTableName = @"t_task";
     
     [self.dbQueue inTransaction:^(FMDatabase *db, BOOL *rollback) {
         NSString *sql = [NSString stringWithFormat:@"REPLACE INTO %@ ("
-        "accessoriesSN, accessoriesName, accessoriesId, accessoriesType, status, updateTime) "
-        "VALUES (?, ?, ?, ?, ?, ?)", kAccessoriesTableName];
+        "accessoriesSN, deviceId, deviceSN, accessoriesName, accessoriesImage, accessoriesId, accessoriesType, status, updateTime) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", kAccessoriesTableName];
         
         NSDictionary *dict = [accessories toDictionary];
         BOOL success = [db executeUpdate:sql,
                         dict[@"accessoriesSN"],
+                        dict[@"deviceId"],
+                        dict[@"deviceSN"],
                         dict[@"accessoriesName"],
+                        dict[@"accessoriesImage"],
                         dict[@"accessoriesId"],
                         dict[@"accessoriesType"],
                         dict[@"status"],
@@ -614,17 +677,20 @@ static NSString *const kTaskTableName = @"t_task";
     }];
 }
 
-/// 根据SN获取配件信息
-- (CRAccessoriesModel *)getAccessoriesWithSN:(NSString *)sn
+/// 根据Id获取配件信息
+- (CRAccessoriesModel *)getAccessoriesWithId:(NSString *)Id
 {
-    if (!sn.length) return nil;
+    if (!Id.length) return nil;
     
     __block CRAccessoriesModel *model = nil;
     [self.dbQueue inDatabase:^(FMDatabase *db) {
-        FMResultSet *rs = [db executeQuery:[NSString stringWithFormat:@"SELECT * FROM %@ WHERE accessoriesSN = ?", kAccessoriesTableName], sn];
+        FMResultSet *rs = [db executeQuery:[NSString stringWithFormat:@"SELECT * FROM %@ WHERE accessoriesId = ?", kAccessoriesTableName], Id];
         if ([rs next]) {
             model = [[CRAccessoriesModel alloc] init];
             model.accessoriesName = [rs stringForColumn:@"accessoriesName"];
+            model.deviceId = [rs stringForColumn:@"deviceId"];
+            model.deviceSN = [rs stringForColumn:@"deviceSN"];
+            model.accessoriesImage = [rs stringForColumn:@"accessoriesImage"];
             model.accessoriesId = [rs stringForColumn:@"accessoriesId"];
             model.accessoriesSN = [rs stringForColumn:@"accessoriesSN"];
             model.accessoriesType = [rs stringForColumn:@"accessoriesType"];
@@ -647,6 +713,9 @@ static NSString *const kTaskTableName = @"t_task";
         while ([rs next]) {
             CRAccessoriesModel *model = [[CRAccessoriesModel alloc] init];
             model.accessoriesName = [rs stringForColumn:@"accessoriesName"];
+            model.deviceId = [rs stringForColumn:@"deviceId"];
+            model.deviceSN = [rs stringForColumn:@"deviceSN"];
+            model.accessoriesImage = [rs stringForColumn:@"accessoriesImage"];
             model.accessoriesId = [rs stringForColumn:@"accessoriesId"];
             model.accessoriesSN = [rs stringForColumn:@"accessoriesSN"];
             model.accessoriesType = [rs stringForColumn:@"accessoriesType"];
@@ -661,15 +730,15 @@ static NSString *const kTaskTableName = @"t_task";
     return list;
 }
 
-/// 删除指定SN的配件
-- (void)deleteAccessoriesWithSN:(NSString *)sn
+/// 删除指定Id的配件
+- (void)deleteAccessoriesWithId:(NSString *)Id
 {
-    if (!sn.length) return;
+    if (!Id.length) return;
     
     [self.dbQueue inDatabase:^(FMDatabase *db) {
-        BOOL success = [db executeUpdate:[NSString stringWithFormat:@"DELETE FROM %@ WHERE accessoriesSN = ?", kAccessoriesTableName], sn];
+        BOOL success = [db executeUpdate:[NSString stringWithFormat:@"DELETE FROM %@ WHERE accessoriesId = ?", kAccessoriesTableName], Id];
         if (!success) {
-            WPLog(@"删除配件[%@]失败：%@", sn, [db lastError]);
+            WPLog(@"删除配件[%@]失败：%@", Id, [db lastError]);
         }
     }];
 }
@@ -740,14 +809,14 @@ static NSString *const kTaskTableName = @"t_task";
     return model;
 }
 
-/// 根据设备SN获取任务列表
-- (NSArray<CRTaskModel *> *)getTasksWithDeviceSN:(NSString *)sn
+/// 根据设备Id获取任务列表
+- (NSArray<CRTaskModel *> *)getTasksWithDeviceId:(NSString *)Id
 {
-    if (!sn.length) return @[];
+    if (!Id.length) return @[];
     
     NSMutableArray *list = [NSMutableArray array];
     [self.dbQueue inDatabase:^(FMDatabase *db) {
-        FMResultSet *rs = [db executeQuery:[NSString stringWithFormat:@"SELECT * FROM %@ WHERE deviceSN = ?", kTaskTableName], sn];
+        FMResultSet *rs = [db executeQuery:[NSString stringWithFormat:@"SELECT * FROM %@ WHERE deviceSN = ?", kTaskTableName], Id];
         while ([rs next]) {
             CRTaskModel *model = [[CRTaskModel alloc] init];
             model.deviceName = [rs stringForColumn:@"deviceName"];

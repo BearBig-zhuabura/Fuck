@@ -11,7 +11,10 @@
 - (NSDictionary *)toDictionary
 {
     return @{
+        @"deviceDid": self.deviceId ?: @"",
+        @"deviceSN": self.deviceSN ?: @"",
         @"accessoriesName": self.accessoriesName ?: @"",
+        @"accessoriesImage": self.accessoriesImage ?: @"",
         @"accessoriesId": self.accessoriesId ?: @"",
         @"accessoriesSN": self.accessoriesSN ?: @"",
         @"accessoriesType": self.accessoriesType ?: @"",

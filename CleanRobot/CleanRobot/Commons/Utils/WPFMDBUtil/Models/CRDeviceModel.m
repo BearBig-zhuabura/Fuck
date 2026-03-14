@@ -16,14 +16,16 @@
     
     return @{
         @"deviceName": self.deviceName ?: @"",
+        @"deviceImage": self.deviceImage ?: @"",
         @"deviceSN": self.deviceSN ?: @"",
         @"deviceMacAddress": self.deviceMacAddress ?: @"",
-        @"deviceDid": self.deviceDid ?: @"",
+        @"deviceId": self.deviceId ?: @"",
         @"mqttUrl":self.mqttUrl ?:@"",
         @"wifiName": self.wifiName ?:@"",
-        @"wifiRssi": self.wifiRssi?:@"",
+        @"wifiRssi": @(self.wifiRssi),
         @"onlineStatus":@(self.onlineStatus),
         @"deviceType": @(self.deviceType),
+        @"notificationFlag":@(self.notificationFlag),
         @"battery": @(self.battery),
         @"status": @(self.status),
         @"mode": @(self.mode),

@@ -45,6 +45,7 @@
 
 //util
 #import "WPLanguageUtil.h"
+#import "WPFMDBUtil.h"
 
 //view
 #import "WPAlertView.h"

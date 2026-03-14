@@ -21,7 +21,7 @@
 
 #import "CRNewVersionView.h"
 
-#import "CRDeviceItemModel.h"
+#import "CRDeviceModel.h"
 #import "WPBluetoothUtil.h"
 #import "WPMQTTClientUtil.h"
 
@@ -51,7 +51,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = self.model.DeviceName;
+    self.navigationItem.title = self.model.deviceName;
     self.view.backgroundColor = Color_White;
     _isBluetoothConnetSuccess = NO;
     [self setNav];
@@ -217,6 +217,8 @@
     }
     
     [self.statesView configViewWithData:data];
+    
+    [[WPFMDBUtil sharedManager] deviceInfoToModelWithData:data deviceId:self.model.deviceId];
 }
 
 #pragma CRModeCardViewDelegate
@@ -280,7 +282,7 @@
                                                                options:0
                                                                  error:&error];
         NSString *jsonString = [[NSString alloc] initWithData:jsonData encoding:NSUTF8StringEncoding];
-        [mqttUtil publishMessage:jsonString toTopic:[NSString stringWithFormat:@"/ctrl/%@/",self.model.BluetoothDid] qos:WPMQTTQoSLevelAtMostOnce];
+        [mqttUtil publishMessage:jsonString toTopic:[NSString stringWithFormat:@"/ctrl/%@/",self.model.deviceId] qos:WPMQTTQoSLevelAtMostOnce];
     }
     
 }
@@ -370,7 +372,7 @@
 - (void)drawView
 {
     
-    // 2. 模拟外围轮廓点（设备返回的原始坐标）
+    // 模拟外围轮廓点（设备返回的原始坐标）
     NSArray *outlinePoints = @[
         [NSValue valueWithCGPoint:CGPointMake(109, 21)],
         [NSValue valueWithCGPoint:CGPointMake(315, 21)],
@@ -380,7 +382,7 @@
     // 绘制外围轮廓（自动适配视图大小）
     [self.dynamicDrawView drawOutlineWithPoints:outlinePoints mappingMode:WPCoordinateMappingModeFitView];
     
-    // 3. 模拟实时路径点
+    // 模拟实时路径点
     NSArray *pathPoints = @[
         [NSValue valueWithCGPoint:CGPointMake(100, 100)],
         [NSValue valueWithCGPoint:CGPointMake(300, 200)],
@@ -390,7 +392,7 @@
     // 绘制实时路径（蓝色）
     [self.dynamicDrawView drawRealTimePathWithPoints:pathPoints color:[UIColor blueColor] mappingMode:WPCoordinateMappingModeFitView];
     
-    // 4. 模拟批量打点（1000个点，测试性能）
+    // 模拟批量打点（1000个点，测试性能）
     NSMutableArray *batchPoints = [NSMutableArray array];
     NSMutableArray *batchColors = [NSMutableArray array];
     for (NSInteger i = 0; i < 1000; i++) {
@@ -404,7 +406,7 @@
     // 批量绘制点（自动适配视图）
     [self.dynamicDrawView drawBatchPoints:batchPoints colors:batchColors mappingMode:WPCoordinateMappingModeFitView];
     
-    // 5. 绘制单个点（手动指定坐标映射）
+    // 绘制单个点（手动指定坐标映射）
     [self.dynamicDrawView setCustomMappingScale:0.8 offset:CGPointMake(50, 50)];
     [self.dynamicDrawView drawSinglePoint:CGPointMake(500, 400) color:[UIColor purpleColor] mappingMode:WPCoordinateMappingModeCustom];
 }
@@ -416,7 +418,7 @@
     self.bluetoothUtil = [WPBluetoothUtil sharedUtil];
     self.bluetoothUtil.delegate = self;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        [self.bluetoothUtil checkBluetoothWithService:WPCOMMUNICATION_SERVICE deviceSN:self.model.BluetoothSN];
+        [self.bluetoothUtil checkBluetoothWithService:WPCOMMUNICATION_SERVICE deviceSN:self.model.deviceSN];
     });
     [self startHeartbeatTimer];
 }
@@ -426,11 +428,11 @@
 
 
 #pragma mark - Private Methods
-/// 启动连接定时器（10秒）
+/// 启动连接定时器（300秒）
 - (void)startHeartbeatTimer
 {
     [self stopHeartbeatTimer];
-    _connetTimer = [NSTimer scheduledTimerWithTimeInterval:10.0
+    _connetTimer = [NSTimer scheduledTimerWithTimeInterval:300.0
                                                       target:self
                                                     selector:@selector(disconnectBluetooth)
                                                     userInfo:nil
@@ -456,6 +458,7 @@
 {
     if (!_statesView) {
         _statesView = [[CRDeviceStatesView alloc] initWithFrame:CGRectZero];
+        [_statesView configViewWithModel:self.model];
     }
     return _statesView;
 }

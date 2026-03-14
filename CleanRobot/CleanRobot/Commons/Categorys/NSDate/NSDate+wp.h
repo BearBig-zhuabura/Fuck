@@ -12,6 +12,13 @@ NS_ASSUME_NONNULL_BEGIN
 @interface NSDate (wp)
 /// 获取当前时间的13位毫秒级时间戳
 + (NSNumber *)current13BitTimeStamp;
+
+/// 【快捷方法】获取当前时间（默认格式：yyyy-MM-dd HH:mm:ss）
++ (NSString *)currentTimes;
+
+/// @param format 时间格式字符串（如 @"yyyy-MM-dd HH:mm:ss"、 @"yyyy年MM月dd日 HH时mm分ss秒"、@"yyyyMMddHHmmss"等）
+/// @return 格式化后的时间字符串，format为空时返回默认格式结果
++ (NSString *)currentTimesWithFormat:(NSString *)format;
 @end
 
 NS_ASSUME_NONNULL_END

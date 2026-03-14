@@ -12,7 +12,7 @@
 {
     return @{
         @"deviceName": self.deviceName ?: @"",
-        @"deviceId": self.deviceId ?: @"",
+        @"deviceDid": self.deviceId ?: @"",
         @"deviceSN": self.deviceSN ?: @"",
         @"deviceMode": @(self.deviceMode),
         @"deviceModeName": self.deviceModeName ?: @"",

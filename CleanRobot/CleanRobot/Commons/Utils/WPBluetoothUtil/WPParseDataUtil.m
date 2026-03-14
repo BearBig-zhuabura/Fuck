@@ -13,12 +13,12 @@
 ///打包配网数据包
 + (NSData *)packNetworkPduWithJson:(NSString *)json
                             opcode:(uint8_t)opcode
-                   identification:(uint8_t)identification {
+                   identification:(uint8_t)identification
+{
     return [self createNetworkRequestWithJson:json
                                        opcode:opcode
                               identification:identification];
 }
-
 
 ///打包普通模式数据包
 + (NSData *)packTransPduForRequestWithJson:(NSString *)json
@@ -29,7 +29,6 @@
                                         opcode:opcode
                                identification:identification];
 }
-
 
 ///处理16进制数据
 + (NSString *)bytesToHex:(NSData *)data
@@ -48,103 +47,68 @@
     return [hexString stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
 }
 
-#pragma mark - Private Methods
-///配网模式下创建数据包
-+ (NSData *)createNetworkRequestWithJson:(NSString *)json
-                                   opcode:(uint8_t)opcode
-                          identification:(uint8_t)identification {
-    if (!json) {
-        json = @"";
-    }
-    
-    // 将JSON字符串转为UTF8字节数据
-    NSData *data = [json dataUsingEncoding:NSUTF8StringEncoding];
-    NSUInteger dataLength = data.length;
-    
-    // 计算总长度: 1+2+1+1+5+2+dataLength+1+1
-    NSUInteger totalLength = 1 + 2 + 1 + 1 + 5 + 2 + dataLength + 1 + 1;
-    NSMutableData *pduData = [NSMutableData dataWithLength:totalLength];
-    uint8_t *pduBytes = (uint8_t *)pduData.mutableBytes;
-    NSUInteger index = 0;
-    
-    // 填充GATTPdu结构
-    pduBytes[index++] = 0xC0;          // type
-    pduBytes[index++] = 0x00;          // unknown1[0]
-    pduBytes[index++] = 0x00;          // unknown1[1]
-    pduBytes[index++] = opcode;        // opcode
-    pduBytes[index++] = identification;// identification
-    
-    // unknown2[5] - 5个字节的0x00
-    for (int i = 0; i < 5; i++) {
-        pduBytes[index++] = 0x00;
-    }
-    
-    // 长度字段（大端序）
-    pduBytes[index++] = (uint8_t)((dataLength >> 8) & 0xFF); // 高字节
-    pduBytes[index++] = (uint8_t)(dataLength & 0xFF);        // 低字节
-    
-    // 填充数据内容
-    memcpy(pduBytes + index, data.bytes, dataLength);
-    index += dataLength;
-    
-    // 计算并填充校验和
-    uint8_t checksum = [self calculateChecksumWithBytes:pduBytes start:0 end:index];
-    pduBytes[index++] = checksum ^ 0xFF;
-    
-    // 结束符
-    pduBytes[index] = 0xC0;
-    
-    return pduData;
-}
-
-+ (uint8_t)calculateChecksumWithBytes:(uint8_t *)bytes start:(NSUInteger)start end:(NSUInteger)end {
-    uint32_t sum = 0;
-    
-    for (NSUInteger i = start; i < end; i++) {
-        sum = (sum + (bytes[i] & 0xFF)) & 0xFF;
-    }
-    
-    return (uint8_t)((sum + 0x80) & 0xFF);
-}
-
-
-///普通模式下创建数据包
-+ (NSData *)createPackTransPduForRequestWithJson:(NSString *)json
-                                    opcode:(uint8_t)opcode
-                           identification:(uint8_t)identification
+///16进制字符串转nsdata
++ (NSData *)dataFromHexString:(NSString *)hexString
 {
-    if (!json) {
-        json = @"";
+    if (!hexString || hexString.length % 2 != 0) {
+        WPLog(@"❌ 16进制字符串为空或长度为奇数");
+        return nil;
     }
-    
-    // 将JSON字符串转为UTF8字节数据
-    NSData *data = [json dataUsingEncoding:NSUTF8StringEncoding];
-    NSUInteger dataLength = data.length;
-    
-    // 计算总长度: head(1) + len(2) + data + tail(1)
-    NSUInteger totalLength = 1 + 2 + dataLength + 1;
-    NSMutableData *pduData = [NSMutableData dataWithLength:totalLength];
-    uint8_t *pduBytes = (uint8_t *)pduData.mutableBytes;
-    NSUInteger index = 0;
-    
-    // 填充head
-    pduBytes[index++] = 0xC0;
-    
-    // 填充长度字段（大端序）
-    pduBytes[index++] = (uint8_t)((dataLength >> 8) & 0xFF); // 高字节
-    pduBytes[index++] = (uint8_t)(dataLength & 0xFF);        // 低字节
-    
-    // 填充数据内容
-    memcpy(pduBytes + index, data.bytes, dataLength);
-    index += dataLength;
-    
-    // 填充结束符
-    pduBytes[index] = 0xC0;
-    
-    return pduData;
+
+    NSMutableData *data = [NSMutableData data];
+    for (NSUInteger i = 0; i < hexString.length; i += 2) {
+        NSString *subStr = [hexString substringWithRange:NSMakeRange(i, 2)];
+        NSScanner *scanner = [NSScanner scannerWithString:subStr];
+        unsigned int hexVal;
+        if ([scanner scanHexInt:&hexVal]) {
+            [data appendBytes:&hexVal length:1];
+        } else {
+            WPLog(@"❌ 16进制字符解析失败：%@", subStr);
+            return nil;
+        }
+    }
+    return data;
 }
 
+///解析配网返回数据
++ (NSData *)extractValidJsonDataFromRawData:(NSData *)data
+{
+    if (!data || data.length < 4) {
+        WPLog(@"❌ 原始数据为空或长度不足");
+        return nil;
+    }
 
+    NSString *hexStr = [WPParseDataUtil bytesToHex:data];
+    WPLog(@"🔍 原始16进制数据：%@", hexStr);
+
+    NSString *jsonStartMark = @"7b";
+    NSString *jsonEndMark = @"7d";
+
+    NSRange jsonStartRange = [hexStr rangeOfString:jsonStartMark];
+    if (jsonStartRange.location == NSNotFound) {
+        WPLog(@"❌ 未找到JSON起始符 { ");
+        return nil;
+    }
+
+    NSRange jsonEndRange = [hexStr rangeOfString:jsonEndMark options:NSBackwardsSearch];
+    if (jsonEndRange.location == NSNotFound) {
+        WPLog(@"❌ 未找到JSON结束符 } ");
+        return nil;
+    }
+
+    NSInteger jsonStartIndex = jsonStartRange.location;
+    NSInteger jsonEndIndex = jsonEndRange.location + jsonEndRange.length;
+    NSString *jsonHexStr = [hexStr substringWithRange:NSMakeRange(jsonStartIndex, jsonEndIndex - jsonStartIndex)];
+    WPLog(@"🔍 提取的JSON16进制：%@", jsonHexStr);
+
+    NSData *jsonData = [self dataFromHexString:jsonHexStr];
+    if (!jsonData) {
+        WPLog(@"❌ 16进制转Data失败");
+        return nil;
+    }
+
+    return jsonData;
+}
 
 /// 将JSON字符串转为NSDictionary字典对象
 + (NSDictionary *)convertJsonStringToDictionary:(NSString *)jsonString
@@ -177,7 +141,6 @@
     
     return (NSDictionary *)jsonObject;
 }
-
 
 ///解析设备心跳数据
 + (NSDictionary *)parseDeviceHeartDataWithInputData:(id)input
@@ -332,6 +295,140 @@
     baseDict[@"reserved_byte_21"] = @(reservedByte21);
     
     return baseDict;
+}
+
+
+/// topic解析出设备id
++ (NSString *)extractNumberFromPath:(NSString *)path
+{
+    // 1. 空值校验
+    if (path == nil || [path isEqualToString:@""]) {
+        NSLog(@"路径字符串为空");
+        return nil;
+    }
+    
+    // 2. 按 "/" 分割字符串，过滤空字符串（避免开头/结尾的/产生空元素）
+    NSArray *pathComponents = [path componentsSeparatedByString:@"/"];
+    NSMutableArray *validComponents = [NSMutableArray array];
+    for (NSString *component in pathComponents) {
+        if (![component isEqualToString:@""]) {
+            [validComponents addObject:component];
+        }
+    }
+    
+    // 3. 校验分割后的数组长度（确保有目标段）
+    if (validComponents.count < 2) { // validComponents = @[@"status", @"10000052", @"AAAA0004", @"cn"]
+        NSLog(@"路径格式错误，无法提取数字");
+        return nil;
+    }
+    
+    // 4. 提取第2个元素（索引1）：status后的数字
+    NSString *numberStr = validComponents[1];
+    // 额外校验：确保提取的是数字（可选，根据需求）
+    NSCharacterSet *nonNumberSet = [[NSCharacterSet decimalDigitCharacterSet] invertedSet];
+    if ([numberStr rangeOfCharacterFromSet:nonNumberSet].location != NSNotFound) {
+        NSLog(@"提取的内容不是纯数字：%@", numberStr);
+        return nil;
+    }
+    
+    return numberStr;
+}
+
+#pragma mark - Private Methods
+///配网模式下创建数据包
++ (NSData *)createNetworkRequestWithJson:(NSString *)json
+                                   opcode:(uint8_t)opcode
+                          identification:(uint8_t)identification
+{
+    if (!json) {
+        json = @"";
+    }
+    
+    // 将JSON字符串转为UTF8字节数据
+    NSData *data = [json dataUsingEncoding:NSUTF8StringEncoding];
+    NSUInteger dataLength = data.length;
+    
+    // 计算总长度: 1+2+1+1+5+2+dataLength+1+1
+    NSUInteger totalLength = 1 + 2 + 1 + 1 + 5 + 2 + dataLength + 1 + 1;
+    NSMutableData *pduData = [NSMutableData dataWithLength:totalLength];
+    uint8_t *pduBytes = (uint8_t *)pduData.mutableBytes;
+    NSUInteger index = 0;
+    
+    // 填充GATTPdu结构
+    pduBytes[index++] = 0xC0;          // type
+    pduBytes[index++] = 0x00;          // unknown1[0]
+    pduBytes[index++] = 0x00;          // unknown1[1]
+    pduBytes[index++] = opcode;        // opcode
+    pduBytes[index++] = identification;// identification
+    
+    // unknown2[5] - 5个字节的0x00
+    for (int i = 0; i < 5; i++) {
+        pduBytes[index++] = 0x00;
+    }
+    
+    // 长度字段（大端序）
+    pduBytes[index++] = (uint8_t)((dataLength >> 8) & 0xFF); // 高字节
+    pduBytes[index++] = (uint8_t)(dataLength & 0xFF);        // 低字节
+    
+    // 填充数据内容
+    memcpy(pduBytes + index, data.bytes, dataLength);
+    index += dataLength;
+    
+    // 计算并填充校验和
+    uint8_t checksum = [self calculateChecksumWithBytes:pduBytes start:0 end:index];
+    pduBytes[index++] = checksum ^ 0xFF;
+    
+    // 结束符
+    pduBytes[index] = 0xC0;
+    
+    return pduData;
+}
+
++ (uint8_t)calculateChecksumWithBytes:(uint8_t *)bytes start:(NSUInteger)start end:(NSUInteger)end
+{
+    uint32_t sum = 0;
+    
+    for (NSUInteger i = start; i < end; i++) {
+        sum = (sum + (bytes[i] & 0xFF)) & 0xFF;
+    }
+    
+    return (uint8_t)((sum + 0x80) & 0xFF);
+}
+
+///普通模式下创建数据包
++ (NSData *)createPackTransPduForRequestWithJson:(NSString *)json
+                                    opcode:(uint8_t)opcode
+                           identification:(uint8_t)identification
+{
+    if (!json) {
+        json = @"";
+    }
+    
+    // 将JSON字符串转为UTF8字节数据
+    NSData *data = [json dataUsingEncoding:NSUTF8StringEncoding];
+    NSUInteger dataLength = data.length;
+    
+    // 计算总长度: head(1) + len(2) + data + tail(1)
+    NSUInteger totalLength = 1 + 2 + dataLength + 1;
+    NSMutableData *pduData = [NSMutableData dataWithLength:totalLength];
+    uint8_t *pduBytes = (uint8_t *)pduData.mutableBytes;
+    NSUInteger index = 0;
+    
+    // 填充head
+    pduBytes[index++] = 0xC0;
+    
+    // 填充长度字段（大端序）
+    pduBytes[index++] = (uint8_t)((dataLength >> 8) & 0xFF); // 高字节
+    pduBytes[index++] = (uint8_t)(dataLength & 0xFF);        // 低字节
+    
+    // 填充数据内容
+    memcpy(pduBytes + index, data.bytes, dataLength);
+    index += dataLength;
+    
+    // 填充结束符
+    pduBytes[index] = 0xC0;
+    
+    return pduData;
 }
 
 

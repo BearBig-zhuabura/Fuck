@@ -6,9 +6,9 @@
 //
 
 #import <UIKit/UIKit.h>
-@class CRDeviceItemModel;
+@class CRDeviceModel;
 @interface CRDeviceItemCardView : UIView
 
-- (void)configViewWithModel:(CRDeviceItemModel*)model;
+- (void)configViewWithModel:(CRDeviceModel*)model;
 - (void)configViewWithDeviceData:(NSDictionary*)data;
 @end

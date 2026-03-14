@@ -19,7 +19,7 @@
 #import "CRDeviceInfoView.h"
 #import "CRDeviceWorkTimeAndAreaView.h"
 #import "CRDeviceItemsView.h"
-#import "CRDeviceItemModel.h"
+#import "CRDeviceModel.h"
 #import "CRUserApiManager.h"
 @interface CRDeviceMoreVC ()<CRDeviceInfoViewDelegate,CRDeviceItemsViewDelegate>
 @property(nonatomic, strong)CRDeviceInfoView *deviceInfoView;
@@ -158,7 +158,7 @@
 #pragma mark - Network Requests
 - (void)unBindDevice
 {
-    NSDictionary *params = @{@"did": [NSString stringWithFormat:@"%@",self.model.BluetoothDid]};
+    NSDictionary *params = @{@"did": [NSString stringWithFormat:@"%@",self.model.deviceId]};
     [CRUserApiManager doUnbindBluetoothDeviceWithParameters:params result:^(NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"]) {
             [MBProgressHUD showTips: [[WPLanguageUtil sharedManager]localizedStringForKey:@"unBind"]];

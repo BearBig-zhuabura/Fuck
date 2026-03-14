@@ -10,8 +10,14 @@
 NS_ASSUME_NONNULL_BEGIN
 
 @interface CRAccessoriesModel : NSObject
+/// 配件关联设备id
+@property (nonatomic, copy) NSString *deviceId;
+/// 设备SN码
+@property (nonatomic, copy) NSString *deviceSN;
 /// 配件名称
 @property (nonatomic, copy) NSString *accessoriesName;
+/// 配件图片
+@property (nonatomic, copy) NSString *accessoriesImage;
 /// 配件id
 @property (nonatomic, copy) NSString *accessoriesId;
 /// 配件SN码
