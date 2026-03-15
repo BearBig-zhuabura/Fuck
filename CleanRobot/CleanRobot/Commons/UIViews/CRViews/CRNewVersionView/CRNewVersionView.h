@@ -7,9 +7,11 @@
 
 #import <UIKit/UIKit.h>
 
+typedef void(^CRNewVersionViewUpdateAction)(void);
+
 @interface CRNewVersionView : UIView
-/// 快速创建弹窗
+/// 创建弹窗
 /// @param data  版本信息数据
-+ (void)showWithData:(NSDictionary *)data;
++ (void)showWithData:(NSDictionary *)data update:(CRNewVersionViewUpdateAction)updateAction;
 
 @end

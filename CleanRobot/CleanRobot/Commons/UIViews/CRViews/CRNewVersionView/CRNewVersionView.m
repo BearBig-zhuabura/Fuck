@@ -8,6 +8,9 @@
 #import "CRNewVersionView.h"
 #import "CRCommonViews.h"
 @interface CRNewVersionView()
+{
+    CRNewVersionViewUpdateAction _updateAction;
+}
 @property (nonatomic,strong) NSDictionary *data;
 @property (nonatomic, strong) UIView *contentView;
 @end
@@ -16,10 +19,11 @@
 
 #pragma mark - Life Cycle
 
-- (instancetype)initWithFrame:(CGRect)frame data:(NSDictionary *)data
+- (instancetype)initWithFrame:(CGRect)frame data:(NSDictionary *)data action:(CRNewVersionViewUpdateAction)action
 {
     if (self = [super initWithFrame:frame]) {
         self.data = data;
+        _updateAction = action;
         [self layoutCustomViews];
         [self showAnimation];
     }
@@ -78,6 +82,9 @@
 - (void)updateNowClick
 {
     [self dismissAnimation];
+    if (_updateAction) {
+        _updateAction();
+    }
 }
 
 - (void)updateLaterClick
@@ -89,9 +96,9 @@
 
 
 #pragma mark - Public Methods
-+ (void)showWithData:(NSDictionary *)data
++ (void)showWithData:(NSDictionary *)data update:(CRNewVersionViewUpdateAction)updateAction
 {
-    CRNewVersionView *view = [[CRNewVersionView alloc] initWithFrame:[UIScreen mainScreen].bounds data:data];
+    CRNewVersionView *view = [[CRNewVersionView alloc] initWithFrame:[UIScreen mainScreen].bounds data:data action:updateAction];
     UIWindow *keyWindow = nil;
     for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
         if ([scene isKindOfClass:[UIWindowScene class]] && scene.activationState == UISceneActivationStateForegroundActive) {
