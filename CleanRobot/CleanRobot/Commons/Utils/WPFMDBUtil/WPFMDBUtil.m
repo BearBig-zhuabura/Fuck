@@ -27,7 +27,9 @@ static NSString *const kAccessoriesTableName = @"t_accessories";
 static NSString *const kTaskTableName = @"t_task";
 
 @interface WPFMDBUtil ()
-
+{
+    NSString *_unbindDeviceId; ///解绑设备id
+}
 /// FMDB数据库队列（线程安全）
 @property (nonatomic, strong) FMDatabaseQueue *dbQueue;
 /// 内存暂存最新设备数据（key: sn，value: CRDeviceModel）
@@ -316,6 +318,14 @@ static NSString *const kTaskTableName = @"t_task";
 ///设备基本信息
 - (void)deviceInfoToModelWithData:(NSDictionary*)data deviceId:(NSString *)deviceId
 {
+    
+    ///刚好在解绑的时候来了一条解绑设备的基本数据，直接过滤掉
+    if (WPStrIsNotEmpty(_unbindDeviceId) && [_unbindDeviceId isEqualToString:deviceId]) {
+        _unbindDeviceId = @"";
+        return;
+    }
+    
+    
     CRDeviceModel *device = [self getDeviceWithId:deviceId];
     
     NSDictionary *buttonSignal = data[@"button_signal"];
@@ -360,14 +370,14 @@ static NSString *const kTaskTableName = @"t_task";
 /// 记录最新设备数据（仅存内存）
 - (void)recordLatestDeviceData:(CRDeviceModel *)device
 {
-    if (!device || !device.deviceSN.length) {
+    if (!device || !device.deviceId.length) {
         WPLog(@"设备SN为空，无法记录最新数据");
         return;
     }
     
     // 加锁保证线程安全（蓝牙数据可能从子线程推送）
     @synchronized (self.latestDeviceDatas) {
-        self.latestDeviceDatas[device.deviceSN] = device;
+        self.latestDeviceDatas[device.deviceId] = device;
     }
 }
 
@@ -392,6 +402,11 @@ static NSString *const kTaskTableName = @"t_task";
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", kDeviceTableName];
         
         for (CRDeviceModel *device in tempDatas.allValues) {
+            ///如果是解绑的设备的一条数据，那么不存
+            if ([_unbindDeviceId isEqualToString:device.deviceId]) {
+                _unbindDeviceId = @"";
+                break;
+            }
             NSDictionary *dict = [device toDictionary];
             BOOL success = [db executeUpdate:sql,
                             dict[@"deviceSN"],
@@ -518,6 +533,8 @@ static NSString *const kTaskTableName = @"t_task";
 - (void)deleteDeviceWithId:(NSString *)Id
 {
     if (!Id.length) return;
+    
+    _unbindDeviceId = Id;
     
     [self.dbQueue inDatabase:^(FMDatabase *db) {
         BOOL success = [db executeUpdate:[NSString stringWithFormat:@"DELETE FROM %@ WHERE deviceId = ?", kDeviceTableName], Id];

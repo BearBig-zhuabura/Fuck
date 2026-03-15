@@ -22,6 +22,8 @@
 #import "CRDeviceItemsView.h"
 #import "CRDeviceModel.h"
 #import "CRUserApiManager.h"
+#import "WPBluetoothUtil.h"
+#import "WPMQTTClientUtil.h"
 @interface CRDeviceMoreVC ()<CRDeviceInfoViewDelegate,CRDeviceItemsViewDelegate>
 @property(nonatomic, strong)CRDeviceInfoView *deviceInfoView;
 @property(nonatomic, strong)CRDeviceWorkTimeAndAreaView *timeAndAreaView;
@@ -171,8 +173,10 @@
     NSDictionary *params = @{@"did": [NSString stringWithFormat:@"%@",self.model.deviceId]};
     [CRUserApiManager doUnbindBluetoothDeviceWithParameters:params result:^(NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"]) {
+            [self closeBluetooth];
+            [self closeMQTT];
+            [self deleteDevice];
             [MBProgressHUD showTips: [[WPLanguageUtil sharedManager]localizedStringForKey:@"unBind"]];
-            [[WPFMDBUtil sharedManager] deleteDeviceWithId:self.model.deviceId];
             [self.navigationController popToRootViewControllerAnimated:YES];
         }
     }];
@@ -182,7 +186,28 @@
 
 
 #pragma mark - Private Methods
+/// 断开蓝牙的所有连接
+- (void)closeBluetooth
+{
+    if (self.isConnectBluetooth) {
+        [[WPBluetoothUtil sharedUtil] stopConnectDeviceWithRes:^(NSDictionary * _Nonnull result) {}];
+    }
+}
 
+/// 取消订阅这个设备的信息
+- (void)closeMQTT
+{
+    NSString *stopic = [NSString stringWithFormat:@"/status/%@/%@/cn/",self.model.deviceId,self.model.userCode];
+    NSString *rtopic = [NSString stringWithFormat:@"/result/%@/%@/cn/",self.model.deviceId,self.model.userCode];
+    [[WPMQTTClientUtil sharedClient] unsubscribeTopic:stopic];
+    [[WPMQTTClientUtil sharedClient] unsubscribeTopic:rtopic];
+}
+
+/// 数据库删除该设备
+- (void)deleteDevice
+{
+    [[WPFMDBUtil sharedManager] deleteDeviceWithId:self.model.deviceId];
+}
 
 #pragma mark - Setters
 

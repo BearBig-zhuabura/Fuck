@@ -31,10 +31,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// 获取所有已存储的设备列表
 - (NSArray<CRDeviceModel *> *)getAllDevices;
 
-/// 根据SN获取单个设备
+/// 根据id获取单个设备
 - (CRDeviceModel *)getDeviceWithId:(NSString *)Id;
 
-/// 删除指定SN的设备
+/// 删除指定id的设备
 - (void)deleteDeviceWithId:(NSString *)Id;
 
 /// 清空所有设备数据
@@ -44,26 +44,26 @@ NS_ASSUME_NONNULL_BEGIN
 /// 新增/更新耗材数据
 - (void)saveOrUpdateConsumables:(CRConsumablesModel *)consumables;
 
-/// 根据SN获取耗材信息
+/// 根据id获取耗材信息
 - (CRConsumablesModel *)getConsumablesWithId:(NSString *)Id;
 
 /// 获取所有耗材列表
 - (NSArray<CRConsumablesModel *> *)getAllConsumables;
 
-/// 删除指定SN的耗材
+/// 删除指定id的耗材
 - (void)deleteConsumablesWithId:(NSString *)Id;
 
 #pragma mark - 配件相关操作
 /// 新增/更新配件数据
 - (void)saveOrUpdateAccessories:(CRAccessoriesModel *)accessories;
 
-/// 根据SN获取配件信息
+/// 根据id获取配件信息
 - (CRAccessoriesModel *)getAccessoriesWithId:(NSString *)Id;
 
 /// 获取所有配件列表
 - (NSArray<CRAccessoriesModel *> *)getAllAccessories;
 
-/// 删除指定SN的配件
+/// 删除指定id的配件
 - (void)deleteAccessoriesWithId:(NSString *)Id;
 
 #pragma mark - 任务相关操作
@@ -73,7 +73,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// 根据任务ID获取任务信息
 - (CRTaskModel *)getTaskWithTaskId:(NSString *)taskId;
 
-/// 根据设备SN获取任务列表
+/// 根据设备id获取任务列表
 - (NSArray<CRTaskModel *> *)getTasksWithDeviceId:(NSString *)Id;
 
 /// 获取所有任务列表

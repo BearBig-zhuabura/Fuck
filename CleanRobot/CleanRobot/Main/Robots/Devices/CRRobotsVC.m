@@ -239,7 +239,7 @@
         device.runArea = 0;
         device.hardwareVersion = @"1.0.0";
         device.version = @"1.0.0";
-        device.userCode = @"";
+        device.userCode = self.userInfoModel.UserCode;
         device.updateTime = [NSDate currentTimes];
         [self.mData addObject:device];
         ///写入数据库

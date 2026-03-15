@@ -86,9 +86,7 @@
 #pragma 开始扫描设备
 - (void)startScanWithService:(NSInteger)service
 {
-    self.connectedPeripheral = nil;
-    self.writeCharacteristic = nil;
-    self.readCharacteristic = nil;
+    [self disConnnect];
     self->_isScanning = YES;
     [self.deviceArr removeAllObjects];
     if (service == WPNETWORK_SERVICE) {
