@@ -37,7 +37,10 @@ NS_ASSUME_NONNULL_BEGIN
 + (void)doUnbindBluetoothDeviceWithParameters:(id)parameters result:(void (^)(NSString * resultCode))result;
 
 
-///查询当前设备OTA更新信息
+///查询当前设备OTA最新更新信息
++ (void)doGetLatestWithParameters:(id)parameters result:(void (^)(NSDictionary *data, NSString * resultCode))result;
+
+///查询当前设备OTA版本列表信息
 + (void)doGetOTAVersionListResult:(void (^)(NSArray *data, NSString * resultCode))result;
 
 @end

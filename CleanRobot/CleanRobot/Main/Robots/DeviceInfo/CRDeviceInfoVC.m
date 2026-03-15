@@ -25,6 +25,8 @@
 #import "WPBluetoothUtil.h"
 #import "WPMQTTClientUtil.h"
 
+#import "CRUserApiManager.h"
+
 @interface CRDeviceInfoVC ()<WPBluetoothUtilDelegate, CRModeCardViewDelegate>
 {
     CBManagerState _state; //蓝牙状态
@@ -57,6 +59,7 @@
     [self setNav];
     [self setSubView];
     [self initWPBluetoothUtil];
+    [self getLatstData];
 }
 
 - (void)viewDidDisappear:(BOOL)animated
@@ -296,14 +299,7 @@
 ///点击告警
 - (void)alarmClick
 {
-    [CRNewVersionView showWithData:@{
-        @"version": @"V1.0.0",
-        @"content": @"important reminderimportant reminimportant reminderimportant reminder",
-        @"isMust": @(0),
-    } update:^{
-        WPLog(@"点击了更新----");
-        [self sendOTAUpdateData];
-    }];
+
 }
 ///点击更多
 - (void)moreClick
@@ -351,6 +347,20 @@
 }
 
 #pragma mark - Network Requests
+
+- (void)getLatstData
+{
+    NSDictionary *params = @{
+        @"isBeta": @"true"
+    };
+    [CRUserApiManager doGetLatestWithParameters:params result:^(NSDictionary * data, NSString * resultCode) {
+        if ([resultCode isEqualToString:@"1"]) {
+            [self showOTALatestData:data];
+        }
+       
+    }];
+}
+
 
 - (void)getDeviceCleanPreData
 {
@@ -456,22 +466,66 @@
     }
 }
 
-///点击了OTA升级，发送升级信息
-- (void)sendOTAUpdateData
+///展示OTA最新升级版本信息
+- (void)showOTALatestData:(NSDictionary*)data
 {
-    NSDictionary *payload = @{
-        @"ota_upgrade": @{
-            @"version": @"1.0.1",
-            @"download_url": @"https://example.com/firmware.bin",
-            @"md5_hash": @"a1b2c3d4e5f6...",
-            @"force_upgrade": @(false),
-            @"user_confirm": @(true)
-        }
-    };
-    
-    [self.bluetoothUtil otaUpgradeWithData:payload res:^(NSDictionary * _Nonnull result) {
-        WPLog(@"已发送OTA升级消息");
+    [CRNewVersionView showWithData:@{
+        @"version": [NSString stringWithFormat:@"V%@",data[@"VersionName"]],
+        @"content": data[@"Remark"],
+        @"isMust": @(0),
+    } update:^{
+        WPLog(@"点击了更新----");
+        [self sendOTAUpdateData:data];
     }];
+}
+
+///点击了OTA升级，发送升级信息
+- (void)sendOTAUpdateData:(NSDictionary*)data
+{
+    if (_isBluetoothConnetSuccess) {
+        NSDictionary *payload = @{
+            @"ota_upgrade": @{
+                @"version": data[@"VersionName"],
+                @"download_url": data[@"DownloadUrl"],
+                @"md5_hash": data[@"Md5Hash"],
+                @"force_upgrade": @(false),
+                @"user_confirm": @(true)
+            },
+            @"id": [NSDate current13BitTimeStamp],
+        };
+        [[WPBluetoothUtil sharedUtil] otaUpgradeWithData:payload res:^(NSDictionary * _Nonnull result) {
+            WPLog(@"发送OTA升级数据--->%@",result);
+        }];
+    }else{
+        ///发送MQTT指令
+        if ([WPMQTTClientUtil sharedClient].isConnetSuccess) {
+            NSDictionary *payload = @{
+                @"method": @"action",
+                @"id": [NSDate current13BitTimeStamp],
+                @"params": @{
+                    @"siid": @(1),
+                    @"aiid": @(1),
+                    @"in": @[
+                        @{
+                            @"ota_upgrade": @{
+                                @"version": data[@"VersionName"],
+                                @"download_url": data[@"DownloadUrl"],
+                                @"md5_hash": data[@"Md5Hash"],
+                                @"force_upgrade": @(false)
+                            }
+                        }
+                    ]
+                }
+            };
+    
+            NSError *error = nil;
+                NSData *jsonData = [NSJSONSerialization dataWithJSONObject:payload
+                                                                   options:0
+                                                                     error:&error];
+            NSString *jsonString = [[NSString alloc] initWithData:jsonData encoding:NSUTF8StringEncoding];
+            [[WPMQTTClientUtil sharedClient] publishMessage:jsonString toTopic:[NSString stringWithFormat:@"/ctrl/%@/",self.model.deviceId] qos:WPMQTTQoSLevelAtMostOnce];
+        }
+    }
 }
 
 #pragma mark - Setters
