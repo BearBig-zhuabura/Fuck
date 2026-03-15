@@ -96,6 +96,7 @@
                 @"force_upgrade": @(false),
                 @"user_confirm": @(true)
             },
+            @"id": [NSDate current13BitTimeStamp],
         };
         [[WPBluetoothUtil sharedUtil] otaUpgradeWithData:payload res:^(NSDictionary * _Nonnull result) {
             WPLog(@"发送OTA升级数据--->%@",result);

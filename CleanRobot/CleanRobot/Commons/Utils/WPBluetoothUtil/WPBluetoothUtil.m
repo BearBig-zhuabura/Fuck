@@ -25,6 +25,7 @@
     CBManagerState _managerState;
     WPBluetoothConnectService _service; //当前服务
     WPMethod _method; //当前主动发送的指令的method
+    NSString *_methods; //当前主动发送的指令的注释
     NSString *_deviceSN; //已绑定设备的SN 普通模式 做匹配作用
     NSTimer *_heartbeatTimer; //心跳定时器
     WPSendDataToDeviceCallBack _resCallBack; //发送指令给设备时的回调
@@ -141,6 +142,7 @@
 - (void)stopConnectDeviceWithRes:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodStopConnect;
+    _methods = @"stop_connect";
     _resCallBack = result;
     [self sendToDeviceData:@{@"disconnect": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"stop_connect"];
 }
@@ -149,6 +151,7 @@
 - (void)deviceStartCleaningWithData:(NSDictionary *)data res:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodStartCleaning;
+    _methods = @"start_cleaning";
     _resCallBack = result;
     [self sendToDeviceData:data methods:@"start_cleaning"];
 }
@@ -157,6 +160,7 @@
 - (void)deviceStopCleaningWithRes:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodStopCleaning;
+    _methods = @"stop_cleaning";
     _resCallBack = result;
     [self sendToDeviceData:@{@"clean_stop": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"stop_cleaning"];
 }
@@ -165,6 +169,7 @@
 - (void)deviceSwitchModeWithData:(NSDictionary *)data res:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodSwitchMode;
+    _methods = @"switch_mode";
     _resCallBack = result;
     [self sendToDeviceData:data methods:@"switch_mode"];
 }
@@ -173,6 +178,7 @@
 - (void)getDeviceCleanPreWithRes:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodGetCleanPre;
+    _methods = @"get_clean_pre";
     _resCallBack = result;
     [self sendToDeviceData:@{@"get_clean_pre": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"get_clean_pre"];
 }
@@ -181,12 +187,14 @@
 - (void)getDeviceCleanParamsWithRes:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodGetCleanParams;
+    _methods = @"clean_params";
     _resCallBack = result;
     [self sendToDeviceData:@{@"clean_params": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"get_clean_params"];
 }
 - (void)setDeviceCleanParamsWithData:(NSDictionary*)data res:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodSetCleanParams;
+    _methods = @"set_clean_params";
     _resCallBack = result;
     [self sendToDeviceData:data methods:@"set_clean_params"];
 }
@@ -195,6 +203,7 @@
 - (void)getDeviceCleanLogWithRes:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodSetCleanLog;
+    _methods = @"get_clean_log";
     _resCallBack = result;
     [self sendToDeviceData:@{@"get_clean_log": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"get_clean_log"];
 }
@@ -203,6 +212,7 @@
 - (void)getDeviceDEVWithRes:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodGetDev;
+    _methods = @"DEV";
     _resCallBack = result;
     [self sendToDeviceData:@{@"DEV": @{}, @"id": [NSDate current13BitTimeStamp]} methods:@"dev"];
 }
@@ -211,24 +221,28 @@
 - (void)getMapWithRes:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodGetMap;
+    _methods = @"get_map";
     _resCallBack = result;
     [self sendToDeviceData:@{@"get_map": @{}, @"id": [NSDate current13BitTimeStamp]} methods:@"get_map"];
 }
 - (void)getMapListWithRes:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodGetMapList;
+    _methods = @"get_map_list";
     _resCallBack = result;
     [self sendToDeviceData:@{@"get_map": @{@"list_maps":@(true)}, @"id": [NSDate current13BitTimeStamp]} methods:@"get_map_list"];
 }
 - (void)switchMapWithData:(NSDictionary*)data res:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodGetMapSwitchMap;
+    _methods = @"switch_map";
     _resCallBack = result;
     [self sendToDeviceData:data methods:@"switch_map"];
 }
 - (void)deleteMapWithData:(NSDictionary *)data res:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodGetMapDeleteMap;
+    _methods = @"delete_map";
     _resCallBack = result;
     [self sendToDeviceData:data methods:@"delete_map"];
 }
@@ -237,6 +251,7 @@
 - (void)otaUpgradeWithData:(NSDictionary*)data res:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodOTAUpgrade;
+    _methods = @"ota_upgrade";
     _resCallBack = result;
     [self sendToDeviceData:data methods:@"ota_upgrade"];
 }
@@ -245,6 +260,7 @@
 - (void)getRollerBrushWithRes:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodGetRollerBrush;
+    _methods = @"get_roller_brush";
     _resCallBack = result;
     [self sendToDeviceData:@{@"get_roller_brush": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"get_roller_brush"];
 }
@@ -253,6 +269,7 @@
 - (void)setRollerBrushWithData:(NSDictionary*)data res:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodResetBrush;
+    _methods = @"get_roller_brush";
     _resCallBack = result;
     [self sendToDeviceData:data methods:@"reset_brush"];
 }
@@ -261,6 +278,7 @@
 - (void)getUltraFineFilterWithRes:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodGetUltraFineFilter;
+    _methods = @"get_ultra_fine_filter";
     _resCallBack = result;
     [self sendToDeviceData:@{@"get_ultra_fine_filter": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"get_ultra_fine_filter"];
 }
@@ -269,6 +287,7 @@
 - (void)setUltraFineFilterWithData:(NSDictionary*)data res:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodResetFilter;
+    _methods = @"reset_filter";
     _resCallBack = result;
     [self sendToDeviceData:data methods:@"reset_filter"];
 }
@@ -277,6 +296,7 @@
 - (void)getCaterpillarTreadWithRes:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodGetCaterpillarTread;
+    _methods = @"get_caterpillar_tread";
     _resCallBack = result;
     [self sendToDeviceData:@{@"get_caterpillar_tread": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"get_caterpillar_tread"];
 }
@@ -285,6 +305,7 @@
 - (void)setCaterpillarTreadWithData:(NSDictionary*)data res:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodResetTread;
+    _methods = @"reset_tread";
     _resCallBack = result;
     [self sendToDeviceData:data methods:@"reset_tread"];
 }
@@ -293,6 +314,7 @@
 - (void)setScanWithRes:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodResetScan;
+    _methods = @"reset_scan";
     _resCallBack = result;
     [self sendToDeviceData:@{@"reset_scan": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"reset_scan"];
 }
@@ -301,6 +323,7 @@
 - (void)setCameraWithRes:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodResetCamera;
+    _methods = @"reset_camera";
     _resCallBack = result;
     [self sendToDeviceData:@{@"reset_camera": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"reset_camera"];
 }
@@ -571,10 +594,10 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
                 }
             }
         }else{
-            WPLog(@"✅ 接收到普通模式主动发送指令原始数据：%@", receivedData);
+            WPLog(@"✅ 接收到普通模式主动发送指令为：（%@）原始数据：%@", _methods, receivedData);
             NSData *validJsonData = [WPParseDataUtil extractValidJsonDataFromRawData:receivedData];
             if (!validJsonData) {
-                WPLog(@"❌ 提取主动发送指令设备返回有效JSON数据失败");
+                WPLog(@"❌ 提取主动发送指令：（%@）设备返回有效数据失败", _methods);
                 return;
             }
             ///转成字典
@@ -583,7 +606,7 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
                                                                  options:NSJSONReadingMutableContainers
                                                                     error:&jsonerror];
             
-            WPLog(@"✅ 提取主动发送指令设备返回有效JSON：%@", modeRes);
+            WPLog(@"✅ 提取主动发送指令：（%@）设备返回有效JSON：%@", _methods, modeRes);
             if (modeRes) {
                 if ([modeRes[@"code"] isEqual:@(0)]) {
                     if (_resCallBack) {
@@ -924,10 +947,6 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     
     if (_method == WPMethodStopConnect) {
         [self disConnnect];
-    }
-    if (_resCallBack) {
-        _resCallBack(@{});
-        _resCallBack = nil;
     }
 }
 
