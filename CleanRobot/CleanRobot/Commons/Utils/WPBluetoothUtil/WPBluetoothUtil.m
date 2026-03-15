@@ -574,7 +574,7 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
             WPLog(@"✅ 接收到普通模式主动发送指令原始数据：%@", receivedData);
             NSData *validJsonData = [WPParseDataUtil extractValidJsonDataFromRawData:receivedData];
             if (!validJsonData) {
-                WPLog(@"❌ 提取主动发送指令的有效JSON数据失败");
+                WPLog(@"❌ 提取主动发送指令设备返回有效JSON数据失败");
                 return;
             }
             ///转成字典
@@ -583,7 +583,7 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
                                                                  options:NSJSONReadingMutableContainers
                                                                     error:&jsonerror];
             
-            WPLog(@"✅ 提取主动发送指令的有效JSON：%@", modeRes);
+            WPLog(@"✅ 提取主动发送指令设备返回有效JSON：%@", modeRes);
             if (modeRes) {
                 if ([modeRes[@"code"] isEqual:@(0)]) {
                     if (_resCallBack) {
