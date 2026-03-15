@@ -241,7 +241,7 @@
         device.version = @"1.0.0";
         device.userCode = @"";
         device.updateTime = [NSDate currentTimes];
-        [self.mData addObject:model];
+        [self.mData addObject:device];
         ///写入数据库
         [[WPFMDBUtil sharedManager] recordLatestDeviceData:device];
     }
