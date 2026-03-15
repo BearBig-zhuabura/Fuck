@@ -9,7 +9,7 @@
 
 @protocol CRModeInfoItemCellDelegate <NSObject>
 
-- (void)crModeInfoItemCellDelegateWithIndexPath:(NSIndexPath*)indexPath;
+- (void)crModeInfoItemCellDelegateWithIndexPath:(NSIndexPath*)indexPath cleanModeIndex:(NSInteger)cleanModeIndex;
 
 @end
 
@@ -20,7 +20,7 @@
 + (CGFloat)cellHeight;
 + (CGFloat)selectedCellHeight;
 
-- (void)configCellWithIndexPath:(NSIndexPath*)indexPath data:(NSDictionary*)data selectedMode:(NSString*)selectedMode;
+- (void)configCellWithIndexPath:(NSIndexPath*)indexPath data:(NSDictionary*)data selectedMode:(NSInteger)selectedMode;
 
 @property (nonatomic,weak)id<CRModeInfoItemCellDelegate>delegate;
 @end

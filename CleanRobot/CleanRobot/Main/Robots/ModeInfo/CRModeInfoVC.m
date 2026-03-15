@@ -7,9 +7,12 @@
 
 #import "CRModeInfoVC.h"
 #import "CRModeInfoItemCell.h"
+#import "WPBluetoothUtil.h"
+#import "WPMQTTClientUtil.h"
 @interface CRModeInfoVC ()<UITableViewDelegate,UITableViewDataSource,CRModeInfoItemCellDelegate>
 {
-    NSString *_modes;
+    NSInteger _modeValue;
+    NSInteger _cleanModeValue;
 }
 @property (nonatomic, strong) UITableView* tableView;
 @property (nonatomic, strong) NSMutableArray* mData;
@@ -24,6 +27,8 @@
 {
     [super viewDidLoad];
     self.navigationItem.title = [[WPLanguageUtil sharedManager]localizedStringForKey:@"modeInfo"];
+    _modeValue = 0;
+    _cleanModeValue = 1;
     [self setSubView];
     [self getData];
 }
@@ -70,7 +75,7 @@
     CRModeInfoItemCell *cell = [CRModeInfoItemCell cellWithTableView:tableView];
     cell.delegate = self;
     NSDictionary *item = self.mData[indexPath.section];
-    [cell configCellWithIndexPath:indexPath data:item selectedMode:_modes];
+    [cell configCellWithIndexPath:indexPath data:item selectedMode:_modeValue];
     return cell;
 }
 
@@ -88,22 +93,68 @@
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath
 {
     NSDictionary *item = self.mData[indexPath.section];
-    return [_modes isEqualToString: item[@"title"]] ? [CRModeInfoItemCell selectedCellHeight]: [CRModeInfoItemCell cellHeight];
+    NSNumber *value = item[@"value"];
+    return _modeValue == [value integerValue] ? [CRModeInfoItemCell selectedCellHeight]: [CRModeInfoItemCell cellHeight];
 }
 
 #pragma mark - Custom Delegate
 #pragma CRModeInfoItemCellDelegate
-- (void)crModeInfoItemCellDelegateWithIndexPath:(NSIndexPath *)indexPath
+- (void)crModeInfoItemCellDelegateWithIndexPath:(NSIndexPath *)indexPath cleanModeIndex:(NSInteger)cleanModeIndex
 {
     NSDictionary *item = self.mData[indexPath.section];
-    _modes = item[@"title"];
+    NSNumber *value = item[@"value"];
+    _modeValue = [value integerValue];
+    NSArray *pres = item[@"preferences"];
+    NSDictionary *preDict = pres[cleanModeIndex];
+    NSNumber *pvalue = preDict[@"value"];
+    _cleanModeValue = pvalue.integerValue;
     [self.tableView reloadData];
 }
 
 #pragma mark - Event Response
 - (void)saveClick
 {
+    ///发送蓝牙指令
+    if (self.isConnectBluetooth) {
+        NSDictionary *payload = @{
+            @"switch_mode":@{
+                @"mode":@(_modeValue),
+                @"clean_pre": @(_cleanModeValue)
+            },
+            @"id": [NSDate current13BitTimeStamp]
+        };
+        
+        [[WPBluetoothUtil sharedUtil] deviceSwitchModeWithData:payload res:^(NSDictionary * _Nonnull result) {
+
+        }];
+    }else{
+        ///发送MQTT指令
+        if ([WPMQTTClientUtil sharedClient].isConnetSuccess) {
+            NSDictionary *payload = @{
+                @"method": @"action",
+                @"id": [NSDate current13BitTimeStamp],
+                @"params": @{
+                    @"siid": @(2),
+                    @"aiid": @(3),
+                    @"in": @[
+                        @{
+                            @"switch_mode": @{
+                                @"mode":@(_modeValue),
+                                @"clean_pre": @(_cleanModeValue)
+                            }
+                        }
+                    ]
+                }
+            };
     
+            NSError *error = nil;
+                NSData *jsonData = [NSJSONSerialization dataWithJSONObject:payload
+                                                                   options:0
+                                                                     error:&error];
+            NSString *jsonString = [[NSString alloc] initWithData:jsonData encoding:NSUTF8StringEncoding];
+            [[WPMQTTClientUtil sharedClient] publishMessage:jsonString toTopic:[NSString stringWithFormat:@"/ctrl/%@/",self.deviceId] qos:WPMQTTQoSLevelAtMostOnce];
+        }
+    }
 }
 
 #pragma mark - Network Requests
@@ -112,53 +163,61 @@
     [self.mData addObjectsFromArray:@[
         @{
         @"title": @"Standard Mode",
+        @"value": @(0),
         @"desc": @"Floor + Wall + Waterline \n multi-clean mode",
         @"icon": @"standard_mode",
         @"bTitle": @"Preference",
-        @"preferences": @[@{@"title":@"ECO",@"icon":@""},@{@"title":@"Normal",@"icon":@""},@{@"title":@"Turbo",@"icon":@""}],
+        @"preferences": @[@{@"title":@"ECO",@"icon":@"",@"value": @(0)},@{@"title":@"NORMAL",@"icon":@"",@"value": @(1)},@{@"title":@"DEEP",@"icon":@"",@"value": @(2)}],
+        @"preSelectedIdx": @(1),
         @"bDesc": @"Normal gear will take average cleaning time."
     },@{
         @"title": @"Floor Mode",
+        @"value": @(1),
         @"desc": @"Floor single clean mode",
         @"icon": @"floor_mode",
         @"bTitle": @"Preference",
-        @"preferences": @[@{@"title":@"ECO",@"icon":@""},@{@"title":@"Normal",@"icon":@""},@{@"title":@"Turbo",@"icon":@""}],
+        @"preferences": @[@{@"title":@"ECO",@"icon":@"",@"value": @(0)},@{@"title":@"NORMAL",@"icon":@"",@"value": @(1)},@{@"title":@"DEEP",@"icon":@"",@"value": @(2)}],
+        @"preSelectedIdx": @(1),
         @"bDesc": @"Normal gear will take average cleaning time."
     },@{
         @"title": @"Wall Mode",
+        @"value": @(2),
         @"desc": @"Wall single clean mode",
         @"icon": @"wall_mode",
         @"bTitle": @"Preference",
-        @"preferences": @[@{@"title":@"ECO",@"icon":@""},@{@"title":@"Normal",@"icon":@""},@{@"title":@"Turbo",@"icon":@""}],
+        @"preferences": @[@{@"title":@"ECO",@"icon":@"",@"value": @(0)},@{@"title":@"NORMAL",@"icon":@"",@"value": @(1)},@{@"title":@"DEEP",@"icon":@"",@"value": @(2)}],
+        @"preSelectedIdx": @(1),
         @"bDesc": @"Normal gear will take average cleaning time."
     },@{
         @"title": @"Waterline Mode",
+        @"value": @(3),
         @"desc": @"Waterline single clean mode",
         @"icon": @"waterline_mode",
         @"bTitle": @"Preference",
-        @"preferences": @[@{@"title":@"ECO",@"icon":@""},@{@"title":@"Normal",@"icon":@""},@{@"title":@"Turbo",@"icon":@""}],
+        @"preferences": @[@{@"title":@"ECO",@"icon":@"",@"value": @(0)},@{@"title":@"NORMAL",@"icon":@"",@"value": @(1)},@{@"title":@"DEEP",@"icon":@"",@"value": @(2)}],
+        @"preSelectedIdx": @(1),
         @"bDesc": @"Normal gear will take average cleaning time."
     },@{
         @"title": @"TrueEdge Mode",
+        @"value": @(4),
         @"desc": @"Edge single clean mode",
         @"icon": @"trueEdge_mode",
         @"bTitle": @"Preference",
-        @"preferences": @[@{@"title":@"ECO",@"icon":@""},@{@"title":@"Normal",@"icon":@""},@{@"title":@"Turbo",@"icon":@""}],
+        @"preferences": @[@{@"title":@"ECO",@"icon":@"",@"value": @(0)},@{@"title":@"NORMAL",@"icon":@"",@"value": @(1)},@{@"title":@"DEEP",@"icon":@"",@"value": @(2)}],
+        @"preSelectedIdx": @(1),
         @"bDesc": @"Normal gear will take average cleaning time."
     },@{
         @"title": @"Max+ Mode",
+        @"value": @(5),
         @"desc": @"murky water clean mode",
         @"icon": @"max+_mode",
         @"bTitle": @"Round Time Set",
-        @"preferences": @[@{@"title":@"5min",@"icon":@""},@{@"title":@"10min",@"icon":@""},@{@"title":@"15min",@"icon":@""}],
+        @"preferences": @[@{@"title":@"5min",@"icon":@"",@"value": @(5)},@{@"title":@"10min",@"icon":@"",@"value": @(10)},@{@"title":@"15min",@"icon":@"",@"value": @(15)}],
+        @"preSelectedIdx": @(1),
         @"bDesc": @""
     }
     ]];
-    if (self.modes != nil && ![self.modes isEqualToString:@""]) {
-        _modes = self.modes;
-    }else{
-        _modes = @"Standard Mode";
-    }
+
     [self.tableView reloadData];
 }
 

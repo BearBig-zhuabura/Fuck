@@ -97,12 +97,13 @@
         [UIView animateWithDuration:0.1 animations:^{
             sender.transform = CGAffineTransformIdentity;
         } completion:^(BOOL finished) {
-            if ([sender.titleLabel.text isEqualToString:@"Area"]) {
-                [MBProgressHUD showTips:@"开发中..."];
-                return;
-            }
             self.selectedSegmentIndex = sender.tag;
             [self sendActionsForControlEvents:UIControlEventValueChanged];
+            
+            if ([self.delegate respondsToSelector:@selector(WPSegmentedControlDelegateTap)]) {
+                [self.delegate WPSegmentedControlDelegateTap];
+            }
+            
         }];
     }];
 }

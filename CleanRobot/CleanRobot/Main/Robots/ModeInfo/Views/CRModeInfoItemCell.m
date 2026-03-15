@@ -8,7 +8,7 @@
 #import "CRModeInfoItemCell.h"
 #import "CRCommonViews.h"
 #import "WPSegmentedControl.h"
-@interface CRModeInfoItemCell ()
+@interface CRModeInfoItemCell ()<WPSegmentedControlDelegate>
 @property (nonatomic, strong)UIView *maskView;
 @property (nonatomic, strong)UIButton *selectedBtn;
 @property (nonatomic, strong)UIImageView *modeImgv;
@@ -144,13 +144,19 @@ static NSString * const kCellID = @"CRModeInfoItemCell";
 
 
 #pragma mark - Custom Delegate
-
+#pragma WPSegmentedControlDelegate
+- (void)WPSegmentedControlDelegateTap
+{
+    if ([self.delegate respondsToSelector:@selector(crModeInfoItemCellDelegateWithIndexPath:cleanModeIndex:)]) {
+        [self.delegate crModeInfoItemCellDelegateWithIndexPath:self.indexPath cleanModeIndex:self.segmentControl.selectedSegmentIndex];
+    }
+}
 
 #pragma mark - Event Response
 - (void)selectedClick
 {
-    if ([self.delegate respondsToSelector:@selector(crModeInfoItemCellDelegateWithIndexPath:)]) {
-        [self.delegate crModeInfoItemCellDelegateWithIndexPath:self.indexPath];
+    if ([self.delegate respondsToSelector:@selector(crModeInfoItemCellDelegateWithIndexPath:cleanModeIndex:)]) {
+        [self.delegate crModeInfoItemCellDelegateWithIndexPath:self.indexPath cleanModeIndex:self.segmentControl.selectedSegmentIndex];
     }
 }
 
@@ -168,17 +174,20 @@ static NSString * const kCellID = @"CRModeInfoItemCell";
     return 393;
 }
 
-- (void)configCellWithIndexPath:(NSIndexPath*)indexPath data:(NSDictionary*)data selectedMode:(NSString*)selectedMode
+- (void)configCellWithIndexPath:(NSIndexPath*)indexPath data:(NSDictionary*)data selectedMode:(NSInteger)selectedMode
 {
     self.indexPath = indexPath;
     self.modeImgv.image = Image(data[@"icon"]);
     self.titleLabel.text = data[@"title"];
     self.descLabel.text = data[@"desc"];
-    self.selectedBtn.selected = [selectedMode isEqualToString:data[@"title"]];
+    NSNumber *value = data[@"value"];
+    self.selectedBtn.selected = selectedMode == [value integerValue];
     self.mView.hidden = self.bView.hidden = !self.selectedBtn.selected;
     if (!self.bView.hidden) {
         self.subLabel.text = data[@"bTitle"];
         self.segmentControl.segmentTitles = data[@"preferences"];
+        NSNumber *preIndex = data[@"preSelectedIdx"];
+        self.segmentControl.selectedSegmentIndex = preIndex.integerValue;
         self.bDescLabel.text = data[@"bDesc"];
     }
 }
@@ -271,6 +280,7 @@ static NSString * const kCellID = @"CRModeInfoItemCell";
 {
     if (!_segmentControl) {
         _segmentControl = [[WPSegmentedControl alloc] initWithFrame:CGRectZero radios:16.f selectedBgColor:Color_Theme_CFE9EF selectedColor:Color_Theme_131F27];
+        _segmentControl.delegate = self;
     }
     return _segmentControl;
 }

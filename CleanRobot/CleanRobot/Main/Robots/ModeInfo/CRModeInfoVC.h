@@ -8,5 +8,6 @@
 #import "WPBaseViewController.h"
 
 @interface CRModeInfoVC : WPBaseViewController
-@property (nonatomic, copy)NSString *modes;
+@property(nonatomic, assign)BOOL isConnectBluetooth;
+@property(nonatomic, copy)NSString *deviceId;
 @end

@@ -119,6 +119,8 @@
         [MBProgressHUD showTips:@"开发中..."];
     }else if(tag == 1002) {
         CRModeInfoVC *vc = [CRModeInfoVC new];
+        vc.isConnectBluetooth = self.isConnectBluetooth;
+        vc.deviceId = self.model.deviceId;
         [self.navigationController pushViewController:vc animated:YES];
     }else if(tag == 1003) {
         CRDeviceBaseInfoVC *vc = [CRDeviceBaseInfoVC new];
