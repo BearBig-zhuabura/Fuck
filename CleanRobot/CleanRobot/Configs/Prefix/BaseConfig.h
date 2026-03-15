@@ -27,9 +27,18 @@
 #define WPStringConnect(a,b)  [NSString stringWithFormat:@"%@%@",a,b]
 
 
+#define WPLogCurrentTime() \
+({ \
+    NSDateFormatter *formatter = [[NSDateFormatter alloc] init]; \
+    formatter.dateFormat = @"yyyy-MM-dd HH:mm:ss"; \
+    formatter.locale = [NSLocale currentLocale]; \
+    formatter.timeZone = [NSTimeZone systemTimeZone]; \
+    [[formatter stringFromDate:[NSDate date]] UTF8String]; \
+})
+
 //输出日志
 #ifdef DEBUG
-#define WPLog(FORMAT, ...) fprintf(stderr,"File:%s Line%d Log: %s\n",[[[NSString stringWithUTF8String:__FILE__] lastPathComponent] UTF8String], __LINE__, [[NSString stringWithFormat:FORMAT, ##__VA_ARGS__] UTF8String]);
+#define WPLog(FORMAT, ...) fprintf(stderr,"File:%s Line%d Time:%s Log: %s\n",[[[NSString stringWithUTF8String:__FILE__] lastPathComponent] UTF8String], __LINE__, WPLogCurrentTime(), [[NSString stringWithFormat:FORMAT, ##__VA_ARGS__] UTF8String]);
 #else
 #define WPLog(FORMAT, ...)
 #endif
