@@ -28,6 +28,7 @@
 "consumableMgmt" = "Consumable Mgmt";
 "deviceInfomation" = "Device Infomation";
 "firmwareUpdate" = "Firmware Update";
+"otaUpdate" = "OTA Update";
 "retrievalSet" =  "Retrieval Set";
 
 "personalinfo" = "Personal Infomation";
@@ -211,7 +212,7 @@
 "loginSuccess" = "Login successfully";
 "codeSendSuccess" = "Successfully! Please check for it";
 "registerSuccess" = "Registration successfully. Please log in";
-"updateSuccess" = "Update successfully. Please log in";
+"updatePwdSuccess" = "Update successfully. Please log in";
 "updateSuccess" = "Update successfully";
 "updatedEmailSuccess" = "Email updated successfully";
 "unBind" = "UnBind successfully";
@@ -225,4 +226,7 @@
 "bluetoothDisconnectedTip" = "Please check if Bluetooth is enabled and paired on your phone";
 
 "wifiConnected" = "WiFi Connected";
+
+"otaUpdateTips" = "OTA Update Tips";
+"otaUpdateMessage" = "Confirm the update of this version:";
 

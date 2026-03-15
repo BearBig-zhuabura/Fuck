@@ -47,7 +47,14 @@
             [sView configViewWithTitle:sitem[@"title"] icon:sitem[@"icon"] isGraying:[sitem[@"title"] isEqualToString: @"Area Set"]];
             [view addSubview:sView];
             sView.userInteractionEnabled = YES;
-            [sView addGestureRecognizer: [[UITapGestureRecognizer alloc]initWithTarget: self action:@selector(itemTap:)]];
+            
+            if ([sitem[@"tag"] integerValue] == 1007) {
+                UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc]initWithTarget: self action:@selector(item5Tap:)];
+                tap.numberOfTapsRequired = 5;
+                [sView addGestureRecognizer: tap];
+            }else{
+                [sView addGestureRecognizer: [[UITapGestureRecognizer alloc]initWithTarget: self action:@selector(itemTap:)]];
+            }
         }
         [self addSubview:view];
     }
@@ -65,6 +72,13 @@
 {
     if ([self.delegate respondsToSelector:@selector(crDeviceItemsViewDelegateClick:)]) {
         [self.delegate crDeviceItemsViewDelegateClick:sender.view.tag];
+    }
+}
+
+- (void)item5Tap:(UITapGestureRecognizer*)sender
+{
+    if ([self.delegate respondsToSelector:@selector(crDeviceItemsViewDelegate5Click:)]) {
+        [self.delegate crDeviceItemsViewDelegate5Click:sender.view.tag];
     }
 }
 

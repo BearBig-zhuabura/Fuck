@@ -169,7 +169,7 @@
             if ([self.sourcePage isEqualToString:@"changePassword"]) {
                 [self showAlert];
             }else{
-                [MBProgressHUD showTips: [[WPLanguageUtil sharedManager] localizedStringForKey:@"updateSuccess"]];
+                [MBProgressHUD showTips: [[WPLanguageUtil sharedManager] localizedStringForKey:@"updatePwdSuccess"]];
                 [self gotoLoginPage];
             }
         }

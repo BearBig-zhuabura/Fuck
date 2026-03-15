@@ -9,6 +9,7 @@
 @protocol CRDeviceItemsViewDelegate <NSObject>
 
 - (void)crDeviceItemsViewDelegateClick:(NSInteger)tag;
+- (void)crDeviceItemsViewDelegate5Click:(NSInteger)tag;
 
 @end
 @interface CRDeviceItemsView : UIView

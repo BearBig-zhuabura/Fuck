@@ -154,10 +154,10 @@
         NSNumber *charging_state = chargingStateInfo[@"value"];
         
         if ([charging_state integerValue] == 1) {
+            self.statesLabel.text = @"· Charging";
+            self.statesLabel.textColor = Color_Theme_34C759;
             if (!_isChargeing) {
                 [self startHeartbeatAnimation];
-                self.statesLabel.text = @"· Charging";
-                self.statesLabel.textColor = Color_Theme_34C759;
             }
         }else{
             [self stopHeartbeatAnimation];

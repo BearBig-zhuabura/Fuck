@@ -15,6 +15,7 @@
 #import "CRDeviceBaseInfoVC.h"
 #import "CRNetworkConfigurationVC.h"
 #import "CRFirmwareUpdateVC.h"
+#import "CRDeviceVersionVC.h"
 #import "CRCommonViews.h"
 #import "CRDeviceInfoView.h"
 #import "CRDeviceWorkTimeAndAreaView.h"
@@ -137,6 +138,13 @@
     }
 }
 
+- (void)crDeviceItemsViewDelegate5Click:(NSInteger)tag
+{
+    CRDeviceVersionVC *vc = [CRDeviceVersionVC new];
+    vc.isConnectBluetooth = self.isConnectBluetooth;
+    vc.deviceId = self.model.deviceId;
+    [self.navigationController pushViewController:vc animated:YES];
+}
 
 #pragma mark - Event Response
 
@@ -162,6 +170,7 @@
     [CRUserApiManager doUnbindBluetoothDeviceWithParameters:params result:^(NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"]) {
             [MBProgressHUD showTips: [[WPLanguageUtil sharedManager]localizedStringForKey:@"unBind"]];
+            [[WPFMDBUtil sharedManager] deleteDeviceWithId:self.model.deviceId];
             [self.navigationController popToRootViewControllerAnimated:YES];
         }
     }];

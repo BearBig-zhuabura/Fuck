@@ -168,7 +168,7 @@
 ///获取绑定的设备
 - (void)getNetData
 {
-    [CRUserApiManager doGetGetBindListByMartUserIDResult:^(NSArray * _Nonnull data, NSString * _Nonnull resultCode) {
+    [CRUserApiManager doGetBindListByMartUserIDResult:^(NSArray * _Nonnull data, NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"] && WPArrIsNotEmpty(data)) {
             NSArray *tempArr = [CRDeviceItemModel mj_objectArrayWithKeyValuesArray:data];
             [self netDataToLocalDBWithData:tempArr];

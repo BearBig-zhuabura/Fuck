@@ -30,11 +30,15 @@ NS_ASSUME_NONNULL_BEGIN
 + (void)doBindBluetoothDeviceWithParameters:(id)parameters result:(void (^)(NSString * resultCode))result;
 
 ///查询当前用户已绑定的蓝牙设备
-+ (void)doGetGetBindListByMartUserIDResult:(void (^)(NSArray *data, NSString * resultCode))result;
++ (void)doGetBindListByMartUserIDResult:(void (^)(NSArray *data, NSString * resultCode))result;
 
 
 ///解绑蓝牙设备
 + (void)doUnbindBluetoothDeviceWithParameters:(id)parameters result:(void (^)(NSString * resultCode))result;
+
+
+///查询当前设备OTA更新信息
++ (void)doGetOTAVersionListResult:(void (^)(NSArray *data, NSString * resultCode))result;
 
 @end
 

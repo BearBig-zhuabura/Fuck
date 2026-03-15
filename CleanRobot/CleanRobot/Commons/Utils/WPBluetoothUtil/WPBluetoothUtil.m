@@ -145,7 +145,7 @@
     [self sendToDeviceData:@{@"disconnect": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"stop_connect"];
 }
 
-#pragma 设备开始清洁
+#pragma 设备开始清洁(暂不使用)
 - (void)deviceStartCleaningWithData:(NSDictionary *)data res:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodStartCleaning;
@@ -153,7 +153,7 @@
     [self sendToDeviceData:data methods:@"start_cleaning"];
 }
 
-#pragma 设备停止清洁
+#pragma 设备停止清洁(暂不使用)
 - (void)deviceStopCleaningWithRes:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodStopCleaning;
@@ -204,7 +204,7 @@
 {
     _method = WPMethodGetDev;
     _resCallBack = result;
-    [self sendToDeviceData:@{@"DEV": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"dev"];
+    [self sendToDeviceData:@{@"DEV": @{}, @"id": [NSDate current13BitTimeStamp]} methods:@"dev"];
 }
 
 #pragma 地图相关
@@ -212,13 +212,13 @@
 {
     _method = WPMethodGetMap;
     _resCallBack = result;
-    [self sendToDeviceData:@{@"get_map": @{},@"id": [NSDate current13BitTimeStamp]} methods:@"get_map"];
+    [self sendToDeviceData:@{@"get_map": @{}, @"id": [NSDate current13BitTimeStamp]} methods:@"get_map"];
 }
 - (void)getMapListWithRes:(WPSendDataToDeviceCallBack)result
 {
     _method = WPMethodGetMapList;
     _resCallBack = result;
-    [self sendToDeviceData:@{@"get_map": @{@"list_maps":@(true)},@"id": [NSDate current13BitTimeStamp]} methods:@"get_map_list"];
+    [self sendToDeviceData:@{@"get_map": @{@"list_maps":@(true)}, @"id": [NSDate current13BitTimeStamp]} methods:@"get_map_list"];
 }
 - (void)switchMapWithData:(NSDictionary*)data res:(WPSendDataToDeviceCallBack)result
 {
@@ -560,16 +560,18 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
             WPLog(@"⚠️ 接收到普通模式空数据");
             return;
         }
-        WPLog(@"✅ 接收到普通模式原始数据：%@", receivedData);
+        
         if (receivedData.length == 22) {
+//            WPLog(@"✅ 接收到普通模式设备心跳原始数据：%@", receivedData);
             NSDictionary *infoRes = [WPParseDataUtil parseDeviceHeartDataWithInputData:receivedData];
+//            WPLog(@"✅ 收到蓝牙模式设备基本信息：%@", infoRes);
             if (infoRes) {
-                WPLog(@"✅ 收到蓝牙模式设备基本信息：%@", infoRes);
                 if ([self.delegate respondsToSelector:@selector(wpBluetoothUtilDelegateWithGetDeviceBaseInfoRes:)]) {
                     [self.delegate wpBluetoothUtilDelegateWithGetDeviceBaseInfoRes:infoRes];
                 }
             }
         }else{
+            WPLog(@"✅ 接收到普通模式主动发送指令原始数据：%@", receivedData);
             NSData *validJsonData = [WPParseDataUtil extractValidJsonDataFromRawData:receivedData];
             if (!validJsonData) {
                 WPLog(@"❌ 提取主动发送指令的有效JSON数据失败");
@@ -589,7 +591,11 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
                         _resCallBack = nil;
                     }
                 }else{
-                    [MBProgressHUD showTips: [[WPLanguageUtil sharedManager]localizedStringForKey:@"requestFailed"]];
+                    if (WPStrIsNotEmpty(modeRes[@"message"])) {
+                        [MBProgressHUD showTips: modeRes[@"message"]];
+                    }else{
+                        [MBProgressHUD showTips: [[WPLanguageUtil sharedManager]localizedStringForKey:@"requestFailed"]];
+                    }
                 }
             }else{
                 [MBProgressHUD showTips: [[WPLanguageUtil sharedManager]localizedStringForKey:@"requestFailed"]];

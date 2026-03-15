@@ -27,6 +27,7 @@
 "consumableMgmt" = "耗材管理";
 "deviceInfomation" = "设备信息";
 "firmwareUpdate" = "固件更新";
+"otaUpdate" = "OTA更新";
 "retrievalSet" =  "检索集";
 
 "personalinfo" = "个人信息";
@@ -204,7 +205,7 @@
 "loginSuccess" = "登录成功";
 "codeSendSuccess" = "发送成功! 请验证";
 "registerSuccess" = "注册成功. 请登录";
-"updateSuccess" = "更新成功. 请登录";
+"updatePwdSuccess" = "更新密码成功. 请登录";
 "updateSuccess" = "更新成功";
 "updatedEmailSuccess" = "邮箱更新成功";
 "unBind" = "解绑成功";
@@ -216,3 +217,6 @@
 "bluetoothDisconnectedTip" = "请确认蓝牙是否打开";
 
 "wifiConnected" = "WiFi已连接";
+
+"otaUpdateTips" = "OTA升级提示";
+"otaUpdateMessage" = "确定更新该版本：";
