@@ -14,6 +14,7 @@
 @end
 
 @interface CRModeChoseVC : WPBaseViewController
+@property (nonatomic, copy)NSString *deviceId;
 @property (nonatomic, copy)NSDictionary *modeData;
 @property (nonatomic, weak)id<CRModeChoseVCDelegate> delegate;
 @end

@@ -22,8 +22,8 @@
 #import "CRDeviceItemsView.h"
 #import "CRDeviceModel.h"
 #import "CRUserApiManager.h"
-#import "WPBluetoothUtil.h"
 #import "WPMQTTClientUtil.h"
+#import "WPCommandUtil.h"
 @interface CRDeviceMoreVC ()<CRDeviceInfoViewDelegate,CRDeviceItemsViewDelegate>
 @property(nonatomic, strong)CRDeviceInfoView *deviceInfoView;
 @property(nonatomic, strong)CRDeviceWorkTimeAndAreaView *timeAndAreaView;
@@ -121,7 +121,6 @@
         [MBProgressHUD showTips:@"开发中..."];
     }else if(tag == 1002) {
         CRModeInfoVC *vc = [CRModeInfoVC new];
-        vc.isConnectBluetooth = self.isConnectBluetooth;
         vc.deviceId = self.model.deviceId;
         [self.navigationController pushViewController:vc animated:YES];
     }else if(tag == 1003) {
@@ -145,7 +144,6 @@
 - (void)crDeviceItemsViewDelegate5Click:(NSInteger)tag
 {
     CRDeviceVersionVC *vc = [CRDeviceVersionVC new];
-    vc.isConnectBluetooth = self.isConnectBluetooth;
     vc.deviceId = self.model.deviceId;
     [self.navigationController pushViewController:vc animated:YES];
 }
@@ -189,9 +187,7 @@
 /// 断开蓝牙的所有连接
 - (void)closeBluetooth
 {
-    if (self.isConnectBluetooth) {
-        [[WPBluetoothUtil sharedUtil] stopConnectDeviceWithRes:^(NSDictionary * _Nonnull result) {}];
-    }
+    [WPCommandUtil disconnectBluetooth];
 }
 
 /// 取消订阅这个设备的信息

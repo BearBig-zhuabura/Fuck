@@ -10,6 +10,56 @@
 @implementation WPParseDataUtil
 
 #pragma mark - Public Methods
+
+///解析扫描到的蓝牙设备advertisementData 里面的信息
++ (NSDictionary<CBUUID *, NSData *> *)parseServiceDataFromAdvertisementData:(NSDictionary<NSString *, id> *)advertisementData
+{
+    if (!advertisementData) {
+        return @{};
+    }
+
+    id serviceData = advertisementData[CBAdvertisementDataServiceDataKey];
+    if (!serviceData || ![serviceData isKindOfClass:[NSDictionary class]]) {
+        return @{};
+    }
+
+    return (NSDictionary<CBUUID *, NSData *> *)serviceData;
+}
+
+
+
+/// 将MAC特征码格式化为标准MAC地址（如10000054 → 10:00:00:54）
++ (NSString *)formatMacCodeToStandard:(NSString *)macCode
+{
+    if (!macCode || macCode.length < 2) {
+        return macCode;
+    }
+    
+    NSMutableString *standardMac = [NSMutableString string];
+    // 每2个字符加一个冒号
+    for (NSInteger i = 0; i < macCode.length; i += 2) {
+        NSRange range = NSMakeRange(i, MIN(2, macCode.length - i));
+        [standardMac appendString:[macCode substringWithRange:range]];
+        if (i + 2 < macCode.length) {
+            [standardMac appendString:@":"];
+        }
+    }
+    
+    NSArray *macSegments = [standardMac componentsSeparatedByString:@":"];
+    if (macSegments.count < 6) {
+        NSMutableArray *fullSegments = [NSMutableArray array];
+        // 补0段
+        for (NSInteger i = 0; i < 6 - macSegments.count; i++) {
+            [fullSegments addObject:@"00"];
+        }
+        // 拼接原有段
+        [fullSegments addObjectsFromArray:macSegments];
+        standardMac = [NSMutableString stringWithString:[fullSegments componentsJoinedByString:@":"]];
+    }
+    return standardMac;
+}
+
+
 ///打包配网数据包
 + (NSData *)packNetworkPduWithJson:(NSString *)json
                             opcode:(uint8_t)opcode

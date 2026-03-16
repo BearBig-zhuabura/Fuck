@@ -6,10 +6,21 @@
 //
 
 #import <Foundation/Foundation.h>
-
+#import <CoreBluetooth/CoreBluetooth.h>
 NS_ASSUME_NONNULL_BEGIN
 
 @interface WPParseDataUtil : NSObject
+
+///解析扫描到的蓝牙设备advertisementData 里面的信息
+///advertisementData 数据
++ (NSDictionary<CBUUID *, NSData *> *)parseServiceDataFromAdvertisementData:(NSDictionary<NSString *, id> *)advertisementData;
+
+/**
+ 将MAC特征码格式化为标准MAC地址（如10000054 → 10:00:00:54）
+ @param macCode 原始特征码
+ @return 标准格式MAC地址
+ */
++ (NSString *)formatMacCodeToStandard:(NSString *)macCode;
 
 /// 打包网络PDU数据包
 /// @param json JSON字符串

@@ -138,8 +138,10 @@
 #pragma CRModeCardCCellDelegate
 - (void)CRModeCardCCellDelegateChangeCleanModeValue:(NSInteger)value
 {
-    if ([self.delegate respondsToSelector:@selector(cleanModeDidChangeModeAtCardIndex:mode:cleanModeValue:)]) {
-        [self.delegate cleanModeDidChangeModeAtCardIndex:self.selectedIndex mode:self.modeModels[self.selectedIndex] cleanModeValue:value];
+    if ([self.delegate respondsToSelector:@selector(cleanModeDidChangeModeAtCardIndex:modeValue:cleanModeValue:)]) {
+        NSDictionary *dict = self.modeModels[self.selectedIndex];
+        NSNumber *modeValue = dict[@"value"];
+        [self.delegate cleanModeDidChangeModeAtCardIndex:self.selectedIndex modeValue:[modeValue integerValue] cleanModeValue:value];
     }
 }
 

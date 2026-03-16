@@ -193,15 +193,6 @@ extension CocoaMQTTManager: CocoaMQTTDelegate {
         if ack == .accept {
             updateState(.connected)
             print("[WPMQTT] 连接成功（MQTT over WebSocket）")
-            // 自动订阅指定主题
-//            guard !deviceNo.isEmpty, !userNo.isEmpty, !region.isEmpty else { return }
-//            let stopic = "/status/\(deviceNo)/\(userNo)/\(region)/"
-//            subscribeTopic(stopic)
-//            print("[WPMQTT] 自动订阅主题：\(stopic)")
-//            
-//            let rtopic = "/result/\(deviceNo)/\(userNo)/\(region)/"
-//            subscribeTopic(rtopic)
-//            print("[WPMQTT] 自动订阅主题：\(rtopic)")
         } else {
             updateState(.disconnected)
             let error = NSError(domain: "WPMQTTError", code: -5, userInfo: [NSLocalizedDescriptionKey: "连接被拒绝：\(ack.rawValue)"])
@@ -210,13 +201,13 @@ extension CocoaMQTTManager: CocoaMQTTDelegate {
         }
     }
     
-    /// 发布消息
+    /// 已发布消息
     func mqtt(_ mqtt: CocoaMQTT, didPublishMessage message: CocoaMQTTMessage, id: UInt16) {
-        print("[WPMQTT] 发布消息（didPublishMessage）:\(message)")
+        print("[WPMQTT] 已发布消息（didPublishMessage）:\(message)")
     }
-    /// 发布消息回调
+    ///
     func mqtt(_ mqtt: CocoaMQTT, didPublishAck id: UInt16) {
-        print("[WPMQTT] 发布消息（didPublishAck）:\(id)")
+        print("[WPMQTT]-（didPublishAck）:\(id)")
     }
     
     /// 接收消息回调

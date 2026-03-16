@@ -9,6 +9,10 @@
 #import "CleanRobot-Swift.h"
 #import "WPParseDataUtil.h"
 @interface WPMQTTClientUtil ()
+{
+    BOOL _isConnetMQTTSuccess;
+    WPSendMQTTCallBack _resultCallback;
+}
 @property (nonatomic, strong) CocoaMQTTManager *swiftManager;
 @end
 
@@ -31,6 +35,7 @@
     if (self) {
         // 初始化Swift管理类
         self.swiftManager = [CocoaMQTTManager shared];
+        _isConnetMQTTSuccess = NO;
         NSString *userCode = WPGetUserDefaults(WP_UserCode);
         // 配置
         self.clientId = userCode;
@@ -40,7 +45,7 @@
         // 绑定回调
         WPWeakSelf(self);
         self.swiftManager.onStateChanged = ^(WPMQTTConnectState state) {
-            weakself.isConnetSuccess = state == WPMQTTConnectStateConnected;
+            self->_isConnetMQTTSuccess = state == WPMQTTConnectStateConnected;
             if (weakself.onStateChanged) weakself.onStateChanged((WPOCMQTTConnectState)state);
         };
         self.swiftManager.onMessageReceived = ^(NSString *topic, NSString *message) {
@@ -52,6 +57,10 @@
             }else if([topic containsString:@"/result/"]){
                 NSDictionary *respond =  [WPParseDataUtil convertJsonStringToDictionary: message];
                 WPLog(@"收到发送指令设备MQTT回复---->%@",respond);
+                WPStrongSelf(self);
+                if (strongself->_resultCallback) {
+                    strongself->_resultCallback(respond);
+                }
             }
         };
         self.swiftManager.onErrorOccurred = ^(NSError *error) {
@@ -59,6 +68,12 @@
         };
     }
     return self;
+}
+
+///获取是否连接成功
+- (BOOL)getMQTTIsConnectSuccess
+{
+    return _isConnetMQTTSuccess;
 }
 
 #pragma mark - Setters & Getters
@@ -149,10 +164,39 @@
     [self.swiftManager unsubscribeTopic:topic];
 }
 
-- (void)publishMessage:(NSString *)message toTopic:(NSString *)topic qos:(WPMQTTQoSLevel)qos
+- (void)publishMessagePayload:(NSDictionary *)payload toTopic:(NSString *)topic qos:(WPMQTTQoSLevel)qos result:(WPSendMQTTCallBack)result
 {
+    _resultCallback = result;
+    NSError *error = nil;
+        NSData *jsonData = [NSJSONSerialization dataWithJSONObject:payload
+                                                           options:0
+                                                             error:&error];
+    NSString *jsonString = [[NSString alloc] initWithData:jsonData encoding:NSUTF8StringEncoding];
+    
     CocoaMQTTQoS swiftQoS = (CocoaMQTTQoS)qos;
-    [self.swiftManager publishMessage:message toTopic:topic qos:swiftQoS];
+    [self.swiftManager publishMessage:jsonString toTopic:topic qos:swiftQoS];
+}
+
+
+- (void)publishRTCCheckTimeMessageToTopic:(NSString *)topic
+{
+    NSDictionary *payload = @{
+        @"method": @"action",
+        @"id": [NSDate current13BitTimeStamp],
+        @"params": @{
+            @"siid": @(1),
+            @"aiid": @(3),
+            @"in": @[
+                @{
+                    @"rtc_time": [NSDate current10BitTimeStamp]
+                }
+            ]
+        }
+    };
+    
+    [self publishMessagePayload:payload toTopic:topic qos:WPMQTTQoSLevelAtMostOnce result:^(NSDictionary * _Nonnull result) {
+        
+    }];
 }
 
 

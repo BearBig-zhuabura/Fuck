@@ -24,6 +24,9 @@ typedef NS_ENUM(NSInteger, WPMQTTQoSLevel) {
     WPMQTTQoSLevelExactlyOnce = 2  // QoS 2
 };
 
+
+typedef void(^WPSendMQTTCallBack)(NSDictionary *result);
+
 @interface WPMQTTClientUtil : NSObject
 
 /// 单例
@@ -37,12 +40,14 @@ typedef NS_ENUM(NSInteger, WPMQTTQoSLevel) {
 @property (nonatomic, copy) NSString *password;    // 密码（可选）
 @property (nonatomic, assign) UInt16 keepAlive;    // 保活间隔（默认30秒）
 @property (nonatomic, copy) NSString *webSocketPath;// WebSocket 路径（默认 /mqtt）
-@property (nonatomic, assign) BOOL isConnetSuccess; // 是否连接成功
 
 // MARK: - 回调 Block
 @property (nonatomic, copy) void(^onStateChanged)(WPOCMQTTConnectState state);
 @property (nonatomic, copy) void(^onMessageReceived)(NSString *topic, NSString *message);
 @property (nonatomic, copy) void(^onErrorOccurred)(NSError *error);
+
+/// 获取mqtt是否连接成功
+- (BOOL)getMQTTIsConnectSuccess;
 
 // MARK: - 核心方法
 /// 连接 MQTT over WebSocket
@@ -58,8 +63,15 @@ typedef NS_ENUM(NSInteger, WPMQTTQoSLevel) {
 - (void)unsubscribeTopic:(NSString *)topic;
 
 /// 发布消息
-- (void)publishMessage:(NSString *)message toTopic:(NSString *)topic qos:(WPMQTTQoSLevel)qos;
+/// payload 待发送的数据对象
+/// topic 发送的主题
+/// qos
+- (void)publishMessagePayload:(NSDictionary *)payload toTopic:(NSString *)topic qos:(WPMQTTQoSLevel)qos result:(WPSendMQTTCallBack)result;
 
+
+/// RTC校时
+/// topic 发送的主题
+- (void)publishRTCCheckTimeMessageToTopic:(NSString *)topic;
 
 @end
 

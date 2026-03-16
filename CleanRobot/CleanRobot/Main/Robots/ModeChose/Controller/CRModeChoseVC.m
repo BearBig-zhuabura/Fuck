@@ -7,7 +7,7 @@
 
 #import "CRModeChoseVC.h"
 #import "CRModeItemCell.h"
-#import "WPBluetoothUtil.h"
+#import "WPCommandUtil.h"
 @interface CRModeChoseVC ()<UITableViewDelegate,UITableViewDataSource,CRModeItemCellDelegate>
 {
     NSDictionary *_modeData;
@@ -112,19 +112,10 @@
 #pragma mark - Event Response
 - (void)saveClick
 {
-    NSDictionary *payload = @{
-        @"switch_mode":@{
-            @"mode":_modeData[@"modeValue"],
-            @"clean_pre": _modeData[@"preValue"]
-        }
-    };
-    WPBluetoothUtil *bluetoothUtil = [WPBluetoothUtil sharedUtil];
-    WPWeakSelf(self);
-    [bluetoothUtil deviceSwitchModeWithData:payload res:^(NSDictionary * _Nonnull result) {
-        if ([weakself.delegate respondsToSelector:@selector(CRModeChoseVCDelegateSetMode:)]) {
-            [weakself.delegate CRModeChoseVCDelegateSetMode:self->_modeData];
-            [weakself.navigationController popViewControllerAnimated:YES];
-        }
+    NSNumber *mode = _modeData[@"modeValue"];
+    NSNumber *cleanMode = _modeData[@"preValue"];
+    [WPCommandUtil switchModeWithDeviceId:self.deviceId mode:[mode integerValue] cleanMode:[cleanMode integerValue] result:^(NSDictionary * _Nonnull result) {
+            
     }];
 }
 

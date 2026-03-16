@@ -9,8 +9,8 @@
 #import "CRDeviceVersionItemCell.h"
 #import "CRUserApiManager.h"
 #import "CRDeviceVersionItemModel.h"
-#import "WPBluetoothUtil.h"
 #import "WPMQTTClientUtil.h"
+#import "WPCommandUtil.h"
 @interface CRDeviceVersionVC ()<UITableViewDelegate,UITableViewDataSource>
 @property (nonatomic, strong) UITableView* tableView;
 @property (nonatomic, strong) NSMutableArray* mData;
@@ -87,50 +87,49 @@
 ///发送OTA升级数据
 - (void)sendOTADataWithModel:(CRDeviceVersionItemModel*)model
 {
-    if (self.isConnectBluetooth) {
-        NSDictionary *payload = @{
-            @"ota_upgrade": @{
-                @"version": model.VersionName,
-                @"download_url": model.DownloadUrl,
-                @"md5_hash": model.Md5Hash,
-                @"force_upgrade": @(false),
-                @"user_confirm": @(true)
-            },
-            @"id": [NSDate current13BitTimeStamp],
-        };
-        [[WPBluetoothUtil sharedUtil] otaUpgradeWithData:payload res:^(NSDictionary * _Nonnull result) {
-            WPLog(@"发送OTA升级数据--->%@",result);
-        }];
-    }else{
-        ///发送MQTT指令
-        if ([WPMQTTClientUtil sharedClient].isConnetSuccess) {
-            NSDictionary *payload = @{
-                @"method": @"action",
-                @"id": [NSDate current13BitTimeStamp],
-                @"params": @{
-                    @"siid": @(1),
-                    @"aiid": @(1),
-                    @"in": @[
-                        @{
-                            @"ota_upgrade": @{
-                                @"version": model.VersionName,
-                                @"download_url": model.DownloadUrl,
-                                @"md5_hash": model.Md5Hash,
-                                @"force_upgrade": @(false)
-                            }
-                        }
-                    ]
-                }
-            };
+    [WPCommandUtil otaUpdateWithDeviceId:self.deviceId version:model.VersionName downLoadUrl:model.DownloadUrl md5Hash:model.Md5Hash result:^(NSDictionary * _Nonnull result) {
+        WPLog(@"收到下发指令ota_upgrade的返回数据--->%@",result);
+    }];
     
-            NSError *error = nil;
-                NSData *jsonData = [NSJSONSerialization dataWithJSONObject:payload
-                                                                   options:0
-                                                                     error:&error];
-            NSString *jsonString = [[NSString alloc] initWithData:jsonData encoding:NSUTF8StringEncoding];
-            [[WPMQTTClientUtil sharedClient] publishMessage:jsonString toTopic:[NSString stringWithFormat:@"/ctrl/%@/",self.deviceId] qos:WPMQTTQoSLevelAtMostOnce];
-        }
-    }
+//    if ([[WPBluetoothUtil sharedUtil] getBluetoothIsConnectSuccess]) {
+//        NSDictionary *payload = @{
+//            @"ota_upgrade": @{
+//                @"version": model.VersionName,
+//                @"download_url": model.DownloadUrl,
+//                @"md5_hash": model.Md5Hash,
+//                @"force_upgrade": @(false),
+//                @"user_confirm": @(true)
+//            },
+//            @"id": [NSDate current13BitTimeStamp],
+//        };
+//        [[WPBluetoothUtil sharedUtil] otaUpgradeWithData:payload res:^(NSDictionary * _Nonnull result) {
+//            WPLog(@"发送OTA升级数据--->%@",result);
+//        }];
+//    }else{
+//        ///发送MQTT指令
+//        if ([[WPMQTTClientUtil sharedClient] getMQTTIsConnectSuccess]) {
+//            NSDictionary *payload = @{
+//                @"method": @"action",
+//                @"id": [NSDate current13BitTimeStamp],
+//                @"params": @{
+//                    @"siid": @(1),
+//                    @"aiid": @(1),
+//                    @"in": @[
+//                        @{
+//                            @"ota_upgrade": @{
+//                                @"version": model.VersionName,
+//                                @"download_url": model.DownloadUrl,
+//                                @"md5_hash": model.Md5Hash,
+//                                @"force_upgrade": @(false)
+//                            }
+//                        }
+//                    ]
+//                }
+//            };
+//    
+//            [[WPMQTTClientUtil sharedClient] publishMessagePayload:payload toTopic:[NSString stringWithFormat:@"/ctrl/%@/",self.deviceId] qos:WPMQTTQoSLevelAtMostOnce];
+//        }
+//    }
     
 }
 

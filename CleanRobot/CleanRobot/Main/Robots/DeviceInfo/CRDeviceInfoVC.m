@@ -6,7 +6,6 @@
 //
 
 #import "CRDeviceInfoVC.h"
-#import "CRModeChoseVC.h"
 #import "CRDeviceMoreVC.h"
 #import "CRRetrievalSetVC.h"
 #import "CRNetworkConfigurationVC.h"
@@ -24,6 +23,7 @@
 #import "CRDeviceModel.h"
 #import "WPBluetoothUtil.h"
 #import "WPMQTTClientUtil.h"
+#import "WPCommandUtil.h"
 
 #import "CRUserApiManager.h"
 
@@ -31,7 +31,6 @@
 {
     CBManagerState _state; //蓝牙状态
     NSTimer *_connetTimer; //连接定时器
-    bool _isBluetoothConnetSuccess;
     NSInteger _wifiRssiValue; //wifi强度 >0
 }
 @property(nonatomic, strong)CRDeviceStatesView *statesView;
@@ -55,7 +54,6 @@
     [super viewDidLoad];
     self.navigationItem.title = self.model.deviceName;
     self.view.backgroundColor = Color_White;
-    _isBluetoothConnetSuccess = NO;
     [self setNav];
     [self setSubView];
     [self initWPBluetoothUtil];
@@ -204,14 +202,12 @@
 
 - (void)wpBluetoothUtilDelegateWithConnectDeviceSuccess:(BOOL)isSuccess
 {
-    _isBluetoothConnetSuccess = isSuccess;
     if (isSuccess) {
         [self stopConnectTimer];
         [self.statesView configViewWithModel:self.model];
         self.modeCardView.hidden = NO;
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
             [self getDeviceCleanPreData];
-//            [self getMapListData];
         });
         
     }
@@ -241,49 +237,47 @@
 }
 
 ///切换清洁强度
-- (void)cleanModeDidChangeModeAtCardIndex:(NSInteger)index mode:(NSDictionary *)mode cleanModeValue:(NSInteger)cleanModeValue
+- (void)cleanModeDidChangeModeAtCardIndex:(NSInteger)index modeValue:(NSInteger)modeValue cleanModeValue:(NSInteger)cleanModeValue
 {
-    ///发送蓝牙指令
-    if (_isBluetoothConnetSuccess) {
-        NSDictionary *payload = @{
-            @"switch_mode":@{
-                @"mode":mode[@"value"],
-                @"clean_pre": @(cleanModeValue)
-            },
-            @"id": [NSDate current13BitTimeStamp]
-        };
-        
-        [self.bluetoothUtil deviceSwitchModeWithData:payload res:^(NSDictionary * _Nonnull result) {
-                    
-        }];
-    }else{
-        ///发送MQTT指令
-        if ([WPMQTTClientUtil sharedClient].isConnetSuccess) {
-            NSDictionary *payload = @{
-                @"method": @"action",
-                @"id": [NSDate current13BitTimeStamp],
-                @"params": @{
-                    @"siid": @(2),
-                    @"aiid": @(3),
-                    @"in": @[
-                        @{
-                            @"switch_mode": @{
-                                @"mode": mode[@"value"],
-                                @"clean_pre": @(cleanModeValue)
-                            }
-                        }
-                    ]
-                }
-            };
-    
-            NSError *error = nil;
-                NSData *jsonData = [NSJSONSerialization dataWithJSONObject:payload
-                                                                   options:0
-                                                                     error:&error];
-            NSString *jsonString = [[NSString alloc] initWithData:jsonData encoding:NSUTF8StringEncoding];
-            [[WPMQTTClientUtil sharedClient] publishMessage:jsonString toTopic:[NSString stringWithFormat:@"/ctrl/%@/",self.model.deviceId] qos:WPMQTTQoSLevelAtMostOnce];
-        }
-    }
+    [WPCommandUtil switchModeWithDeviceId:self.model.deviceId mode: modeValue cleanMode:cleanModeValue result:^(NSDictionary * _Nonnull result) {
+        WPLog(@"收到了下发指令switch_mode的返回数据：%@",result);
+    }];
+//    ///发送蓝牙指令
+//    if ([self.bluetoothUtil getBluetoothIsConnectSuccess]) {
+//        NSDictionary *payload = @{
+//            @"switch_mode":@{
+//                @"mode":mode[@"value"],
+//                @"clean_pre": @(cleanModeValue)
+//            },
+//            @"id": [NSDate current13BitTimeStamp]
+//        };
+//        
+//        [self.bluetoothUtil deviceSwitchModeWithData:payload res:^(NSDictionary * _Nonnull result) {
+//                    
+//        }];
+//    }else{
+//        ///发送MQTT指令
+//        if ([[WPMQTTClientUtil sharedClient] getMQTTIsConnectSuccess]) {
+//            NSDictionary *payload = @{
+//                @"method": @"action",
+//                @"id": [NSDate current13BitTimeStamp],
+//                @"params": @{
+//                    @"siid": @(2),
+//                    @"aiid": @(3),
+//                    @"in": @[
+//                        @{
+//                            @"switch_mode": @{
+//                                @"mode": mode[@"value"],
+//                                @"clean_pre": @(cleanModeValue)
+//                            }
+//                        }
+//                    ]
+//                }
+//            };
+//    
+//            [[WPMQTTClientUtil sharedClient] publishMessagePayload:payload toTopic:[NSString stringWithFormat:@"/ctrl/%@/",self.model.deviceId] qos:WPMQTTQoSLevelAtMostOnce];
+//        }
+//    }
 }
 
 #pragma mark - Event Response
@@ -292,9 +286,7 @@
 {
     [self.bluetoothUtil stopScan];
     [self stopConnectTimer];
-    if (_isBluetoothConnetSuccess) {
-        [self.bluetoothUtil stopConnectDeviceWithRes:^(NSDictionary * _Nonnull result) {}];
-    }
+    [WPCommandUtil disconnectBluetooth];
 }
 ///点击告警
 - (void)alarmClick
@@ -305,7 +297,6 @@
 - (void)moreClick
 {
     CRDeviceMoreVC *vc = [CRDeviceMoreVC new];
-    vc.isConnectBluetooth = _isBluetoothConnetSuccess;
     vc.model = self.model;
     [self.navigationController pushViewController:vc animated:YES];
 }
@@ -315,7 +306,7 @@
 {
     if (_state == CBManagerStatePoweredOff || _state == CBManagerStateUnauthorized) {
         [MBProgressHUD showTips:[[WPLanguageUtil sharedManager] localizedStringForKey:@"bluetoothDisconnectedTip"]];
-    }else if(_state == CBManagerStatePoweredOn && _isBluetoothConnetSuccess){
+    }else if(_state == CBManagerStatePoweredOn && [self.bluetoothUtil getBluetoothIsConnectSuccess]){
         [MBProgressHUD showTips:[[WPLanguageUtil sharedManager] localizedStringForKey:@"bluetoothConnected"]];
     }else{
         [MBProgressHUD showTips:[[WPLanguageUtil sharedManager] localizedStringForKey:@"bluetoothPairing"]];
@@ -361,27 +352,19 @@
     }];
 }
 
-
+///获取设备清洁偏好
 - (void)getDeviceCleanPreData
 {
-    [self.bluetoothUtil getDeviceCleanPreWithRes:^(NSDictionary * _Nonnull result) {
-        WPLog(@"获取到设备清洁偏好设置数据%@",result);
-    }];
-}
-
-///获取地图列表数据
-- (void)getMapListData
-{
-    [self.bluetoothUtil getMapListWithRes:^(NSDictionary * _Nonnull result) {
-        WPLog(@"获取到地图列表数据%@",result);
+    [WPCommandUtil getDeviceCleanPreWithResult:^(NSDictionary * _Nonnull result) {
+        WPLog(@"收到了下发指令get_clean_pre的返回数据：%@",result);
     }];
 }
 
 ///获取当前地图数据
 - (void)getMapData
 {
-    [self.bluetoothUtil getMapWithRes:^(NSDictionary * _Nonnull result) {
-        WPLog(@"获取到当前地图数据%@",result);
+    [WPCommandUtil getMapDataWithResult:^(NSDictionary * _Nonnull result) {
+        WPLog(@"收到了下发指令get_map的返回数据：%@",result);
     }];
 }
 
@@ -482,50 +465,50 @@
 ///点击了OTA升级，发送升级信息
 - (void)sendOTAUpdateData:(NSDictionary*)data
 {
-    if (_isBluetoothConnetSuccess) {
-        NSDictionary *payload = @{
-            @"ota_upgrade": @{
-                @"version": data[@"VersionName"],
-                @"download_url": data[@"DownloadUrl"],
-                @"md5_hash": data[@"Md5Hash"],
-                @"force_upgrade": @(false),
-                @"user_confirm": @(true)
-            },
-            @"id": [NSDate current13BitTimeStamp],
-        };
-        [[WPBluetoothUtil sharedUtil] otaUpgradeWithData:payload res:^(NSDictionary * _Nonnull result) {
-            WPLog(@"发送OTA升级数据--->%@",result);
-        }];
-    }else{
-        ///发送MQTT指令
-        if ([WPMQTTClientUtil sharedClient].isConnetSuccess) {
-            NSDictionary *payload = @{
-                @"method": @"action",
-                @"id": [NSDate current13BitTimeStamp],
-                @"params": @{
-                    @"siid": @(1),
-                    @"aiid": @(1),
-                    @"in": @[
-                        @{
-                            @"ota_upgrade": @{
-                                @"version": data[@"VersionName"],
-                                @"download_url": data[@"DownloadUrl"],
-                                @"md5_hash": data[@"Md5Hash"],
-                                @"force_upgrade": @(false)
-                            }
-                        }
-                    ]
-                }
-            };
     
-            NSError *error = nil;
-                NSData *jsonData = [NSJSONSerialization dataWithJSONObject:payload
-                                                                   options:0
-                                                                     error:&error];
-            NSString *jsonString = [[NSString alloc] initWithData:jsonData encoding:NSUTF8StringEncoding];
-            [[WPMQTTClientUtil sharedClient] publishMessage:jsonString toTopic:[NSString stringWithFormat:@"/ctrl/%@/",self.model.deviceId] qos:WPMQTTQoSLevelAtMostOnce];
-        }
-    }
+    [WPCommandUtil otaUpdateWithDeviceId:self.model.deviceId version:data[@"VersionName"] downLoadUrl:data[@"DownloadUrl"] md5Hash:data[@"Md5Hash"] result:^(NSDictionary * _Nonnull result) {
+        WPLog(@"收到下发指令ota_upgrade的返回数据--->%@",result);
+    }];
+    
+//    if ([self.bluetoothUtil getBluetoothIsConnectSuccess]) {
+//        NSDictionary *payload = @{
+//            @"ota_upgrade": @{
+//                @"version": data[@"VersionName"],
+//                @"download_url": data[@"DownloadUrl"],
+//                @"md5_hash": data[@"Md5Hash"],
+//                @"force_upgrade": @(false),
+//                @"user_confirm": @(true)
+//            },
+//            @"id": [NSDate current13BitTimeStamp],
+//        };
+//        [[WPBluetoothUtil sharedUtil] otaUpgradeWithData:payload res:^(NSDictionary * _Nonnull result) {
+//            WPLog(@"发送OTA升级数据--->%@",result);
+//        }];
+//    }else{
+//        ///发送MQTT指令
+//        if ([[WPMQTTClientUtil sharedClient] getMQTTIsConnectSuccess]) {
+//            NSDictionary *payload = @{
+//                @"method": @"action",
+//                @"id": [NSDate current13BitTimeStamp],
+//                @"params": @{
+//                    @"siid": @(1),
+//                    @"aiid": @(1),
+//                    @"in": @[
+//                        @{
+//                            @"ota_upgrade": @{
+//                                @"version": data[@"VersionName"],
+//                                @"download_url": data[@"DownloadUrl"],
+//                                @"md5_hash": data[@"Md5Hash"],
+//                                @"force_upgrade": @(false)
+//                            }
+//                        }
+//                    ]
+//                }
+//            };
+//    
+//            [[WPMQTTClientUtil sharedClient] publishMessagePayload:payload toTopic:[NSString stringWithFormat:@"/ctrl/%@/",self.model.deviceId] qos:WPMQTTQoSLevelAtMostOnce];
+//        }
+//    }
 }
 
 #pragma mark - Setters

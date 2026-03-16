@@ -7,8 +7,8 @@
 
 #import "CRModeInfoVC.h"
 #import "CRModeInfoItemCell.h"
-#import "WPBluetoothUtil.h"
 #import "WPMQTTClientUtil.h"
+#import "WPCommandUtil.h"
 @interface CRModeInfoVC ()<UITableViewDelegate,UITableViewDataSource,CRModeInfoItemCellDelegate>
 {
     NSInteger _modeValue;
@@ -114,47 +114,47 @@
 #pragma mark - Event Response
 - (void)saveClick
 {
-    ///发送蓝牙指令
-    if (self.isConnectBluetooth) {
-        NSDictionary *payload = @{
-            @"switch_mode":@{
-                @"mode":@(_modeValue),
-                @"clean_pre": @(_cleanModeValue)
-            },
-            @"id": [NSDate current13BitTimeStamp]
-        };
-        
-        [[WPBluetoothUtil sharedUtil] deviceSwitchModeWithData:payload res:^(NSDictionary * _Nonnull result) {
-
-        }];
-    }else{
-        ///发送MQTT指令
-        if ([WPMQTTClientUtil sharedClient].isConnetSuccess) {
-            NSDictionary *payload = @{
-                @"method": @"action",
-                @"id": [NSDate current13BitTimeStamp],
-                @"params": @{
-                    @"siid": @(2),
-                    @"aiid": @(3),
-                    @"in": @[
-                        @{
-                            @"switch_mode": @{
-                                @"mode":@(_modeValue),
-                                @"clean_pre": @(_cleanModeValue)
-                            }
-                        }
-                    ]
-                }
-            };
     
-            NSError *error = nil;
-                NSData *jsonData = [NSJSONSerialization dataWithJSONObject:payload
-                                                                   options:0
-                                                                     error:&error];
-            NSString *jsonString = [[NSString alloc] initWithData:jsonData encoding:NSUTF8StringEncoding];
-            [[WPMQTTClientUtil sharedClient] publishMessage:jsonString toTopic:[NSString stringWithFormat:@"/ctrl/%@/",self.deviceId] qos:WPMQTTQoSLevelAtMostOnce];
-        }
-    }
+    [WPCommandUtil switchModeWithDeviceId:self.deviceId mode:_modeValue cleanMode:_cleanModeValue result:^(NSDictionary * _Nonnull result) {
+        WPLog(@"收到了下发指令switch_mode的返回数据：%@",result);
+    }];
+    
+//    ///发送蓝牙指令
+//    if ([[WPBluetoothUtil sharedUtil] getBluetoothIsConnectSuccess]) {
+//        NSDictionary *payload = @{
+//            @"switch_mode":@{
+//                @"mode":@(_modeValue),
+//                @"clean_pre": @(_cleanModeValue)
+//            },
+//            @"id": [NSDate current13BitTimeStamp]
+//        };
+//        
+//        [[WPBluetoothUtil sharedUtil] deviceSwitchModeWithData:payload res:^(NSDictionary * _Nonnull result) {
+//
+//        }];
+//    }else{
+//        ///发送MQTT指令
+//        if ([[WPMQTTClientUtil sharedClient] getMQTTIsConnectSuccess]) {
+//            NSDictionary *payload = @{
+//                @"method": @"action",
+//                @"id": [NSDate current13BitTimeStamp],
+//                @"params": @{
+//                    @"siid": @(2),
+//                    @"aiid": @(3),
+//                    @"in": @[
+//                        @{
+//                            @"switch_mode": @{
+//                                @"mode":@(_modeValue),
+//                                @"clean_pre": @(_cleanModeValue)
+//                            }
+//                        }
+//                    ]
+//                }
+//            };
+//            
+//            [[WPMQTTClientUtil sharedClient] publishMessagePayload:payload toTopic:[NSString stringWithFormat:@"/ctrl/%@/",self.deviceId] qos:WPMQTTQoSLevelAtMostOnce];
+//        }
+//    }
 }
 
 #pragma mark - Network Requests

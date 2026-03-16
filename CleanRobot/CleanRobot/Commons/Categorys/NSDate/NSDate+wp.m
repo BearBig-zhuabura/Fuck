@@ -9,6 +9,14 @@
 
 @implementation NSDate (wp)
 
+///10位
++ (NSNumber *)current10BitTimeStamp
+{
+    NSTimeInterval timeInterval = [[NSDate date] timeIntervalSince1970];
+    long long milliSeconds = (long long)(timeInterval);
+    return @(milliSeconds);
+}
+
 ///获取13位时间戳
 + (NSNumber *)current13BitTimeStamp
 {

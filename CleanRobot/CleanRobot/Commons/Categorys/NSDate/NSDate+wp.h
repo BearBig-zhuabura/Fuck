@@ -10,6 +10,10 @@
 NS_ASSUME_NONNULL_BEGIN
 
 @interface NSDate (wp)
+
+/// 获取当前时间的10位时间戳
++ (NSNumber *)current10BitTimeStamp;
+
 /// 获取当前时间的13位毫秒级时间戳
 + (NSNumber *)current13BitTimeStamp;
 
