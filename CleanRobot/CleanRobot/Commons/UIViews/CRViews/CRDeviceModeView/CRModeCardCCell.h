@@ -17,7 +17,7 @@
 
 + (CGSize)cellSize;
 
-- (void)configCellWithData:(NSDictionary*)data isSimplified:(BOOL)isSimplified indexPath:(NSIndexPath*)indexPath;
+- (void)configCellWithData:(NSDictionary*)data isSelected:(BOOL)isSelected indexPath:(NSIndexPath*)indexPath;
 
 @property (nonatomic, weak)id<CRModeCardCCellDelegate>delegate;
 @end

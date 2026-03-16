@@ -482,4 +482,60 @@
 }
 
 
+/// 将设备清洁偏好设置解析数据转成可识别的数据
++ (NSDictionary *)parseCleanPreDataFromRawJson:(NSDictionary *)rawJson
+{
+    // 容错：空值判断
+    if (!rawJson) {
+        WPLog(@"⚠️ 原始JSON为空，解析失败");
+        return nil;
+    }
+    
+    // 基础字段解析（带默认值，避免空值崩溃）
+    NSInteger code = [rawJson[@"code"] integerValue];
+    NSString *Id = rawJson[@"id"] ?: @"";
+    
+    // 核心字段映射+数值转换
+    // standard：其他值按原值
+    NSInteger standard = [rawJson[@"0"] integerValue];
+    
+    // floor：原值直接映射（默认0）
+    NSInteger floor = [rawJson[@"1"] integerValue];
+    
+    // wall：其他值按原值（默认0）
+    NSInteger wall = [rawJson[@"2"] integerValue];
+    
+    // waterline：其他值按原值（默认0）
+    NSInteger waterline = [rawJson[@"3"] integerValue];
+    
+    // area：原值直接映射（默认0）
+    NSInteger area = [rawJson[@"4"] integerValue];
+    
+    // max：原值直接映射（默认0）
+    NSInteger max = [rawJson[@"5"] integerValue];
+    
+    // lastPre：数组原值映射（默认空数组）
+    NSArray *lastPre = rawJson[@"6"];
+    if (![lastPre isKindOfClass:[NSArray class]]) {
+        lastPre = @[]; // 非数组则置空
+    }
+    
+    // 4. 构造最终业务格式（完全匹配你的目标结构）
+    NSDictionary *businessData = @{
+        @"code": @(code),
+        @"id": Id,
+        @"standard": @(standard),
+        @"floor": @(floor),
+        @"wall": @(wall),
+        @"waterline": @(waterline),
+        @"area": @(area),
+        @"max": @(max),
+        @"lastPre": lastPre
+    };
+    
+    WPLog(@"✅ 业务解析结果：%@", businessData);
+    return businessData;
+}
+
+
 @end

@@ -18,7 +18,7 @@ typedef void(^WPSendCommandCallBack)(NSDictionary *result);
 
 
 ///蓝牙获取设备清洁偏好获取
-+ (void)getDeviceCleanPreWithResult:(WPSendCommandCallBack)result;
++ (void)getDeviceCleanPreWithDeviceId:(NSString*)deviceId result:(WPSendCommandCallBack)result;
 
 
 ///蓝牙获取地图信息

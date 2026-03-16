@@ -19,10 +19,11 @@
 
 #pragma mark - Life Cycle
 
-- (instancetype)initWithFrame:(CGRect)frame modeModels:(NSArray<NSDictionary *> *)modes
+- (instancetype)initWithFrame:(CGRect)frame modeModels:(NSArray<NSDictionary *> *)modes selectIndex:(NSInteger)selectIndex
 {
     if (self = [super initWithFrame:frame]) {
         self.modeModels = modes;
+        self.selectedIndex = selectIndex;
         [self layoutCustomViews];
     }
     return self;
@@ -61,8 +62,6 @@
         self.collectionView.scrollEnabled = YES;
     }
     
-    // 默认选中索引
-    self.selectedIndex = 2;
     [self scrollToItemWithAnimation:YES index:self.selectedIndex];
 }
 
@@ -78,7 +77,7 @@
 {
     CRModeCardCCell *cell = [collectionView dequeueReusableCellWithReuseIdentifier:@"CRModeCardCCell" forIndexPath:indexPath];
     cell.delegate = self;
-    [cell configCellWithData:self.modeModels[indexPath.row] isSimplified:self.selectedIndex == indexPath.row indexPath:indexPath];
+    [cell configCellWithData:self.modeModels[indexPath.row] isSelected:self.selectedIndex == indexPath.row indexPath:indexPath];
     return cell;
 }
 
@@ -205,7 +204,7 @@
         if (cell) {
             // 重新配置cell样式（关键：同步isSimplified状态）
             [cell configCellWithData:self.modeModels[indexPath.row]
-                        isSimplified:(self.selectedIndex == indexPath.row)
+                          isSelected:(self.selectedIndex == indexPath.row)
                           indexPath:indexPath];
         }
     }

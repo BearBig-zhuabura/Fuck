@@ -22,7 +22,6 @@
 
 #import "CRDeviceModel.h"
 #import "WPBluetoothUtil.h"
-#import "WPMQTTClientUtil.h"
 #import "WPCommandUtil.h"
 
 #import "CRUserApiManager.h"
@@ -57,6 +56,7 @@
     [self setNav];
     [self setSubView];
     [self initWPBluetoothUtil];
+    [self getDeviceCleanPreData];
     [self getLatstData];
 }
 
@@ -174,8 +174,88 @@
 //    [self drawView];
     
      //滚动mode视图
+//    [self.view addSubview:self.modeCardView];
+//    [self.modeCardView mas_makeConstraints:^(MASConstraintMaker *make) {
+//        make.leading.trailing.equalTo(self.view);
+//        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
+//        make.height.offset(Fit_Screen_W(180));
+//    }];
+    
+    [self setModeViewWithData: @{
+            @"4": @(1),
+            @"1": @(1),
+            @"6": @[@(0),@(1)],
+            @"5": @(5),
+            @"0": @(1),
+            @"2": @(1),
+            @"3": @(1),
+        }
+    ];
+}
+
+/// 设置切换modeview
+/// data 清洁偏好设置
+- (void)setModeViewWithData:(NSDictionary*)data
+{
+    // 如果视图已经存在，先从父视图移除
+    if (self.modeCardView) {
+        [self.modeCardView removeFromSuperview];
+        self.modeCardView = nil;
+    }
+    
+    // 初始化临时数组，复制原始modes数据
+    NSMutableArray *tmodes = [NSMutableArray array];
+    for (NSDictionary *modeDict in self.modes) {
+        [tmodes addObject:[NSMutableDictionary dictionaryWithDictionary:modeDict]];
+    }
+    
+    // 上一次设置的mode 和 cleanMode（key=6）
+    NSArray *lastPre = data[@"6"] ?: @[];
+    
+    // 默认选中第二个
+    NSInteger selectIndex = 2;
+    if (lastPre.count > 1) {
+        // lastPre[0] 是上次选择的mode的value值
+        NSInteger lastModeValue = [lastPre[0] integerValue];
+        // 遍历modes数组，根据value值找到对应的下标
+        for (NSInteger i = 0; i < tmodes.count; i++) {
+            NSDictionary *modeDict = tmodes[i];
+            NSInteger modeValue = [modeDict[@"value"] integerValue];
+            if (modeValue == lastModeValue) {
+                selectIndex = i; // 匹配到上次选择的mode下标
+                break;
+            }
+        }
+    }
+    
+    // 遍历tmodes，根据mode的value匹配数据中的key，更新选中索引
+    for (NSMutableDictionary *modeDict in tmodes) {
+        // 获取当前mode的value值（作为匹配data的key）
+        NSInteger modeValue = [modeDict[@"value"] integerValue];
+        // 从data中获取对应key的数值（空值默认0）
+        NSString *key = [NSString stringWithFormat:@"%ld",modeValue];
+        NSInteger dataValue = [data[key] integerValue];
+        
+        // 区分处理普通模式和Max+模式
+        if (modeValue == 5) { // Max+ Mode (value=5)，特殊处理时间值转索引
+            NSInteger maxIndex = 0;
+            if (dataValue == 10) {
+                maxIndex = 1;
+            } else if (dataValue == 15) {
+                maxIndex = 2;
+            }
+            modeDict[@"preSelectedIdx"] = @(maxIndex);
+        } else if (modeValue >= 0 && modeValue <= 4) { // 普通清洁模式（0-4）
+            // 直接将数值作为选中索引（0=ECO,1=NORMAL,2=DEEP）
+            modeDict[@"preSelectedIdx"] = @(dataValue);
+        }
+    }
+    
+    // 重新添加modeCardView
+    self.modeCardView = [[CRModeCardView alloc] initWithFrame:CGRectZero modeModels:tmodes selectIndex:selectIndex];
+    self.modeCardView.delegate = self;
+    
     [self.view addSubview:self.modeCardView];
-    self.modeCardView.hidden = YES;
     [self.modeCardView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.leading.trailing.equalTo(self.view);
         make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
@@ -205,11 +285,9 @@
     if (isSuccess) {
         [self stopConnectTimer];
         [self.statesView configViewWithModel:self.model];
-        self.modeCardView.hidden = NO;
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-            [self getDeviceCleanPreData];
-        });
-        
+    }else{
+        [self.bluetoothBtn setImage:Image(@"bluetooth_disconnected") forState:UIControlStateNormal];
+        [self reconnectBlurtooth];
     }
 }
 
@@ -233,7 +311,7 @@
 ///开始清洁
 - (void)startModeDidSwitchToIndex:(NSInteger)index mode:(NSDictionary *)mode
 {
-    WPLog(@"选择的mode下标%ld,\nmode数据%@",index, mode);
+    WPLog(@"选择的mode下标%ld",index);
 }
 
 ///切换清洁强度
@@ -242,42 +320,6 @@
     [WPCommandUtil switchModeWithDeviceId:self.model.deviceId mode: modeValue cleanMode:cleanModeValue result:^(NSDictionary * _Nonnull result) {
         WPLog(@"收到了下发指令switch_mode的返回数据：%@",result);
     }];
-//    ///发送蓝牙指令
-//    if ([self.bluetoothUtil getBluetoothIsConnectSuccess]) {
-//        NSDictionary *payload = @{
-//            @"switch_mode":@{
-//                @"mode":mode[@"value"],
-//                @"clean_pre": @(cleanModeValue)
-//            },
-//            @"id": [NSDate current13BitTimeStamp]
-//        };
-//        
-//        [self.bluetoothUtil deviceSwitchModeWithData:payload res:^(NSDictionary * _Nonnull result) {
-//                    
-//        }];
-//    }else{
-//        ///发送MQTT指令
-//        if ([[WPMQTTClientUtil sharedClient] getMQTTIsConnectSuccess]) {
-//            NSDictionary *payload = @{
-//                @"method": @"action",
-//                @"id": [NSDate current13BitTimeStamp],
-//                @"params": @{
-//                    @"siid": @(2),
-//                    @"aiid": @(3),
-//                    @"in": @[
-//                        @{
-//                            @"switch_mode": @{
-//                                @"mode": mode[@"value"],
-//                                @"clean_pre": @(cleanModeValue)
-//                            }
-//                        }
-//                    ]
-//                }
-//            };
-//    
-//            [[WPMQTTClientUtil sharedClient] publishMessagePayload:payload toTopic:[NSString stringWithFormat:@"/ctrl/%@/",self.model.deviceId] qos:WPMQTTQoSLevelAtMostOnce];
-//        }
-//    }
 }
 
 #pragma mark - Event Response
@@ -348,15 +390,15 @@
         if ([resultCode isEqualToString:@"1"]) {
             [self showOTALatestData:data];
         }
-       
     }];
 }
 
 ///获取设备清洁偏好
 - (void)getDeviceCleanPreData
 {
-    [WPCommandUtil getDeviceCleanPreWithResult:^(NSDictionary * _Nonnull result) {
+    [WPCommandUtil getDeviceCleanPreWithDeviceId:self.model.deviceId result:^(NSDictionary *result) {
         WPLog(@"收到了下发指令get_clean_pre的返回数据：%@",result);
+        [self setModeViewWithData: result];
     }];
 }
 
@@ -428,11 +470,19 @@
 
 
 #pragma mark - Private Methods
+
+/// 重新连接蓝牙
+- (void)reconnectBlurtooth
+{
+    [self.bluetoothUtil checkBluetoothWithService:WPCOMMUNICATION_SERVICE deviceSN:self.model.deviceSN];
+    [self startConnectTimer];
+}
+
 /// 启动连接定时器（300秒）
 - (void)startConnectTimer
 {
     [self stopConnectTimer];
-    _connetTimer = [NSTimer scheduledTimerWithTimeInterval:60.0
+    _connetTimer = [NSTimer scheduledTimerWithTimeInterval:300.0
                                                       target:self
                                                     selector:@selector(disconnectBluetooth)
                                                     userInfo:nil
@@ -469,46 +519,6 @@
     [WPCommandUtil otaUpdateWithDeviceId:self.model.deviceId version:data[@"VersionName"] downLoadUrl:data[@"DownloadUrl"] md5Hash:data[@"Md5Hash"] result:^(NSDictionary * _Nonnull result) {
         WPLog(@"收到下发指令ota_upgrade的返回数据--->%@",result);
     }];
-    
-//    if ([self.bluetoothUtil getBluetoothIsConnectSuccess]) {
-//        NSDictionary *payload = @{
-//            @"ota_upgrade": @{
-//                @"version": data[@"VersionName"],
-//                @"download_url": data[@"DownloadUrl"],
-//                @"md5_hash": data[@"Md5Hash"],
-//                @"force_upgrade": @(false),
-//                @"user_confirm": @(true)
-//            },
-//            @"id": [NSDate current13BitTimeStamp],
-//        };
-//        [[WPBluetoothUtil sharedUtil] otaUpgradeWithData:payload res:^(NSDictionary * _Nonnull result) {
-//            WPLog(@"发送OTA升级数据--->%@",result);
-//        }];
-//    }else{
-//        ///发送MQTT指令
-//        if ([[WPMQTTClientUtil sharedClient] getMQTTIsConnectSuccess]) {
-//            NSDictionary *payload = @{
-//                @"method": @"action",
-//                @"id": [NSDate current13BitTimeStamp],
-//                @"params": @{
-//                    @"siid": @(1),
-//                    @"aiid": @(1),
-//                    @"in": @[
-//                        @{
-//                            @"ota_upgrade": @{
-//                                @"version": data[@"VersionName"],
-//                                @"download_url": data[@"DownloadUrl"],
-//                                @"md5_hash": data[@"Md5Hash"],
-//                                @"force_upgrade": @(false)
-//                            }
-//                        }
-//                    ]
-//                }
-//            };
-//    
-//            [[WPMQTTClientUtil sharedClient] publishMessagePayload:payload toTopic:[NSString stringWithFormat:@"/ctrl/%@/",self.model.deviceId] qos:WPMQTTQoSLevelAtMostOnce];
-//        }
-//    }
 }
 
 #pragma mark - Setters
@@ -539,16 +549,6 @@
     }
     return _dynamicDrawView;
 }
-
-
-//- (CRDeviceModeView*)modeView
-//{
-//    if (!_modeView) {
-//        _modeView = [[CRDeviceModeView alloc] initWithFrame:CGRectZero];
-//        [_modeView addGestureRecognizer:[[UITapGestureRecognizer alloc]initWithTarget:self action:@selector(modeTap:)]];
-//    }
-//    return _modeView;
-//}
 
 
 - (NSArray*)modes
@@ -604,15 +604,6 @@
       ];
     }
     return _modes;
-}
-
-- (CRModeCardView*)modeCardView
-{
-    if (!_modeCardView) {
-        _modeCardView = [[CRModeCardView alloc] initWithFrame:CGRectZero modeModels:self.modes];
-        _modeCardView.delegate = self;
-    }
-    return _modeCardView;
 }
 
 @end

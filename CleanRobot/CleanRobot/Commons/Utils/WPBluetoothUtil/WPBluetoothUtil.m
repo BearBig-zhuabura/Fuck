@@ -512,6 +512,18 @@
     
 }
 
+#pragma 断开连接设备
+- (void)centralManager:(CBCentralManager *)central didDisconnectPeripheral:(nonnull CBPeripheral *)peripheral error:(nullable NSError *)error
+{
+    WPLog(@"已断开连接设备：%@,%@", peripheral.name, error);
+    [MBProgressHUD showTips:[[WPLanguageUtil sharedManager]localizedStringForKey:@"bluetoothDisconnected"]];
+    _isConnectDeviceSuccess = NO;
+    [self disConnnect];
+    if ([self.delegate respondsToSelector:@selector(wpBluetoothUtilDelegateWithConnectDeviceSuccess:)]) {
+        [self.delegate wpBluetoothUtilDelegateWithConnectDeviceSuccess:NO];
+    }
+}
+
 #pragma mark - CBPeripheralDelegate
 #pragma 发现服务
 - (void)peripheral:(CBPeripheral *)peripheral didDiscoverServices:(NSError *)error
@@ -850,7 +862,7 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
 
 #pragma mark - 心跳包管理
 ///======================心跳设置开始========================
-/// 启动心跳定时器（15秒一次）
+/// 启动心跳定时器（5秒一次）
 - (void)startHeartbeatTimer
 {
     // 先销毁已有定时器，避免重复
@@ -863,14 +875,14 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
     }
     
     // 创建定时器（主队列，避免子线程操作蓝牙）
-    _heartbeatTimer = [NSTimer scheduledTimerWithTimeInterval:15.0
+    _heartbeatTimer = [NSTimer scheduledTimerWithTimeInterval:5.0
                                                       target:self
                                                     selector:@selector(sendHeartData)
                                                     userInfo:nil
                                                      repeats:YES];
     // 加入主运行循环，确保后台也能触发
     [[NSRunLoop mainRunLoop] addTimer:_heartbeatTimer forMode:NSRunLoopCommonModes];
-    WPLog(@"✅ 心跳定时器已启动（15秒/次）");
+    WPLog(@"✅ 心跳定时器已启动（5秒/次）");
 }
 
 /// 停止心跳定时器

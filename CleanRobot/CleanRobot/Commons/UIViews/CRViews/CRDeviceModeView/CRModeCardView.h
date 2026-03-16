@@ -30,7 +30,5 @@ typedef NS_ENUM(NSInteger, WPCleanModeType) {
 
 @interface CRModeCardView : UIView
 @property (nonatomic, weak) id<CRModeCardViewDelegate> delegate; // 代理对象
-@property (nonatomic, assign) WPCleanModeType currentMode;
-@property (nonatomic, copy) void (^modeChangedBlock)(WPCleanModeType mode);
-- (instancetype)initWithFrame:(CGRect)frame modeModels:(NSArray<NSDictionary *> *)modes;
+- (instancetype)initWithFrame:(CGRect)frame modeModels:(NSArray<NSDictionary *> *)modes selectIndex:(NSInteger)selectIndex;
 @end

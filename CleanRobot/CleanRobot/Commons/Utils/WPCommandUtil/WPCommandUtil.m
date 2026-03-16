@@ -8,7 +8,7 @@
 #import "WPCommandUtil.h"
 #import "WPBluetoothUtil.h"
 #import "WPMQTTClientUtil.h"
-
+#import "WPParseDataUtil.h"
 
 @implementation WPCommandUtil
 
@@ -26,7 +26,7 @@
 }
 
 ///蓝牙获取设备清洁偏好获取
-+ (void)getDeviceCleanPreWithResult:(WPSendCommandCallBack)result
++ (void)getDeviceCleanPreWithDeviceId:(NSString*)deviceId result:(WPSendCommandCallBack)result
 {
     if ([[WPBluetoothUtil sharedUtil] getBluetoothIsConnectSuccess]) {
         NSDictionary *payload = @{
@@ -38,6 +38,30 @@
                 result(res);
             }
         }];
+    }else if([[WPMQTTClientUtil sharedClient] getMQTTIsConnectSuccess]){
+        NSDictionary *payload = @{
+            @"method": @"action",
+            @"id": [NSDate current13BitTimeStamp],
+            @"params": @{
+                @"siid": @(2),
+                @"aiid": @(4),
+                @"in": @[
+                    @{
+                        @"get_clean_pre": @{}
+                    }
+                ]
+            }
+        };
+        NSString *topic = [NSString stringWithFormat:@"/ctrl/%@/",deviceId];
+        [[WPMQTTClientUtil sharedClient] publishMessagePayload:payload toTopic:topic qos:WPMQTTQoSLevelAtMostOnce result:^(NSDictionary *res) {
+            NSDictionary *response = res[@"result"];
+            NSArray *outres = response[@"out"];
+            if (result) {
+                result(outres.firstObject);
+            }
+        }];
+    }else{
+        WPLog(@"mqtt和蓝牙均为连接");
     }
 }
 

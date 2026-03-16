@@ -66,6 +66,29 @@ NS_ASSUME_NONNULL_BEGIN
 /// @param input 输入的数据，蓝牙模式是NSData  mqtt是10进制数组
 + (NSDictionary *)parseDeviceHeartDataWithInputData:(id)input;
 
+
+/// 将设备清洁偏好设置解析数据转成可识别的数据
+/// rawJson 解析到的偏好设置json数据
+/*
+{
+    0 = 2;
+    1 = 1;
+    2 = 2;
+    3 = 2;
+    4 = 1;
+    5 = 15;
+    6 =     (
+        2,
+        2
+    );
+    code = 0;
+    id = "-159336102";
+}
+ */
+
++ (NSDictionary *)parseCleanPreDataFromRawJson:(NSDictionary *)rawJson;
+
+
 @end
 
 NS_ASSUME_NONNULL_END
