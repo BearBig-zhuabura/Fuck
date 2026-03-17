@@ -144,12 +144,14 @@ static NSInteger pageIndex = 1;
 - (void)getData
 {
     pageIndex = 1;
+    [self.tableView.mj_header endRefreshing];
     [self.tableView reloadData];
 }
 
 - (void)getMoreItemData
 {
     pageIndex++;
+    [self.tableView.mj_footer endRefreshing];
     [self.tableView reloadData];
 }
 
