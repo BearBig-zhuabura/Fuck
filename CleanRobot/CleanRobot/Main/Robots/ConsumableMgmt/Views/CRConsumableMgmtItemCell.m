@@ -111,7 +111,8 @@ static NSString * const kCellID = @"CRConsumableMgmtItemCell";
         make.top.left.right.equalTo(self.bView);
     }];
     
-    UIButton *replacedBtn = [CRCommonViews createOpButtonWithTitle:@"Replaced" titleColor:Color_Theme_131F27 titleFont:PoppinsFontRegular(FontSize14) bgColor:Color_White radius:20.f borderWidth:1.f borderColor:Color_Theme_131F27];
+    UIButton *replacedBtn = [CRCommonViews createOpButtonWithTitle:[[WPLanguageUtil sharedManager] localizedStringForKey:@"replaced"] titleColor:Color_Theme_131F27 titleFont:PoppinsFontRegular(FontSize14) bgColor:Color_White radius:20.f borderWidth:1.f borderColor:Color_Theme_131F27];
+    [replacedBtn addTarget:self action:@selector(replaceClick) forControlEvents:UIControlEventTouchUpInside];
     [self.bView addSubview:replacedBtn];
     [replacedBtn mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.right.equalTo(self.bView).inset(20);
@@ -165,10 +166,18 @@ static NSString * const kCellID = @"CRConsumableMgmtItemCell";
 
 
 #pragma mark - Event Response
+
 - (void)expClick:(UIButton*)sender
 {
     if ([self.delegate respondsToSelector:@selector(crConsumableMgmtItemCellDelegateWithExpClick:)]) {
         [self.delegate crConsumableMgmtItemCellDelegateWithExpClick: self.indexPath];
+    }
+}
+
+- (void)replaceClick
+{
+    if ([self.delegate respondsToSelector:@selector(crConsumableMgmtItemCellDelegateWithReplaceClick:)]) {
+        [self.delegate crConsumableMgmtItemCellDelegateWithReplaceClick: self.indexPath];
     }
 }
 
@@ -190,8 +199,14 @@ static NSString * const kCellID = @"CRConsumableMgmtItemCell";
 {
     self.indexPath = indexPath;
     self.nameLabel.text = data[@"title"];
-    self.leftLabel.text = [NSString stringWithFormat:@"%@%%left", data[@"left"]];
+    self.leftLabel.text = [NSString stringWithFormat:@"%@%% left", data[@"left"]];
+    
     CGFloat left = [data[@"left"] floatValue];
+    if (left < 20) {
+        self.leftLabel.textColor = Color_Theme_FF4433;
+    }else{
+        self.leftLabel.textColor = Color_Theme_131F27;
+    }
     self.progressView.progress = left/100;
     self.expBtn.selected = [data[@"title"] isEqualToString:selectTitle];
     if (self.expBtn.selected) {

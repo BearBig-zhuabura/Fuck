@@ -16,6 +16,7 @@
 }
 @property (nonatomic, strong) UITableView* tableView;
 @property (nonatomic, strong) NSMutableArray* mData;
+@property (nonatomic, strong) NSArray *modes;
 
 @end
 
@@ -30,7 +31,16 @@
     _modeValue = 0;
     _cleanModeValue = 1;
     [self setSubView];
-    [self getData];
+    [self setModeWithData: @{
+        @"4": @(1),
+        @"1": @(1),
+        @"6": @[@(0),@(1)],
+        @"5": @(5),
+        @"0": @(1),
+        @"2": @(1),
+        @"3": @(1),
+    }];
+    [self getDeviceCleanPreData];
 }
 
 
@@ -114,110 +124,69 @@
 #pragma mark - Event Response
 - (void)saveClick
 {
-    
     [WPCommandUtil switchModeWithDeviceId:self.deviceId mode:_modeValue cleanMode:_cleanModeValue result:^(NSDictionary * _Nonnull result) {
         WPLog(@"收到了下发指令switch_mode的返回数据：%@",result);
     }];
-    
-//    ///发送蓝牙指令
-//    if ([[WPBluetoothUtil sharedUtil] getBluetoothIsConnectSuccess]) {
-//        NSDictionary *payload = @{
-//            @"switch_mode":@{
-//                @"mode":@(_modeValue),
-//                @"clean_pre": @(_cleanModeValue)
-//            },
-//            @"id": [NSDate current13BitTimeStamp]
-//        };
-//        
-//        [[WPBluetoothUtil sharedUtil] deviceSwitchModeWithData:payload res:^(NSDictionary * _Nonnull result) {
-//
-//        }];
-//    }else{
-//        ///发送MQTT指令
-//        if ([[WPMQTTClientUtil sharedClient] getMQTTIsConnectSuccess]) {
-//            NSDictionary *payload = @{
-//                @"method": @"action",
-//                @"id": [NSDate current13BitTimeStamp],
-//                @"params": @{
-//                    @"siid": @(2),
-//                    @"aiid": @(3),
-//                    @"in": @[
-//                        @{
-//                            @"switch_mode": @{
-//                                @"mode":@(_modeValue),
-//                                @"clean_pre": @(_cleanModeValue)
-//                            }
-//                        }
-//                    ]
-//                }
-//            };
-//            
-//            [[WPMQTTClientUtil sharedClient] publishMessagePayload:payload toTopic:[NSString stringWithFormat:@"/ctrl/%@/",self.deviceId] qos:WPMQTTQoSLevelAtMostOnce];
-//        }
-//    }
 }
 
 #pragma mark - Network Requests
-- (void)getData
+///获取设备清洁偏好
+- (void)getDeviceCleanPreData
 {
-    [self.mData addObjectsFromArray:@[
-        @{
-        @"title": @"Standard Mode",
-        @"value": @(0),
-        @"desc": @"Floor + Wall + Waterline \n multi-clean mode",
-        @"icon": @"standard_mode",
-        @"bTitle": @"Preference",
-        @"preferences": @[@{@"title":@"ECO",@"icon":@"",@"value": @(0)},@{@"title":@"NORMAL",@"icon":@"",@"value": @(1)},@{@"title":@"DEEP",@"icon":@"",@"value": @(2)}],
-        @"preSelectedIdx": @(1),
-        @"bDesc": @"Normal gear will take average cleaning time."
-    },@{
-        @"title": @"Floor Mode",
-        @"value": @(1),
-        @"desc": @"Floor single clean mode",
-        @"icon": @"floor_mode",
-        @"bTitle": @"Preference",
-        @"preferences": @[@{@"title":@"ECO",@"icon":@"",@"value": @(0)},@{@"title":@"NORMAL",@"icon":@"",@"value": @(1)},@{@"title":@"DEEP",@"icon":@"",@"value": @(2)}],
-        @"preSelectedIdx": @(1),
-        @"bDesc": @"Normal gear will take average cleaning time."
-    },@{
-        @"title": @"Wall Mode",
-        @"value": @(2),
-        @"desc": @"Wall single clean mode",
-        @"icon": @"wall_mode",
-        @"bTitle": @"Preference",
-        @"preferences": @[@{@"title":@"ECO",@"icon":@"",@"value": @(0)},@{@"title":@"NORMAL",@"icon":@"",@"value": @(1)},@{@"title":@"DEEP",@"icon":@"",@"value": @(2)}],
-        @"preSelectedIdx": @(1),
-        @"bDesc": @"Normal gear will take average cleaning time."
-    },@{
-        @"title": @"Waterline Mode",
-        @"value": @(3),
-        @"desc": @"Waterline single clean mode",
-        @"icon": @"waterline_mode",
-        @"bTitle": @"Preference",
-        @"preferences": @[@{@"title":@"ECO",@"icon":@"",@"value": @(0)},@{@"title":@"NORMAL",@"icon":@"",@"value": @(1)},@{@"title":@"DEEP",@"icon":@"",@"value": @(2)}],
-        @"preSelectedIdx": @(1),
-        @"bDesc": @"Normal gear will take average cleaning time."
-    },@{
-        @"title": @"TrueEdge Mode",
-        @"value": @(4),
-        @"desc": @"Edge single clean mode",
-        @"icon": @"trueEdge_mode",
-        @"bTitle": @"Preference",
-        @"preferences": @[@{@"title":@"ECO",@"icon":@"",@"value": @(0)},@{@"title":@"NORMAL",@"icon":@"",@"value": @(1)},@{@"title":@"DEEP",@"icon":@"",@"value": @(2)}],
-        @"preSelectedIdx": @(1),
-        @"bDesc": @"Normal gear will take average cleaning time."
-    },@{
-        @"title": @"Max+ Mode",
-        @"value": @(5),
-        @"desc": @"murky water clean mode",
-        @"icon": @"max+_mode",
-        @"bTitle": @"Round Time Set",
-        @"preferences": @[@{@"title":@"5min",@"icon":@"",@"value": @(5)},@{@"title":@"10min",@"icon":@"",@"value": @(10)},@{@"title":@"15min",@"icon":@"",@"value": @(15)}],
-        @"preSelectedIdx": @(1),
-        @"bDesc": @""
-    }
-    ]];
+    [WPCommandUtil getDeviceCleanPreWithDeviceId:self.deviceId result:^(NSDictionary *result) {
+        WPLog(@"收到了下发指令get_clean_pre的返回数据：%@",result);
+        [self setModeWithData: result];
+    }];
+}
 
+- (void)setModeWithData:(NSDictionary*)data
+{
+    NSMutableArray *tmodes = [NSMutableArray array];
+    for (NSDictionary *modeDict in self.modes) {
+        [tmodes addObject:[NSMutableDictionary dictionaryWithDictionary:modeDict]];
+    }
+    
+    // 上一次设置的mode 和 cleanMode [0, 1]
+    NSArray *lastPre = data[@"6"] ?: @[];
+    
+    // 默认选中
+    NSInteger selectIndex = 0;
+    if (lastPre.count > 1) {
+        NSInteger lastModeValue = [lastPre[0] integerValue];
+        for (NSInteger i = 0; i < tmodes.count; i++) {
+            NSDictionary *modeDict = tmodes[i];
+            NSInteger modeValue = [modeDict[@"value"] integerValue];
+            if (modeValue == lastModeValue) {
+                selectIndex = i;
+                break;
+            }
+        }
+    }
+    
+    // 遍历tmodes，根据mode的value匹配数据中的key，更新选中索引
+    for (NSMutableDictionary *modeDict in tmodes) {
+        // 获取当前mode的value值（作为匹配data的key）
+        NSInteger modeValue = [modeDict[@"value"] integerValue];
+        // 从data中获取对应key的数值（空值默认0）
+        NSString *key = [NSString stringWithFormat:@"%ld",modeValue];
+        NSInteger dataValue = [data[key] integerValue];
+        
+        // Max+模式 是分钟
+        if (modeValue == 5) {
+            NSInteger maxIndex = 0;
+            if (dataValue == 10) {
+                maxIndex = 1;
+            } else if (dataValue == 15) {
+                maxIndex = 2;
+            }
+            modeDict[@"preSelectedIdx"] = @(maxIndex);
+        } else if (modeValue >= 0 && modeValue <= 4) {
+            // 直接将数值作为选中索引（0=ECO,1=NORMAL,2=DEEP）
+            modeDict[@"preSelectedIdx"] = @(dataValue);
+        }
+    }
+    
+    [self.mData addObjectsFromArray: tmodes];
     [self.tableView reloadData];
 }
 
@@ -250,6 +219,70 @@
         _mData = [NSMutableArray array];
     }
     return _mData;
+}
+
+- (NSArray*)modes
+{
+    if (!_modes) {
+        _modes = @[
+            @{
+                @"title": @"Standard Mode",
+                @"value": @(0),
+                @"desc": @"Floor + Wall + Waterline \n multi-clean mode",
+                @"icon": @"standard_mode",
+                @"bTitle": @"Preference",
+                @"preferences": @[@{@"title":@"ECO",@"icon":@"",@"value": @(0)},@{@"title":@"NORMAL",@"icon":@"",@"value": @(1)},@{@"title":@"DEEP",@"icon":@"",@"value": @(2)}],
+                @"preSelectedIdx": @(1),
+                @"bDesc": @"Normal gear will take average cleaning time."
+            },@{
+                @"title": @"Floor Mode",
+                @"value": @(1),
+                @"desc": @"Floor single clean mode",
+                @"icon": @"floor_mode",
+                @"bTitle": @"Preference",
+                @"preferences": @[@{@"title":@"ECO",@"icon":@"",@"value": @(0)},@{@"title":@"NORMAL",@"icon":@"",@"value": @(1)},@{@"title":@"DEEP",@"icon":@"",@"value": @(2)}],
+                @"preSelectedIdx": @(1),
+                @"bDesc": @"Normal gear will take average cleaning time."
+            },@{
+                @"title": @"Wall Mode",
+                @"value": @(2),
+                @"desc": @"Wall single clean mode",
+                @"icon": @"wall_mode",
+                @"bTitle": @"Preference",
+                @"preferences": @[@{@"title":@"ECO",@"icon":@"",@"value": @(0)},@{@"title":@"NORMAL",@"icon":@"",@"value": @(1)},@{@"title":@"DEEP",@"icon":@"",@"value": @(2)}],
+                @"preSelectedIdx": @(1),
+                @"bDesc": @"Normal gear will take average cleaning time."
+            },@{
+                @"title": @"Waterline Mode",
+                @"value": @(3),
+                @"desc": @"Waterline single clean mode",
+                @"icon": @"waterline_mode",
+                @"bTitle": @"Preference",
+                @"preferences": @[@{@"title":@"ECO",@"icon":@"",@"value": @(0)},@{@"title":@"NORMAL",@"icon":@"",@"value": @(1)},@{@"title":@"DEEP",@"icon":@"",@"value": @(2)}],
+                @"preSelectedIdx": @(1),
+                @"bDesc": @"Normal gear will take average cleaning time."
+            },@{
+                @"title": @"TrueEdge Mode",
+                @"value": @(4),
+                @"desc": @"Edge single clean mode",
+                @"icon": @"trueEdge_mode",
+                @"bTitle": @"Preference",
+                @"preferences": @[@{@"title":@"ECO",@"icon":@"",@"value": @(0)},@{@"title":@"NORMAL",@"icon":@"",@"value": @(1)},@{@"title":@"DEEP",@"icon":@"",@"value": @(2)}],
+                @"preSelectedIdx": @(1),
+                @"bDesc": @"Normal gear will take average cleaning time."
+            },@{
+                @"title": @"Max+ Mode",
+                @"value": @(5),
+                @"desc": @"murky water clean mode",
+                @"icon": @"max+_mode",
+                @"bTitle": @"Round Time Set",
+                @"preferences": @[@{@"title":@"5min",@"icon":@"",@"value": @(5)},@{@"title":@"10min",@"icon":@"",@"value": @(10)},@{@"title":@"15min",@"icon":@"",@"value": @(15)}],
+                @"preSelectedIdx": @(1),
+                @"bDesc": @""
+            }
+        ];
+    }
+    return _modes;
 }
 
 @end

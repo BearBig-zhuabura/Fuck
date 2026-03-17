@@ -1,9 +1,9 @@
-///* 
+///*
 //  Localizable.strings
 //  CleanRobot
 //
 //  Created by weaponChen on 2026/1/12.
-//  
+//
 //*/
 //
 ////标题
@@ -92,6 +92,7 @@
 "copyAll" = "全部复制";
 "updateNow" = "立即更新";
 "updateLater" = "稍后更新";
+"replaced" = "重置";
 
 ///设置密码
 "setPassword" = "设置密码";
@@ -222,3 +223,6 @@
 
 "otaUpdateTips" = "OTA升级提示";
 "otaUpdateMessage" = "确定更新该版本：";
+
+"replacedTips" = "重置提示";
+"replacedMessage" = "确定重置当前耗材：";

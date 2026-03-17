@@ -8,5 +8,5 @@
 #import "WPBaseViewController.h"
 
 @interface CRConsumableMgmtVC : WPBaseViewController
-
+@property (nonatomic, copy)NSString *deviceId;
 @end

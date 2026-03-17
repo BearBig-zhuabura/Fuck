@@ -23,6 +23,13 @@ NS_ASSUME_NONNULL_BEGIN
 /// @param format 时间格式字符串（如 @"yyyy-MM-dd HH:mm:ss"、 @"yyyy年MM月dd日 HH时mm分ss秒"、@"yyyyMMddHHmmss"等）
 /// @return 格式化后的时间字符串，format为空时返回默认格式结果
 + (NSString *)currentTimesWithFormat:(NSString *)format;
+
+
+/// 自定义格式将时间戳转为字符串
+/// @param timeStamp 时间戳（10位/13位）
+/// @param format 自定义格式（如@"yyyy-MM-dd HH:mm"为24小时制）
+/// @return 格式化后的字符串，失败返回nil
++ (NSString *)timeStampToString:(NSTimeInterval)timeStamp format:(NSString *)format;
 @end
 
 NS_ASSUME_NONNULL_END

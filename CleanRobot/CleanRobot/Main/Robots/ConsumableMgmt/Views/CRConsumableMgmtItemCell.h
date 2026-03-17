@@ -11,6 +11,8 @@
 
 - (void)crConsumableMgmtItemCellDelegateWithExpClick:(NSIndexPath*)indexPath;
 
+- (void)crConsumableMgmtItemCellDelegateWithReplaceClick:(NSIndexPath*)indexPath;
+
 @end
 
 @interface CRConsumableMgmtItemCell : UITableViewCell

@@ -11,6 +11,7 @@
 @interface WPMQTTClientUtil ()
 {
     BOOL _isConnetMQTTSuccess;
+    NSString *_methods;
     WPSendMQTTCallBack _resultCallback;
 }
 @property (nonatomic, strong) CocoaMQTTManager *swiftManager;
@@ -36,6 +37,8 @@
         // 初始化Swift管理类
         self.swiftManager = [CocoaMQTTManager shared];
         _isConnetMQTTSuccess = NO;
+        _resultCallback = nil;
+        _methods = @"";
         NSString *userCode = WPGetUserDefaults(WP_UserCode);
         // 配置
         self.clientId = userCode;
@@ -56,8 +59,8 @@
                 [weakself getDeviceIdFromTopic:topic data:baseInfo];
             }else if([topic containsString:@"/result/"]){
                 NSDictionary *respond =  [WPParseDataUtil convertJsonStringToDictionary: message];
-                WPLog(@"收到发送指令设备MQTT回复---->%@",respond);
                 WPStrongSelf(self);
+                WPLog(@"收到发送指令为：（%@）的设备MQTT回复---->%@", strongself->_methods, respond);
                 if (strongself->_resultCallback) {
                     strongself->_resultCallback(respond);
                 }
@@ -164,9 +167,10 @@
     [self.swiftManager unsubscribeTopic:topic];
 }
 
-- (void)publishMessagePayload:(NSDictionary *)payload toTopic:(NSString *)topic qos:(WPMQTTQoSLevel)qos result:(WPSendMQTTCallBack)result
+- (void)publishMessagePayload:(NSDictionary *)payload toTopic:(NSString *)topic qos:(WPMQTTQoSLevel)qos methods:(NSString *)methods result:(WPSendMQTTCallBack)result
 {
     _resultCallback = result;
+    _methods = methods;
     NSError *error = nil;
         NSData *jsonData = [NSJSONSerialization dataWithJSONObject:payload
                                                            options:0
@@ -194,7 +198,7 @@
         }
     };
     
-    [self publishMessagePayload:payload toTopic:topic qos:WPMQTTQoSLevelAtMostOnce result:^(NSDictionary * _Nonnull result) {
+    [self publishMessagePayload:payload toTopic:topic qos:WPMQTTQoSLevelAtMostOnce methods:@"rtc_time" result:^(NSDictionary * _Nonnull result) {
         
     }];
 }

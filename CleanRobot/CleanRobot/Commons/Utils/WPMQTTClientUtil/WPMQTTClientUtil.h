@@ -66,7 +66,7 @@ typedef void(^WPSendMQTTCallBack)(NSDictionary *result);
 /// payload 待发送的数据对象
 /// topic 发送的主题
 /// qos
-- (void)publishMessagePayload:(NSDictionary *)payload toTopic:(NSString *)topic qos:(WPMQTTQoSLevel)qos result:(WPSendMQTTCallBack)result;
+- (void)publishMessagePayload:(NSDictionary *)payload toTopic:(NSString *)topic qos:(WPMQTTQoSLevel)qos methods:(NSString*)methods result:(WPSendMQTTCallBack)result;
 
 
 /// RTC校时

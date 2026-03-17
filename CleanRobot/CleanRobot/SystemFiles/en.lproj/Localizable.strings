@@ -1,4 +1,4 @@
-/* 
+/*
   Localizable.strings
   CleanRobot
 
@@ -91,7 +91,7 @@
 "copyAll" = "Copy All";
 "updateNow" = "Update now";
 "updateLater" = "Update later";
-
+"replaced" = "Replaced";
 
 //设置密码
 "setPassword" = "Set Password";
@@ -231,3 +231,5 @@
 "otaUpdateTips" = "OTA Update Tips";
 "otaUpdateMessage" = "Confirm the update of this version:";
 
+"replacedTips" = "Replaced Tips";
+"replacedMessage" = "Confirm the replaced current consumables：";

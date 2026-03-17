@@ -17,7 +17,7 @@
 @property(nonatomic, strong)NSMutableArray* mData;
 
 @end
-
+static NSInteger pageIndex = 1;
 @implementation CRTaskRecordVC
 
 #pragma mark - Life Cycle
@@ -143,6 +143,13 @@
 #pragma mark - Network Requests
 - (void)getData
 {
+    pageIndex = 1;
+    [self.tableView reloadData];
+}
+
+- (void)getMoreItemData
+{
+    pageIndex++;
     [self.tableView reloadData];
 }
 
@@ -150,7 +157,12 @@
 
 
 #pragma mark - Private Methods
-
+// 上拉加载更多在里面做延迟处理，解决渲染慢时 一次加载过多的问题
+- (void)loadMoreData
+{
+    [[self class] cancelPreviousPerformRequestsWithTarget:self selector:@selector(getMoreItemData) object:nil];
+    [self performSelector:@selector(getMoreItemData) withObject:nil afterDelay:1.f];
+}
 
 #pragma mark - Setters
 
@@ -174,6 +186,14 @@
         _tableView.dataSource = self;
         _tableView.showsVerticalScrollIndicator = NO;
         _tableView.sectionHeaderTopPadding = 0;
+        WPWeakSelf(self);
+        _tableView.mj_header = [MJRefreshGifHeader headerWithRefreshingBlock:^{
+            [weakself getData];
+        }];
+        
+        _tableView.mj_footer = [MJRefreshFooter footerWithRefreshingBlock:^{
+            [weakself loadMoreData];
+        }];
     }
     return _tableView;
 }
