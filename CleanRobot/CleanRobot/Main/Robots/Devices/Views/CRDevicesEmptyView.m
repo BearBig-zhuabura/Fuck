@@ -89,7 +89,7 @@
 {
     if (!_addBtn) {
         _addBtn = [CRCommonViews createOpButtonWithTitle:@"Add Product" titleColor:Color_Theme_131F27 titleFont:PoppinsFontMedium(FontSize20) bgColor:Color_White radius:36.f borderWidth:0 borderColor:Color_Clear];
-        [_addBtn setImage:Image(@"add") forState:UIControlStateNormal];
+        [_addBtn setImage:Image(@"plus") forState:UIControlStateNormal];
         [_addBtn addTarget:self action:@selector(addClick) forControlEvents:UIControlEventTouchUpInside];
     }
     return _addBtn;

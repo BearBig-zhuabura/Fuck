@@ -61,7 +61,7 @@
     UIView *tlView = [CRCommonViews createCircleViewWithBgColor:Color_White radius:30.f];
     UIButton *alarmBtn = [CRCommonViews createCircleBtnWithIcon:@"alarm_normal" bgColor:Color_White radius:30.f];
     [alarmBtn addTarget:self action:@selector(alarmClick) forControlEvents:UIControlEventTouchUpInside];
-    UIButton *addBtn = [CRCommonViews createCircleBtnWithIcon:@"add" bgColor:Color_White radius:30.f];
+    UIButton *addBtn = [CRCommonViews createCircleBtnWithIcon:@"plus" bgColor:Color_White radius:30.f];
     [addBtn addTarget:self action:@selector(addClick) forControlEvents:UIControlEventTouchUpInside];
     [topView addSubview:tlView];
     [topView addSubview:alarmBtn];

@@ -173,14 +173,7 @@
 //    }];
 //    [self drawView];
     
-     //滚动mode视图
-//    [self.view addSubview:self.modeCardView];
-//    [self.modeCardView mas_makeConstraints:^(MASConstraintMaker *make) {
-//        make.leading.trailing.equalTo(self.view);
-//        make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
-//        make.height.offset(Fit_Screen_W(180));
-//    }];
-    
+    //滚动切换mode视图
     [self setModeViewWithData: @{
             @"4": @(1),
             @"1": @(1),
