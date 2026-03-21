@@ -30,9 +30,9 @@
     [super viewDidLoad];
     self.navigationItem.title = [[WPLanguageUtil sharedManager] localizedStringForKey:@"unitSetting"];
     self.cellViewDict = [NSMutableDictionary dictionary];
-    _timeFormat = @"24-hour format";
+    _timeFormat = [[WPLanguageUtil sharedManager]localizedStringForKey:@"24hour"];
     _temperatureUnit = @"℃";
-    _measurementSystem = @"US";
+    _measurementSystem = [[WPLanguageUtil sharedManager]localizedStringForKey:@"us"];
     [self setSubView];
 }
 
@@ -74,7 +74,7 @@
             NSInteger tag = [sitem[@"tag"] integerValue];
             CRNoIconItemCellView *sView = [[CRNoIconItemCellView alloc] initWithFrame:CGRectMake(0, 64*j, view.width, 64) isShowLine:[isShowLine isEqual:@1]];
             sView.tag = tag;
-            [sView configViewWithTitle:sitem[@"title"] subTitle:sitem[@"subTitle"]];
+            [sView configViewWithTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:sitem[@"title"]] subTitle:sitem[@"subTitle"]];
             [view addSubview:sView];
             sView.userInteractionEnabled = YES;
             [sView addGestureRecognizer: [[UITapGestureRecognizer alloc]initWithTarget: self action:@selector(itemTap:)]];
@@ -97,17 +97,17 @@
     NSString *value = @"";
     NSArray * data = nil;
     if(sender.view.tag == 1000) {
-        title = @"Time Format";
+        title = [[WPLanguageUtil sharedManager]localizedStringForKey:@"timeFormat"];
         value = _timeFormat;
-        data = @[@{@"title":@"12-hour format", @"value":@"12-hour format"},@{@"title":@"24-hour format", @"value":@"24-hour format"}];
+        data = @[@{@"title":[[WPLanguageUtil sharedManager]localizedStringForKey:@"12hour"], @"value":[[WPLanguageUtil sharedManager]localizedStringForKey:@"12hour"]},@{@"title":[[WPLanguageUtil sharedManager]localizedStringForKey:@"24hour"], @"value":[[WPLanguageUtil sharedManager]localizedStringForKey:@"24hour"]}];
     }else if(sender.view.tag == 1001) {
-        title = @"Switch units";
+        title = [[WPLanguageUtil sharedManager]localizedStringForKey:@"temperatureUnit"];
         value = _temperatureUnit;
         data = @[@{@"title":@"℃", @"value":@"℃"},@{@"title":@"°F", @"value":@"°F"}];
     }else if(sender.view.tag == 1002) {
-        title = @"Measurement System";
+        title = [[WPLanguageUtil sharedManager]localizedStringForKey:@"measurementSystem"];
         value = _measurementSystem;
-        data = @[@{@"title":@"US", @"value":@"US"},@{@"title":@"Metric Units", @"value":@"Metric Units"},@{@"title":@"Imperial Units", @"value":@"Imperial Units"}];
+        data = @[@{@"title":[[WPLanguageUtil sharedManager]localizedStringForKey:@"us"], @"value":[[WPLanguageUtil sharedManager]localizedStringForKey:@"us"]},@{@"title":[[WPLanguageUtil sharedManager]localizedStringForKey:@"metricUnits"], @"value":[[WPLanguageUtil sharedManager]localizedStringForKey:@"metricUnits"]},@{@"title":[[WPLanguageUtil sharedManager]localizedStringForKey:@"imperialUnits"], @"value":[[WPLanguageUtil sharedManager]localizedStringForKey:@"imperialUnits"]}];
     }
     
     [self showBottomModalWithTag:sender.view.tag title:title data:data value:value];
@@ -141,15 +141,12 @@
 /// 刷新指定tag的cell视图
 - (void)refreshCellViewWithTag:(NSInteger)targetTag title:(NSString*)title subTitle:(NSString*)subTitle
 {
-    
     CRNoIconItemCellView *cellView = self.cellViewDict[@(targetTag)];
     if (!cellView) {
         [self rebuildItemViews];
         return;
     }
-    
     [cellView configViewWithTitle:title subTitle:subTitle];
-    
 }
 
 #pragma mark - Setters
@@ -163,22 +160,22 @@
             @"items": @[
                 @{
                     @"icon": @"",
-                    @"title": @"Time Format",
-                    @"subTitle": @"24-hour format",
+                    @"title": @"timeFormat",
+                    @"subTitle": [[WPLanguageUtil sharedManager]localizedStringForKey:@"24hour"],
                     @"isShowLine": @1,
                     @"tag": @1000
                 },
                 @{
                     @"icon": @"",
-                    @"title": @"Temperature Unit",
+                    @"title": @"temperatureUnit",
                     @"subTitle": @"°C",
                     @"isShowLine": @1,
                     @"tag": @1001
                 },
                 @{
                     @"icon": @"",
-                    @"title": @"Measurement System",
-                    @"subTitle": @"US",
+                    @"title": @"measurementSystem",
+                    @"subTitle": [[WPLanguageUtil sharedManager]localizedStringForKey:@"us"],
                     @"isShowLine": @0,
                     @"tag": @1002
                 },

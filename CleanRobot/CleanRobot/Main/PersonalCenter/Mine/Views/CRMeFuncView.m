@@ -36,19 +36,19 @@
         funcView.frame = CGRectMake(8*i + w*i, 0, w, h);
         [self addSubview:funcView];
         UIImageView *iconImgv = [[UIImageView alloc] initWithImage:Image(func[@"icon"])];
-        UILabel *titleLabel = [CRCommonViews createTitleLabelWithText:func[@"title"] textColor:Color_White textFont:PoppinsFontMedium(FontSize12)];
+        UILabel *titleLabel = [CRCommonViews createTitleLabelWithText: [[WPLanguageUtil sharedManager] localizedStringForKey:func[@"title"]] textColor:Color_White textFont:PoppinsFontMedium(FontSize12)];
         titleLabel.textAlignment = NSTextAlignmentCenter;
         [funcView addSubview:iconImgv];
         [funcView addSubview:titleLabel];
         
         [iconImgv mas_makeConstraints:^(MASConstraintMaker *make) {
             make.width.height.offset(24);
-            make.top.equalTo(funcView).offset(16);
+            make.top.equalTo(funcView).offset(20);
             make.centerX.equalTo(funcView);
         }];
         [titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
             make.left.right.equalTo(funcView).inset(10);
-            make.top.equalTo(iconImgv.mas_bottom).offset(4);
+            make.top.equalTo(iconImgv.mas_bottom).offset(6);
         }];
         
         funcView.userInteractionEnabled = YES;
@@ -91,13 +91,13 @@
 {
     if (!_dataArr) {
         _dataArr = [[NSArray alloc] initWithObjects:@{
-            @"title": @"Message\nCenter",
+            @"title": @"messageCenter",
             @"icon": @"message",
         },@{
-            @"title": @"Support\nAssistance",
+            @"title": @"supportAssistance",
             @"icon": @"support",
         },@{
-            @"title": @"Account\nManagement",
+            @"title": @"accountManagement",
             @"icon": @"me_info",
         }, nil];
     }

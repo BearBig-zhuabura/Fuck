@@ -95,19 +95,29 @@
 - (void)configViewWithModel:(CRDeviceModel*)model
 {
     if (model.status > 0) {
-        self.statesLabel.text = @"· Stand by";
+        self.statesLabel.text = [NSString stringWithFormat:@"· %@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"standBy"]];
         self.statesLabel.textColor = Color_Theme_131F27;
         self.powerLabel.text = [NSString stringWithFormat:@"%ld",model.battery];
         self.powerLabel.textColor = Color_Theme_131F27;
+        
+        if (model.status == 2) {
+            self.statesLabel.text = [NSString stringWithFormat:@"· %@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"underwaterOperation"]];
+        }
+        
+        if (model.status == 3) {
+            self.statesLabel.text = [NSString stringWithFormat:@"· %@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"underwaterCommunication"]];
+        }
+        
+        
         if (model.battery <= 20) {
-            self.statesLabel.text = @"· Low power";
+            self.statesLabel.text = [NSString stringWithFormat:@"· %@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"lowPower"]];
             self.statesLabel.textColor = Color_Theme_FF4433;
             self.powerLabel.textColor = Color_Theme_FF4433;
             self.powerPercentLabel.textColor = Color_Theme_FF4433;
         }
         
         if (model.status == 5) {
-            self.statesLabel.text = @"· Charging";
+            self.statesLabel.text = [NSString stringWithFormat:@"· %@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"charging"]];
             self.statesLabel.textColor = Color_Theme_34C759;
             if (!_isChargeing) {
                 [self startHeartbeatAnimation];
@@ -116,8 +126,12 @@
             [self stopHeartbeatAnimation];
         }
         
+        if (model.status == 6) {
+            self.statesLabel.text = [NSString stringWithFormat:@"· %@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"upgrading"]];
+        }
+        
     }else{
-        self.statesLabel.text = @"· Offline";
+        self.statesLabel.text = [NSString stringWithFormat:@"· %@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"offline"]];
         self.statesLabel.textColor = Color_Theme_131F27_40;
     }
 }
@@ -129,17 +143,24 @@
     NSNumber *button_signal_value = buttonSignal[@"value"];
     ///设备正常在线
     if ([button_signal_value integerValue] == 0) {
-        self.statesLabel.text = @"· Stand by";
+        self.statesLabel.text = [NSString stringWithFormat:@"· %@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"standBy"]];
         self.statesLabel.textColor = Color_Theme_131F27;
         
         NSDictionary *batteryInfo = data[@"battery_info"];
         NSNumber *battery_value_percent = batteryInfo[@"battery_value_percent"];
         self.powerLabel.text = [NSString stringWithFormat:@"%@",battery_value_percent];
         
+//        if ([button_signal_value integerValue] == 2) {
+//            self.statesLabel.text = [NSString stringWithFormat:@"· %@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"underwaterOperation"]];
+//        }
+//        
+//        if ([button_signal_value integerValue] == 3) {
+//            self.statesLabel.text = [NSString stringWithFormat:@"· %@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"underwaterCommunication"]];
+//        }
         
         if ([battery_value_percent integerValue] <= 20) {
             self.powerImgv.image = Image(@"low_power");
-            self.statesLabel.text = @"· Low power";
+            self.statesLabel.text = [NSString stringWithFormat:@"· %@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"lowPower"]];
             self.statesLabel.textColor = Color_Theme_FF4433;
             self.powerLabel.textColor = Color_Theme_FF4433;
             self.powerPercentLabel.textColor = Color_Theme_FF4433;
@@ -154,7 +175,7 @@
         NSNumber *charging_state = chargingStateInfo[@"value"];
         
         if ([charging_state integerValue] == 1) {
-            self.statesLabel.text = @"· Charging";
+            self.statesLabel.text = [NSString stringWithFormat:@"· %@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"charging"]];
             self.statesLabel.textColor = Color_Theme_34C759;
             if (!_isChargeing) {
                 [self startHeartbeatAnimation];
@@ -163,7 +184,7 @@
             [self stopHeartbeatAnimation];
         }
     }else{
-        self.statesLabel.text = @"· Offline";
+        self.statesLabel.text = [NSString stringWithFormat:@"· %@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"offline"]];
         self.statesLabel.textColor = Color_Theme_131F27_40;
         self.powerImgv.image = Image(@"power");
         self.powerLabel.textColor = Color_Theme_131F27;
@@ -218,7 +239,7 @@
 - (UILabel*)statesLabel
 {
     if (!_statesLabel) {
-        _statesLabel = [CRCommonViews createTitleLabelWithText:@"· Offline" textColor:Color_Theme_131F27_40 textFont:PoppinsFontMedium(FontSize14)];
+        _statesLabel = [CRCommonViews createTitleLabelWithText:[NSString stringWithFormat:@"· %@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"offline"]] textColor:Color_Theme_131F27_40 textFont:PoppinsFontMedium(FontSize14)];
     }
     return _statesLabel;
 }

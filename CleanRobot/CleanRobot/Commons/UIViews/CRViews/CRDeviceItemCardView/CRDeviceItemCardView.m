@@ -135,21 +135,37 @@
     self.nameLabel.text = model.deviceName;
     
     if (model.status > 0) {
-        self.statesLabel.text = @"· Stand by";
+        self.statesLabel.text = [NSString stringWithFormat:@"· %@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"standBy"]];
         self.statesLabel.textColor = Color_Theme_131F27;
         
+        
+        if (model.status == 2) {
+            self.statesLabel.text = [NSString stringWithFormat:@"· %@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"underwaterOperation"]];
+            self.statesLabel.textColor = Color_Theme_131F27;
+        }
+        
+        if (model.status == 3) {
+            self.statesLabel.text = [NSString stringWithFormat:@"· %@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"underwaterCommunication"]];
+            self.statesLabel.textColor = Color_Theme_131F27;
+        }
+        
         if (model.battery <= 20) {
-            self.statesLabel.text = @"· Low power";
+            self.statesLabel.text = [NSString stringWithFormat:@"· %@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"lowPower"]];
             self.statesLabel.textColor = Color_Theme_FF4433;
         }
         
         if (model.status == 5) {
-            self.statesLabel.text = @"· Charging";
+            self.statesLabel.text = [NSString stringWithFormat:@"· %@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"charging"]];
             self.statesLabel.textColor = Color_Theme_34C759;
         }
         
+        if (model.status == 6) {
+            self.statesLabel.text = [NSString stringWithFormat:@"· %@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"upgrading"]];
+            self.statesLabel.textColor = Color_Theme_131F27;
+        }
+        
     }else{
-        self.statesLabel.text = @"· Offline";
+        self.statesLabel.text = [NSString stringWithFormat:@"· %@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"offline"]];
         self.statesLabel.textColor = Color_Theme_131F27_40;
     }
 }

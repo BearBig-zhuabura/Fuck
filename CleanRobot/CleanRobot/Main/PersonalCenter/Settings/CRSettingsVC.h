@@ -6,7 +6,11 @@
 //
 
 #import "WPBaseViewController.h"
+@protocol CRSettingsVCDelegate <NSObject>
 
+- (void)crSettingsVCDelegateWithChangeLanguage;
+
+@end
 @interface CRSettingsVC : WPBaseViewController
-
+@property (nonatomic,weak)id<CRSettingsVCDelegate> delegate;
 @end

@@ -133,14 +133,14 @@ static NSString * const kCellID = @"CRConsumableMgmtItemCell";
         view.frame = CGRectMake(20, i*69 + 1, Screen_W-40, 69);
         [self.bView addSubview:view];
         
-        UILabel *titleLabel = [CRCommonViews createTitleLabelWithText:item[@"title"] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize16)];
+        UILabel *titleLabel = [CRCommonViews createTitleLabelWithText:[[WPLanguageUtil sharedManager]localizedStringForKey:item[@"title"]] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize16)];
         [view addSubview:titleLabel];
         [titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
             make.left.right.equalTo(view).inset(16);
             make.top.equalTo(view).offset(8);
         }];
-        
-        UILabel *descLabel = [CRCommonViews createTitleLabelWithText:item[@"val"] textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize14)];
+        NSNumber *tag = item[@"tag"];
+        UILabel *descLabel = [CRCommonViews createTitleLabelWithText: [tag isEqual:@(0)]?[[WPLanguageUtil sharedManager]localizedStringForKey:item[@"val"]]: item[@"val"] textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize14)];
         [view addSubview:descLabel];
         [descLabel mas_makeConstraints:^(MASConstraintMaker *make) {
             make.left.right.equalTo(titleLabel);
@@ -195,12 +195,12 @@ static NSString * const kCellID = @"CRConsumableMgmtItemCell";
     return 360;
 }
 
-- (void)configCellWithIndexPath:(NSIndexPath*)indexPath data:(NSDictionary*)data selectTitle:(NSString *)selectTitle
+- (void)configCellWithIndexPath:(NSIndexPath*)indexPath data:(NSDictionary*)data selectValue:(NSInteger)selectValue
 {
     self.indexPath = indexPath;
     self.itemImgv.image = Image(data[@"icon"]?:@"robot1");
-    self.nameLabel.text = data[@"title"];
-    self.leftLabel.text = [NSString stringWithFormat:@"left:%@H", data[@"left"]];
+    self.nameLabel.text = [[WPLanguageUtil sharedManager]localizedStringForKey:data[@"title"]];
+    self.leftLabel.text = [NSString stringWithFormat:@"%@%@H", [[WPLanguageUtil sharedManager]localizedStringForKey:@"left"], data[@"left"]];
     
     CGFloat left = [data[@"left"] floatValue];
     if (left < 20) {
@@ -209,7 +209,8 @@ static NSString * const kCellID = @"CRConsumableMgmtItemCell";
         self.leftLabel.textColor = Color_Theme_131F27;
     }
 //    self.progressView.progress = left/100;
-    self.expBtn.selected = [data[@"title"] isEqualToString:selectTitle];
+    NSNumber *value = data[@"value"];
+    self.expBtn.selected = (value.integerValue == selectValue);
     if (self.expBtn.selected) {
         self.bView.hidden = NO;
         [self setItemsViewWithItems:data[@"items"]];
@@ -234,7 +235,7 @@ static NSString * const kCellID = @"CRConsumableMgmtItemCell";
 - (UILabel*)nameLabel
 {
     if (!_nameLabel) {
-        _nameLabel = [CRCommonViews createTitleLabelWithText:@"" textColor:Color_Theme_131F27 textFont:PoppinsFontMedium(FontSize16)];
+        _nameLabel = [CRCommonViews createTitleLabelWithText:@"-" textColor:Color_Theme_131F27 textFont:PoppinsFontMedium(FontSize16)];
         _nameLabel.numberOfLines = 0;
     }
     return _nameLabel;
@@ -243,7 +244,7 @@ static NSString * const kCellID = @"CRConsumableMgmtItemCell";
 - (UILabel*)leftLabel
 {
     if (!_leftLabel) {
-        _leftLabel = [CRCommonViews createDescLabelWithText:@"" textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize14)];
+        _leftLabel = [CRCommonViews createDescLabelWithText:@"-" textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize14)];
     }
     return _leftLabel;
 }

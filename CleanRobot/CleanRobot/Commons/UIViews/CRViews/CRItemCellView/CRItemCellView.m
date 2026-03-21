@@ -83,7 +83,7 @@
 #pragma mark - Public Methods
 - (void)configViewWithTitle:(NSString*)title icon:(NSString*)icon isGraying:(BOOL)isGraying
 {
-    self.titleLabel.text = title;
+    self.titleLabel.text = [[WPLanguageUtil sharedManager] localizedStringForKey:title];
     self.iconImgv.image = Image(icon);
     [self setViewEnabled:!isGraying];
 }

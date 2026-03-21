@@ -22,5 +22,5 @@
 + (instancetype)cellWithTableView:(UITableView *)tableView;
 + (CGFloat)cellHeight;
 + (CGFloat)selectedCellHeight;
-- (void)configCellWithIndexPath:(NSIndexPath*)indexPath data:(NSDictionary*)data selectTitle:(NSString*)selectTitle;
+- (void)configCellWithIndexPath:(NSIndexPath*)indexPath data:(NSDictionary*)data selectValue:(NSInteger)selectValue;
 @end

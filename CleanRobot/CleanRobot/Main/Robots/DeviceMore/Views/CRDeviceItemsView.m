@@ -105,21 +105,21 @@
             @"items": @[
                 @{
                     @"icon": @"retrieval_set",
-                    @"title": @"Retrieval Set",
+                    @"title": @"retrievalSet",
                     @"subTitle": @"",
                     @"isShowLine": @1,
                     @"tag": @1000
                 },
                 @{
                     @"icon": @"area",
-                    @"title": @"Pool Set",
+                    @"title": @"poolSet",
                     @"subTitle": @"",
                     @"isShowLine": @1,
                     @"tag": @1001
                 },
                 @{
                     @"icon": @"mode_info",
-                    @"title": @"Mode Info",
+                    @"title": @"modeInfo",
                     @"subTitle": @"",
                     @"isShowLine": @0,
                     @"tag": @1002
@@ -129,28 +129,28 @@
             @"items": @[
                 @{
                     @"icon": @"device_information",
-                    @"title": @"Device Information",
+                    @"title": @"deviceInformation",
                     @"subTitle": @"",
                     @"isShowLine": @1,
                     @"tag": @1003
                 },
                 @{
                     @"icon": @"sub_devices",
-                    @"title": @"Devices",
+                    @"title": @"accessories",
                     @"subTitle": @"",
                     @"isShowLine": @1,
                     @"tag": @1004
                 },
                 @{
                     @"icon": @"consumable_mgmt",
-                    @"title": @"Consumable Mgmt",
+                    @"title": @"consumableMgmt",
                     @"subTitle": @"",
                     @"isShowLine": @0,
                     @"tag": @1009
                 },
                 @{
                     @"icon": @"wifi",
-                    @"title": @"Network Configuration",
+                    @"title": @"networkConfiguration",
                     @"subTitle": @"",
                     @"isShowLine": @0,
                     @"tag": @1005
@@ -160,21 +160,21 @@
             @"items": @[
                 @{
                     @"icon": @"instructions_foruse",
-                    @"title": @"Instructions for Use",
+                    @"title": @"instructionsForUse",
                     @"subTitle": @"",
                     @"isShowLine": @1,
                     @"tag": @1006
                 },
                 @{
                     @"icon": @"firmware_update",
-                    @"title": @"Firmware Update",
+                    @"title": @"firmwareUpdate",
                     @"subTitle": @"",
                     @"isShowLine": @1,
                     @"tag": @1007
                 },
                 @{
                     @"icon": @"factory_reset",
-                    @"title": @"Factory Reset",
+                    @"title": @"factoryReset",
                     @"subTitle": @"",
                     @"isShowLine": @0,
                     @"tag": @1008

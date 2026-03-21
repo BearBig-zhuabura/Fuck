@@ -107,11 +107,23 @@
 "codeWillBeSentTo" = "验证码将发送至";
 "codeExpires" = "验证码将在15分钟后过期。";
 
+
+//我的
+"messageCenter" = "消息中心";
+"supportAssistance" = "支持帮助";
+"accountManagement" = "账户管理";
+"settings" = "设置";
 //关于
 "version" = "版本号：";
 "rate" = "请评分";
+"encourageUs" = "鼓励我们";
+"checkforUpdate" = "检查更新";
+"currentVersion" = "当前版本";
 
 //账号设置
+"country/Region" = "国家/地区";
+"email" = "邮箱";
+"password" = "密码";
 "accountCancellation" = "账号注销";
 "accountCancellationTip" = "尊敬的用户，如果您确认此请求，您的帐户将在7天后被停用，您的个人日期也将被删除。要撤销取消，只需在截止日期前重新登录应用程序即可取消流程。您确定要继续吗？";
 "sureLogOut" = "确认登出吗？";
@@ -132,16 +144,66 @@
 //设置页面
 "clearCache" = "清除缓存";
 "clearCacheTip" = "清除所有缓存吗？";
+"language" = "语言";
+
+//单位设置
+"timeFormat" = "时间单位";
+"temperatureUnit" = "温度单位";
+"measurementSystem" = "测量系统";
+"12hour" = "12小时制";
+"24hour" = "24小时制";
+"us" = "美制单位";
+"metricUnits" = "公制单位";
+"imperialUnits" = "英制单位";
+
+//隐私与安全
+"userAgreement" = "用户协议";
+"privacyNotice" = "隐私声明";
+"userExperienceProgram" = "用户体验计划";
+"systemPermissions" = "系统权限";
+"bluetooth" = "蓝牙";
+"accessPhotos" = "相册";
+"accessCamera" = "相机";
+"retrievingDeviceLogs" = "检索设备日志";
+"legalInformation" = "法律信息";
+"servicePermissions" = "服务权限";
 
 //支持
 "authentication" = "认证";
 "warranty" = "保修";
 "enterProductSN" = "输入产品序列号";
 "enterOrderNumber" = "输入订单号";
+"verification" = "验证";
+"afterSales" = "售后";
+"liveChat" = "在线客服";
+"contactNumber" = "联系电话";
+"emailAddress" = "邮箱地址";
+"enterSerialNumber" = "输入序列号以验证官方来源。";
+"enterOrderInfo" = "输入订单信息和序列号以检查保修。";
+
+//更多页面
+"poolSet" = "泳池设置";
+"deviceInformation" = "设备信息";
+"accessories" = "配件";
+"instructionsForUse" = "使用说明";
+"factoryReset" = "恢复出厂设置";
+"totalTime" = "总时间";
+"totalArea" = "总面积";
 
 //配件
 "connectedAccessories" = "已连接配件";
 "availableAccessories" = "可用配件";
+
+//耗材
+"rollerBrush" = "滚刷";
+"replaceableUltraFineFilter" = "超细滤网";
+"caterpillarTread" = "履带";
+"left" = "剩余耐久：";
+"consumableName" = "耗材名称";
+"lastReplacementTime" = "上次更换时间";
+"componentReplacement" = "组件更换";
+"remaining" = "剩余：";
+"hours" = "小时";
 
 //任务记录
 "taskUnfinished" = "未完成任务";
@@ -197,6 +259,16 @@
 "newVersionFound" = "发现新版本";
 "updateContent" = "更新内容：";
 "productName" = "产品名称";
+
+
+//产品状态
+"standBy" = "待机";
+"lowPower" = "低电量";
+"charging" = "充电中";
+"offline" = "离线";
+"upgrading" = "升级中";
+"underwaterCommunication" = "水下通讯";
+"underwaterOperation" = "水下运行";
 
 //接口请求
 "requestFailed" = "请求失败";

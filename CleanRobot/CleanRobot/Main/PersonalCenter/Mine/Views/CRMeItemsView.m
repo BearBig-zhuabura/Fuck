@@ -44,7 +44,7 @@
             NSNumber *isShowLine = sitem[@"isShowLine"];
             CRItemCellView *sView = [[CRItemCellView alloc] initWithFrame:CGRectMake(0, 64*j, view.width, 64) isShowLine:[isShowLine isEqual:@1]];
             sView.tag = [sitem[@"tag"] integerValue];
-            [sView configViewWithTitle:sitem[@"title"] icon:sitem[@"icon"] isGraying:NO];
+            [sView configViewWithTitle:[[WPLanguageUtil sharedManager] localizedStringForKey:sitem[@"title"]] icon:sitem[@"icon"] isGraying:NO];
             [view addSubview:sView];
             sView.userInteractionEnabled = YES;
             [sView addGestureRecognizer: [[UITapGestureRecognizer alloc]initWithTarget: self action:@selector(itemTap:)]];
@@ -90,14 +90,14 @@
         _mData = [[NSArray alloc] initWithObjects:@{
             @"items": @[
                 @{
-                    @"title": @"Settings",
+                    @"title": @"settings",
                     @"icon": @"setting",
                     @"subTitle": @"",
                     @"isShowLine": @1,
                     @"tag":@1000
                 },
                 @{
-                    @"title": @"Privacy&Security",
+                    @"title": @"privacySecurity",
                     @"icon": @"privacy",
                     @"subTitle": @"",
                     @"isShowLine": @0,
@@ -107,7 +107,7 @@
         },@{
             @"items": @[
                 @{
-                    @"title": @"About Us",
+                    @"title": @"aboutus",
                     @"icon": @"aboutus",
                     @"subTitle": @"",
                     @"isShowLine": @0,

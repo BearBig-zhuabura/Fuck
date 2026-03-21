@@ -72,7 +72,7 @@
             NSInteger tag = [sitem[@"tag"] integerValue];
             CRTBItemCellView *sView = [[CRTBItemCellView alloc] initWithFrame:CGRectMake(0, 88*j, Screen_W-40, 88) isShowLine:[isShowLine isEqual:@1] isShowSubTitle: WPStrIsNotEmpty(sitem[@"subTitle"])];
             sView.tag = tag;
-            [sView configViewWithTitle:sitem[@"title"] icon: sitem[@"icon"] subTitle:sitem[@"subTitle"]];
+            [sView configViewWithTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:sitem[@"title"]] icon: sitem[@"icon"] subTitle:sitem[@"subTitle"]];
             [view addSubview:sView];
             sView.userInteractionEnabled = YES;
             [sView addGestureRecognizer: [[UITapGestureRecognizer alloc]initWithTarget: self action:@selector(itemTap:)]];
@@ -80,7 +80,7 @@
     }
     
     CRLRItemCellView *contactNumberView = [[CRLRItemCellView alloc] initWithFrame:CGRectZero isShowLine:YES isShowSubTitle:YES isShowTipTitle:YES];
-    [contactNumberView configViewWithTitle:@"Contact Number" subTitle:@"400-800-888999" tipTitle:@"Mon-Fri 09:00AM-18:00PM EST" icon:@"contact_number"];
+    [contactNumberView configViewWithTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:@"contactNumber"] subTitle:@"400-800-888999" tipTitle:@"Mon-Fri 09:00AM-18:00PM EST" icon:@"contact_number"];
     [contentView addSubview:contactNumberView];
     [contactNumberView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.equalTo(itemView.mas_bottom).offset(12);
@@ -89,7 +89,7 @@
     }];
     
     CRLRItemCellView *emailAddrView = [[CRLRItemCellView alloc] initWithFrame:CGRectZero isShowLine:NO isShowSubTitle:YES isShowTipTitle:NO];
-    [emailAddrView configViewWithTitle:@"Email Address" subTitle:@"service@bluetanix.com" tipTitle:@"" icon:@"email_addr"];
+    [emailAddrView configViewWithTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:@"emailAddress"] subTitle:@"service@bluetanix.com" tipTitle:@"" icon:@"email_addr"];
     [contentView addSubview:emailAddrView];
     [emailAddrView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.equalTo(contactNumberView.mas_bottom).offset(12);
@@ -138,7 +138,7 @@
             @"items": @[
                 @{
                     @"icon": @"verification",
-                    @"title": @"Verification",
+                    @"title": @"verification",
                     @"subTitle": @"",
                     @"isShowLine": @0,
                     @"tag": @1000
@@ -148,7 +148,7 @@
             @"items": @[
                 @{
                     @"icon": @"after_sales",
-                    @"title": @"After-sales",
+                    @"title": @"afterSales",
                     @"subTitle": @"",
                     @"isShowLine": @0,
                     @"tag": @1001
@@ -158,7 +158,7 @@
             @"items": @[
                 @{
                     @"icon": @"live_chat",
-                    @"title": @"LiveChat",
+                    @"title": @"liveChat",
                     @"subTitle": @"Mon-Fri 09:00AM-18:00PM EST",
                     @"isShowLine": @0,
                     @"tag": @1002

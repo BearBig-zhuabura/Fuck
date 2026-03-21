@@ -39,8 +39,8 @@
     [self addSubview:self.timeLabel];
     [self addSubview:self.areaLabel];
     
-    UILabel *totalTimeLabel = [CRCommonViews createDescLabelWithText:@"Total Time" textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize12)];
-    UILabel *totalAreaLabel = [CRCommonViews createDescLabelWithText:@"Total Area" textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize12)];
+    UILabel *totalTimeLabel = [CRCommonViews createDescLabelWithText:[[WPLanguageUtil sharedManager]localizedStringForKey:@"totalTime"] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize12)];
+    UILabel *totalAreaLabel = [CRCommonViews createDescLabelWithText:[[WPLanguageUtil sharedManager]localizedStringForKey:@"totalArea"] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize12)];
     
     UIView *lineView = [[UIView alloc] initWithFrame:CGRectZero];
     lineView.backgroundColor = Color_Theme_131F27_4;

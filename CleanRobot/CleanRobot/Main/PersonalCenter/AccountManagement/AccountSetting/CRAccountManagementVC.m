@@ -88,7 +88,7 @@
             
             CRNoIconItemCellView *sView = [[CRNoIconItemCellView alloc] initWithFrame:CGRectMake(0, 64*j, view.width, 64) isShowLine:[isShowLine isEqual:@1]];
             sView.tag = tag;
-            [sView configViewWithTitle:sitem[@"title"] subTitle:sitem[@"subTitle"]];
+            [sView configViewWithTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:sitem[@"title"]] subTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:sitem[@"subTitle"]]];
             [view addSubview:sView];
             sView.userInteractionEnabled = YES;
             [sView addGestureRecognizer: [[UITapGestureRecognizer alloc]initWithTarget: self action:@selector(itemTap:)]];
@@ -107,7 +107,7 @@
     _region = region;
     _regionId = regionId;
     
-    [self refreshCellViewWithTag:1000 title:@"Country/Region" subTitle:region];
+    [self refreshCellViewWithTag:1000 title:[[WPLanguageUtil sharedManager]localizedStringForKey:@"country/Region"] subTitle:region];
     
     [self updateUserInfo];
 }
@@ -217,7 +217,7 @@
         [_mData addObjectsFromArray:@[@{
             @"items": @[
                 @{
-                    @"title": @"Country/Region",
+                    @"title": @"country/Region",
                     @"subTitle": @"",
                     @"isShowLine": @0,
                     @"tag": @1000
@@ -226,14 +226,14 @@
         },@{
             @"items": @[
                 @{
-                    @"title": @"Email",
+                    @"title": @"email",
                     @"subTitle": self.model.Email,
                     @"isShowLine": @1,
                     @"tag": @1001
                 },
                 @{
-                    @"title": @"Password",
-                    @"subTitle": @"Change Password",
+                    @"title": @"password",
+                    @"subTitle": @"changePassword",
                     @"isShowLine": @0,
                     @"tag": @1002
                 },
@@ -241,7 +241,7 @@
         },@{
             @"items": @[
                 @{
-                    @"title": @"Account Cancellation",
+                    @"title": @"accountCancellation",
                     @"subTitle": @"",
                     @"isShowLine": @0,
                     @"tag": @1003

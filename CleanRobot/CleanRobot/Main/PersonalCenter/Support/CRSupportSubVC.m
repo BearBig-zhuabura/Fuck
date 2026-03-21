@@ -53,7 +53,7 @@
             NSInteger tag = [sitem[@"tag"] integerValue];
             CRTBItemCellView *sView = [[CRTBItemCellView alloc] initWithFrame:CGRectMake(0, 100*j, Screen_W-40, 100) isShowLine:[isShowLine isEqual:@1] isShowSubTitle: WPStrIsNotEmpty(sitem[@"subTitle"])];
             sView.tag = tag;
-            [sView configViewWithTitle:sitem[@"title"] icon: sitem[@"icon"] subTitle:sitem[@"subTitle"]];
+            [sView configViewWithTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:sitem[@"title"]] icon: sitem[@"icon"] subTitle: [[WPLanguageUtil sharedManager]localizedStringForKey:sitem[@"subTitle"]]];
             [view addSubview:sView];
             sView.userInteractionEnabled = YES;
             [sView addGestureRecognizer: [[UITapGestureRecognizer alloc]initWithTarget: self action:@selector(itemTap:)]];
@@ -102,8 +102,8 @@
             @"items": @[
                 @{
                     @"icon": @"authentication",
-                    @"title": @"Authentication",
-                    @"subTitle": @"Enter serial number to verify official origin.",
+                    @"title": @"authentication",
+                    @"subTitle": @"enterSerialNumber",
                     @"isShowLine": @0,
                     @"tag": @1000
                 }
@@ -112,8 +112,8 @@
             @"items": @[
                 @{
                     @"icon": @"warranty",
-                    @"title": @"Warranty",
-                    @"subTitle": @"Enter order info and serial number to check warranty.",
+                    @"title": @"warranty",
+                    @"subTitle": @"enterOrderInfo",
                     @"isShowLine": @0,
                     @"tag": @1001
                 }

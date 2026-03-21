@@ -47,7 +47,7 @@
 {
     self.backgroundColor = [[UIColor blackColor] colorWithAlphaComponent:0.5];
     UIView *contentView = [CRCommonViews createCircleViewWithBgColor:Color_White radius:0.f];
-    if ([self.title isEqualToString:@"Measurement System"]) {
+    if ([self.title isEqualToString:[[WPLanguageUtil sharedManager]localizedStringForKey:@"measurementSystem"]]) {
         contentView.frame = CGRectMake(0, self.bounds.size.height, self.bounds.size.width, 400);
     }else{
         contentView.frame = CGRectMake(0, self.bounds.size.height, self.bounds.size.width, 300);
@@ -61,7 +61,7 @@
     titleLabel.textAlignment = NSTextAlignmentCenter;
     [contentView addSubview:titleLabel];
     
-    if ([self.title isEqualToString:@"Measurement System"]) {
+    if ([self.title isEqualToString:[[WPLanguageUtil sharedManager]localizedStringForKey:@"measurementSystem"]]) {
         self.tableView.frame = CGRectMake(0, 60, self.bounds.size.width, 280);
     }else{
         self.tableView.frame = CGRectMake(0, 60, self.bounds.size.width, 180);
@@ -70,7 +70,7 @@
     [contentView addSubview:self.tableView];
     
     UIView *lineView = [CRCommonViews createLineViewWithBgColor:Color_MainBg];
-    if ([self.title isEqualToString:@"Measurement System"]) {
+    if ([self.title isEqualToString:[[WPLanguageUtil sharedManager]localizedStringForKey:@"measurementSystem"]]) {
         lineView.frame = CGRectMake(0, 325, self.bounds.size.width, 10);
     }else{
         lineView.frame = CGRectMake(0, 225, self.bounds.size.width, 10);
@@ -79,7 +79,7 @@
     
     UIButton *cancelBtn = [CRCommonViews createOpButtonWithTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"cancel"] titleColor:Color_Theme_131F27 titleFont:PoppinsFontRegular(FontSize14) bgColor:Color_White radius:0.f borderWidth:0.f borderColor:Color_Clear];
     
-    if ([self.title isEqualToString:@"Measurement System"]) {
+    if ([self.title isEqualToString:[[WPLanguageUtil sharedManager]localizedStringForKey:@"measurementSystem"]]) {
         cancelBtn.frame = CGRectMake(0, 335, self.bounds.size.width, 50);
     }else{
         cancelBtn.frame = CGRectMake(0, 235, self.bounds.size.width, 50);
@@ -161,7 +161,7 @@
 - (void)showAnimation
 {
     [UIView animateWithDuration:0.3 animations:^{
-        if ([self.title isEqualToString:@"Measurement System"]) {
+        if ([self.title isEqualToString:[[WPLanguageUtil sharedManager]localizedStringForKey:@"measurementSystem"]]) {
             self.contentView.frame = CGRectMake(0, self.bounds.size.height - 400, self.bounds.size.width, 400);
         }else{
             self.contentView.frame = CGRectMake(0, self.bounds.size.height - 300, self.bounds.size.width, 300);
@@ -172,7 +172,7 @@
 - (void)dismissAnimation
 {
     [UIView animateWithDuration:0.3 animations:^{
-        if ([self.title isEqualToString:@"Measurement System"]) {
+        if ([self.title isEqualToString:[[WPLanguageUtil sharedManager]localizedStringForKey:@"measurementSystem"]]) {
             self.contentView.frame = CGRectMake(0, self.bounds.size.height, self.bounds.size.width, 400);
         }else{
             self.contentView.frame = CGRectMake(0, self.bounds.size.height, self.bounds.size.width, 300);

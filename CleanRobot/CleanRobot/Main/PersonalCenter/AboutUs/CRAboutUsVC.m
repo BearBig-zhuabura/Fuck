@@ -83,7 +83,7 @@
             NSInteger tag = [sitem[@"tag"] integerValue];
             CRNoIconItemCellView *sView = [[CRNoIconItemCellView alloc] initWithFrame:CGRectMake(0, 64*j, view.width, 64) isShowLine:[isShowLine isEqual:@1]];
             sView.tag = tag;
-            [sView configViewWithTitle:sitem[@"title"] subTitle:sitem[@"subTitle"]];
+            [sView configViewWithTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:sitem[@"title"]] subTitle:sitem[@"subTitle"]];
             [view addSubview:sView];
             sView.userInteractionEnabled = YES;
             [sView addGestureRecognizer: [[UITapGestureRecognizer alloc]initWithTarget: self action:@selector(itemTap:)]];
@@ -132,8 +132,8 @@
     NSString *currentVersion = infoDic[@"CFBundleShortVersionString"];
     _currentVersion = currentVersion;
     WPLog(@"当前版本---%@",currentVersion);
-    self.versionLabel.text = [NSString stringWithFormat:@"Version：%@",currentVersion];
-    [self refreshCellViewWithTag:1002 title:@"Current Version" subTitle:currentVersion];
+    self.versionLabel.text = [NSString stringWithFormat:@"%@%@",[[WPLanguageUtil sharedManager]localizedStringForKey:@"version"],currentVersion];
+    [self refreshCellViewWithTag:1002 title:[[WPLanguageUtil sharedManager]localizedStringForKey:@"currentVersion"] subTitle:currentVersion];
 }
 
 #pragma mark - Public Methods
@@ -165,21 +165,21 @@
             @"items": @[
                 @{
                     @"icon": @"",
-                    @"title": @"Encourage Us",
+                    @"title": @"encourageUs",
                     @"subTitle": @"",
                     @"isShowLine": @1,
                     @"tag": @1000
                 },
                 @{
                     @"icon": @"",
-                    @"title": @"Check for Update",
+                    @"title": @"checkforUpdate",
                     @"subTitle": @"",
                     @"isShowLine": @1,
                     @"tag": @1001
                 },
                 @{
                     @"icon": @"",
-                    @"title": @"Current Version",
+                    @"title": @"currentVersion",
                     @"subTitle": @"",
                     @"isShowLine": @0,
                     @"tag": @1002

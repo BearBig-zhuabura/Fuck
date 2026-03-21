@@ -16,6 +16,7 @@
 {
     NSString *_language;
     NSString *_languageValue;
+    BOOL _isChange;
 }
 @property(nonatomic, strong)NSArray *mData;
 @property (nonatomic, strong) NSMutableDictionary<NSNumber *, CRNoIconItemCellView *> *cellViewDict;
@@ -33,9 +34,19 @@
     self.cellViewDict = [NSMutableDictionary dictionary];
     _language = WPGetUserDefaults(WP_Language);
     _languageValue = WPGetUserDefaults(WP_LanguageValue);
+    _isChange = NO;
     [self setSubView];
 }
 
+- (void)viewDidDisappear:(BOOL)animated
+{
+    [super viewDidDisappear:animated];
+    if (_isChange) {
+        if ([self.delegate respondsToSelector:@selector(crSettingsVCDelegateWithChangeLanguage)]) {
+            [self.delegate crSettingsVCDelegateWithChangeLanguage];
+        }
+    }
+}
 
 #pragma mark - Layout SubViews
 
@@ -81,9 +92,9 @@
             CRNoIconItemCellView *sView = [[CRNoIconItemCellView alloc] initWithFrame:CGRectMake(0, 64*j, view.width, 64) isShowLine:[isShowLine isEqual:@1]];
             sView.tag = tag;
             if (tag == 1001) {
-                [sView configViewWithTitle:sitem[@"title"] subTitle:_language];
+                [sView configViewWithTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:sitem[@"title"]] subTitle:_language];
             }else{
-                [sView configViewWithTitle:sitem[@"title"] subTitle:sitem[@"subTitle"]];
+                [sView configViewWithTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:sitem[@"title"]] subTitle:sitem[@"subTitle"]];
             }
             
             [view addSubview:sView];
@@ -104,8 +115,9 @@
 - (void)crChangeLanguageVCDelegateWithLanguage:(NSString *)language
 {
     _language = language;
+    _isChange = YES;
     [self refreshTitle];
-    [self refreshCellViewWithTag:1001 title:@"Language" subTitle:_language];
+    [self rebuildItemViews];
 }
 
 #pragma mark - Event Response
@@ -115,7 +127,7 @@
         [WPAlertView alertWithTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"clearCache"] message:[[WPLanguageUtil sharedManager] localizedStringForKey:@"clearCacheTip"] primaryButtonTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"confirm"] secondaryButtonTitle: [[WPLanguageUtil sharedManager] localizedStringForKey:@"cancel"] primaryAction:^{
             [WPCacheUtil clearAllCacheWithCompletion:^(BOOL success, NSError * _Nullable error) {
                 if (success) {
-                    [self refreshCellViewWithTag: 1003 title:@"Clear Cache" subTitle:@"0Mb"];
+                    [self refreshCellViewWithTag: 1003 title:[[WPLanguageUtil sharedManager]localizedStringForKey:@"clearCache"] subTitle:@"0Mb"];
                 }
             }];
         } secondaryAction:^{
@@ -140,7 +152,7 @@
 - (void)getCacheData
 {
     [WPCacheUtil getCacheSizeInMBWithCompletion:^(double cacheSize) {
-        [self refreshCellViewWithTag: 1003 title:@"Clear Cache" subTitle:[NSString stringWithFormat:@"%.1fMb",cacheSize]];
+        [self refreshCellViewWithTag: 1003 title:[[WPLanguageUtil sharedManager]localizedStringForKey:@"clearCache"] subTitle:[NSString stringWithFormat:@"%.1fMb",cacheSize]];
     }];
 }
 
@@ -174,21 +186,21 @@
             @"items": @[
                 @{
                     @"icon": @"",
-                    @"title": @"Message Setting",
+                    @"title": @"messageSetting",
                     @"subTitle": @"",
                     @"isShowLine": @1,
                     @"tag": @1000
                 },
                 @{
                     @"icon": @"",
-                    @"title": @"Language",
+                    @"title": @"language",
                     @"subTitle": @"English",
                     @"isShowLine": @1,
                     @"tag": @1001
                 },
                 @{
                     @"icon": @"",
-                    @"title": @"Unit Settings",
+                    @"title": @"unitSetting",
                     @"subTitle": @"",
                     @"isShowLine": @0,
                     @"tag": @1002
@@ -198,7 +210,7 @@
             @"items": @[
                 @{
                     @"icon": @"",
-                    @"title": @"Clear Cache",
+                    @"title": @"clearCache",
                     @"subTitle": @"0Mb",
                     @"isShowLine": @0,
                     @"tag": @1003

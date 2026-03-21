@@ -18,7 +18,7 @@
 #import "CRMeItemsView.h"
 #import "CRUserApiManager.h"
 #import "CRUserInfoModel.h"
-@interface CRMeVC ()<CRMeHeaderViewDelegate,CRMeFuncViewDelegate, CRMeItemsViewDelegate>
+@interface CRMeVC ()<CRMeHeaderViewDelegate,CRMeFuncViewDelegate, CRMeItemsViewDelegate, CRSettingsVCDelegate>
 @property(nonatomic, strong)CRMeHeaderView *headerView;
 @property(nonatomic, strong)CRMeFuncView *funcView;
 @property(nonatomic, strong)CRMeItemsView *itemsView;
@@ -53,6 +53,24 @@
         make.left.right.equalTo(self.view);
     }];
     
+    [self setFunAndItemView];
+}
+
+///重新设置view
+- (void)setFunAndItemView
+{
+    if (self.funcView) {
+        [self.funcView removeFromSuperview];
+        self.funcView = nil;
+    }
+    
+    if (self.itemsView) {
+        [self.itemsView removeFromSuperview];
+        self.itemsView = nil;
+    }
+    
+    self.funcView = [[CRMeFuncView alloc] initWithFrame:CGRectZero];
+    self.funcView.delegate = self;
     [self.view addSubview:self.funcView];
     CGFloat h = ((Screen_W - 56)/3)*95/106;
     [self.funcView mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -61,12 +79,15 @@
         make.height.offset(h);
     }];
     
+    self.itemsView = [[CRMeItemsView alloc] initWithFrame:CGRectZero];
+    self.itemsView.delegate = self;
     [self.view addSubview:self.itemsView];
     [self.itemsView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.equalTo(self.funcView.mas_bottom).offset(12);
         make.left.right.equalTo(self.view).inset(20);
         make.height.offset(204);
     }];
+    
 }
 
 #pragma mark - System Delegate
@@ -101,12 +122,20 @@
 - (void)crMeItemsViewDelegateClick:(NSInteger)tag
 {
     if (tag == 1000) {
-        [self.navigationController pushViewController:[CRSettingsVC new] animated:YES];
+        CRSettingsVC *vc = [CRSettingsVC new];
+        vc.delegate = self;
+        [self.navigationController pushViewController:vc animated:YES];
     }else if (tag == 1001){
         [self.navigationController pushViewController:[CRPrivacySecurityVC new] animated:YES];
     }else{
         [self.navigationController pushViewController:[CRAboutUsVC new] animated:YES];
     }
+}
+
+#pragma CRSettingsVCDelegate
+- (void)crSettingsVCDelegateWithChangeLanguage
+{
+    [self setFunAndItemView];
 }
 
 #pragma mark - Event Response
@@ -143,22 +172,22 @@
     return _headerView;
 }
 
-- (CRMeFuncView*)funcView
-{
-    if (!_funcView) {
-        _funcView = [[CRMeFuncView alloc] initWithFrame:CGRectZero];
-        _funcView.delegate = self;
-    }
-    return _funcView;
-}
-
-- (CRMeItemsView*)itemsView
-{
-    if (!_itemsView) {
-        _itemsView = [[CRMeItemsView alloc] initWithFrame:CGRectZero];
-        _itemsView.delegate = self;
-    }
-    return _itemsView;
-}
+//- (CRMeFuncView*)funcView
+//{
+//    if (!_funcView) {
+//        _funcView = [[CRMeFuncView alloc] initWithFrame:CGRectZero];
+//        _funcView.delegate = self;
+//    }
+//    return _funcView;
+//}
+//
+//- (CRMeItemsView*)itemsView
+//{
+//    if (!_itemsView) {
+//        _itemsView = [[CRMeItemsView alloc] initWithFrame:CGRectZero];
+//        _itemsView.delegate = self;
+//    }
+//    return _itemsView;
+//}
 
 @end

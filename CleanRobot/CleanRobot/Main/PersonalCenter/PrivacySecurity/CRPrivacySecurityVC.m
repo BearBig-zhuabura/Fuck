@@ -48,7 +48,7 @@
         make.width.equalTo(scrollView);
     }];
     
-    UILabel *legalInformationTitleLabel = [CRCommonViews createTitleLabelWithText:@"Legal Information" textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize16)];
+    UILabel *legalInformationTitleLabel = [CRCommonViews createTitleLabelWithText:[[WPLanguageUtil sharedManager]localizedStringForKey:@"legalInformation"] textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize16)];
     
     [contentView addSubview:legalInformationTitleLabel];
     [legalInformationTitleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -80,7 +80,7 @@
             NSInteger tag = [sitem[@"tag"] integerValue];
             CRNoIconItemCellView *sView = [[CRNoIconItemCellView alloc] initWithFrame:CGRectMake(0, 64*j, Screen_W-40, 64) isShowLine:[isShowLine isEqual:@1]];
             sView.tag = tag;
-            [sView configViewWithTitle:sitem[@"title"] subTitle:sitem[@"subTitle"]];
+            [sView configViewWithTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:sitem[@"title"]] subTitle:sitem[@"subTitle"]];
             [legalInformationView addSubview:sView];
             sView.userInteractionEnabled = YES;
             [sView addGestureRecognizer: [[UITapGestureRecognizer alloc]initWithTarget: self action:@selector(itemTap:)]];
@@ -88,7 +88,7 @@
     }
     
     
-    UILabel *systemPermissionsTitleLabel = [CRCommonViews createTitleLabelWithText:@"System Permissions" textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize16)];
+    UILabel *systemPermissionsTitleLabel = [CRCommonViews createTitleLabelWithText:[[WPLanguageUtil sharedManager]localizedStringForKey:@"systemPermissions"] textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize16)];
     
     [contentView addSubview:systemPermissionsTitleLabel];
     [systemPermissionsTitleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -107,7 +107,7 @@
     
     [self rebuildItemViews];
     
-    UILabel *servicePermissionsTitleLabel = [CRCommonViews createTitleLabelWithText:@"Service Permissions" textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize16)];
+    UILabel *servicePermissionsTitleLabel = [CRCommonViews createTitleLabelWithText:[[WPLanguageUtil sharedManager]localizedStringForKey:@"servicePermissions"] textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize16)];
     
     [contentView addSubview:servicePermissionsTitleLabel];
     [servicePermissionsTitleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -118,7 +118,7 @@
     
     UIView *servicePermissionsSettingView = [CRCommonViews createCircleViewWithBgColor:Color_White radius:16.f];
     
-    UILabel *servicePermissionsItemTitleLabel = [CRCommonViews createTitleLabelWithText:@"Retrieving Device Logs" textColor:Color_Theme_131F27 textFont:PoppinsFontMedium(FontSize16)];
+    UILabel *servicePermissionsItemTitleLabel = [CRCommonViews createTitleLabelWithText:[[WPLanguageUtil sharedManager]localizedStringForKey:@"retrievingDeviceLogs"] textColor:Color_Theme_131F27 textFont:PoppinsFontMedium(FontSize16)];
     
     [contentView addSubview:servicePermissionsSettingView];
     [servicePermissionsSettingView addSubview:servicePermissionsItemTitleLabel];
@@ -169,7 +169,7 @@
             NSInteger tag = [sitem[@"tag"] integerValue];
             CRNoIconItemCellView *sView = [[CRNoIconItemCellView alloc] initWithFrame:CGRectMake(0, 64*j, view.width, 64) isShowLine:[isShowLine isEqual:@1]];
             sView.tag = tag;
-            [sView configViewWithTitle:sitem[@"title"] subTitle:sitem[@"subTitle"]];
+            [sView configViewWithTitle:[[WPLanguageUtil sharedManager]localizedStringForKey:sitem[@"title"]] subTitle:sitem[@"subTitle"]];
             [view addSubview:sView];
             sView.userInteractionEnabled = YES;
             [sView addGestureRecognizer: [[UITapGestureRecognizer alloc]initWithTarget: self action:@selector(itemTap:)]];
@@ -239,21 +239,21 @@
             @"items": @[
                 @{
                     @"icon": @"",
-                    @"title": @"User Agreement",
+                    @"title": @"userAgreement",
                     @"subTitle": @"",
                     @"isShowLine": @1,
                     @"tag": @1000
                 },
                 @{
                     @"icon": @"",
-                    @"title": @"Privacy Notice",
+                    @"title": @"privacyNotice",
                     @"subTitle": @"",
                     @"isShowLine": @1,
                     @"tag": @1001
                 },
                 @{
                     @"icon": @"",
-                    @"title": @"User Experience Program",
+                    @"title": @"userExperienceProgram",
                     @"subTitle": @"",
                     @"isShowLine": @0,
                     @"tag": @1002
@@ -271,28 +271,28 @@
             @"items": @[
                 @{
                     @"icon": @"",
-                    @"title": @"System Permissions",
+                    @"title": @"systemPermissions",
                     @"subTitle": @"Enabled",
                     @"isShowLine": @1,
                     @"tag": @1003
                 },
                 @{
                     @"icon": @"",
-                    @"title": @"Bluetooth",
+                    @"title": @"bluetooth",
                     @"subTitle": @"Enabled",
                     @"isShowLine": @1,
                     @"tag": @1004
                 },
                 @{
                     @"icon": @"",
-                    @"title": @"Access Photos",
+                    @"title": @"accessPhotos",
                     @"subTitle": @"Enabled",
                     @"isShowLine": @0,
                     @"tag": @1005
                 },
                 @{
                     @"icon": @"",
-                    @"title": @"Access Camera",
+                    @"title": @"accessCamera",
                     @"subTitle": @"Enabled",
                     @"isShowLine": @0,
                     @"tag": @1006

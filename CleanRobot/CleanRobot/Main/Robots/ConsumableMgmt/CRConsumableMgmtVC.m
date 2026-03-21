@@ -12,7 +12,7 @@
 #import "CRConsumablesModel.h"
 @interface CRConsumableMgmtVC ()<UITableViewDelegate,UITableViewDataSource,CRConsumableMgmtItemCellDelegate>
 {
-    NSString *_title;
+    NSInteger _value;
 }
 @property (nonatomic, strong) UITableView* tableView;
 @property (nonatomic, strong) NSMutableArray* mData;
@@ -27,6 +27,7 @@
 {
     [super viewDidLoad];
     self.navigationItem.title = [[WPLanguageUtil sharedManager]localizedStringForKey:@"consumableMgmt"];
+    _value = -1;
     [self setSubView];
     [self getLocalData];
 }
@@ -57,7 +58,7 @@
 {
     CRConsumableMgmtItemCell *cell = [CRConsumableMgmtItemCell cellWithTableView:tableView];
     NSDictionary *item = self.mData[indexPath.section];
-    [cell configCellWithIndexPath:indexPath data:item selectTitle:_title];
+    [cell configCellWithIndexPath:indexPath data:item selectValue:_value];
     cell.delegate = self;
     return cell;
 }
@@ -76,7 +77,8 @@
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath
 {
     NSDictionary *item = self.mData[indexPath.section];
-    return [item[@"title"] isEqualToString:_title] ? [CRConsumableMgmtItemCell selectedCellHeight]: [CRConsumableMgmtItemCell cellHeight];
+    NSNumber *value = item[@"value"];
+    return value.integerValue == _value ? [CRConsumableMgmtItemCell selectedCellHeight]: [CRConsumableMgmtItemCell cellHeight];
 }
 
 #pragma mark - Custom Delegate
@@ -84,10 +86,11 @@
 - (void)crConsumableMgmtItemCellDelegateWithExpClick:(NSIndexPath *)indexPath
 {
     NSDictionary *item = self.mData[indexPath.section];
-    if ([item[@"title"] isEqualToString:_title]) {
-        _title = @"";
+    NSNumber *value = item[@"value"];
+    if (value.integerValue == _value) {
+        _value = -1;
     }else{
-        _title = item[@"title"];
+        _value = value.integerValue;
     }
     [self.tableView reloadData];
 }
@@ -95,7 +98,7 @@
 - (void)crConsumableMgmtItemCellDelegateWithReplaceClick:(NSIndexPath *)indexPath
 {
     NSDictionary *item = self.mData[indexPath.section];
-    [WPAlertView alertWithTitle:[[WPLanguageUtil sharedManager] localizedStringForKey:@"replacedTips"] message:[NSString stringWithFormat:@"%@%@",[[WPLanguageUtil sharedManager] localizedStringForKey:@"replacedMessage"],_title] primaryButtonTitle:[[WPLanguageUtil sharedManager] localizedStringForKey:@"confirm"] secondaryButtonTitle:[[WPLanguageUtil sharedManager] localizedStringForKey:@"cancel"] primaryAction:^{
+    [WPAlertView alertWithTitle:[[WPLanguageUtil sharedManager] localizedStringForKey:@"replacedTips"] message:[NSString stringWithFormat:@"%@%@",[[WPLanguageUtil sharedManager] localizedStringForKey:@"replacedMessage"],[[WPLanguageUtil sharedManager] localizedStringForKey:item[@"title"]]] primaryButtonTitle:[[WPLanguageUtil sharedManager] localizedStringForKey:@"confirm"] secondaryButtonTitle:[[WPLanguageUtil sharedManager] localizedStringForKey:@"cancel"] primaryAction:^{
         
         if ([item[@"value"] isEqual:@(0)]) {
             [self replacedBrush];
@@ -166,7 +169,7 @@
 - (void)setDataWithData:(NSDictionary*)data isLocal:(BOOL)isLocal
 {
     NSMutableArray *tconsumables = [NSMutableArray arrayWithArray:self.consumables];
-    NSTimeInterval currentTimestamp = [[NSDate date] timeIntervalSince1970];
+//    NSTimeInterval currentTimestamp = [[NSDate date] timeIntervalSince1970];
     for (NSInteger i = 0; i < tconsumables.count; i++) {
         NSDictionary *itemData = data[@(i).stringValue];
         if (!itemData) continue;
@@ -179,13 +182,13 @@
         NSArray *items = itemDict[@"items"];
         for (NSDictionary *subItem in items) {
             NSMutableDictionary *subItemDict = [subItem mutableCopy];
-            if ([subItem[@"title"] isEqualToString:@"Last Replacement Time"]) {
+            if ([subItem[@"tag"] isEqual:@(1)]) {
                 subItemDict[@"val"] = timeStr;
             }
-            if ([subItem[@"title"] isEqualToString:@"Component Replacement"]) {
-                NSTimeInterval timeDiff = currentTimestamp - timestamp;
-                NSInteger hoursDiff = (NSInteger)(timeDiff / 3600);
-                subItemDict[@"val"] = [NSString stringWithFormat:@"Remaining: %ld hours", (long)hoursDiff];
+            if ([subItem[@"tag"] isEqual:@(2)]) {
+//                NSTimeInterval timeDiff = currentTimestamp - timestamp;
+//                NSInteger hoursDiff = (NSInteger)(timeDiff / 3600);
+                subItemDict[@"val"] = [NSString stringWithFormat:@"%@ %ld %@", [[WPLanguageUtil sharedManager] localizedStringForKey:@"remaining"],component,[[WPLanguageUtil sharedManager] localizedStringForKey:@"hours"]];
             }
             
             [titems addObject:subItemDict];
@@ -301,61 +304,70 @@
     if (!_consumables) {
         _consumables = @[
             @{
-            @"title": @"Roller Brush",
+            @"title": @"rollerBrush",
             @"icon": @"robot1",
             @"value": @(0),
             @"left": @(0),
             @"items":@[
                 @{
-                    @"title": @"Consumable Name",
-                    @"val":@"Roller Brush"
+                    @"title": @"consumableName",
+                    @"val":@"rollerBrush",
+                    @"tag": @(0),
                 },
                 @{
-                    @"title": @"Last Replacement Time",
-                    @"val":@"yyyy-MM-dd HH:mm"
+                    @"title": @"lastReplacementTime",
+                    @"val":@"yyyy-MM-dd HH:mm",
+                    @"tag": @(1),
                 },
                 @{
-                    @"title": @"Component Replacement",
-                    @"val":@"Remaining: 0 hours"
+                    @"title": @"componentReplacement",
+                    @"val":@"",
+                    @"tag": @(2),
                 },
             ],
         },@{
-            @"title": @"Replaceable Ultra-fine Filter",
+            @"title": @"replaceableUltraFineFilter",
             @"icon": @"robot1",
             @"value": @(1),
             @"left": @(0),
             @"items":@[
                 @{
-                    @"title": @"Consumable Name",
-                    @"val":@"Ultra-fine Filter"
+                    @"title": @"consumableName",
+                    @"val":@"replaceableUltraFineFilter",
+                    @"tag": @(0),
                 },
                 @{
-                    @"title": @"Last Replacement Time",
-                    @"val":@"yyyy-mm-dd hh:mm"
+                    @"title": @"lastReplacementTime",
+                    @"val":@"yyyy-MM-dd HH:mm",
+                    @"tag": @(1),
                 },
                 @{
-                    @"title": @"Component Replacement",
-                    @"val":@"Remaining: 0 hours"
+                    @"title": @"componentReplacement",
+                    @"val":@"",
+                    @"tag": @(2),
                 },
             ],
             
             },@{
-                @"title": @"Caterpillar Tread",
+                @"title": @"caterpillarTread",
                 @"icon": @"robot1",
                 @"value": @(2),
                 @"left": @(0),
                 @"items":@[
                     @{
-                        @"title": @"Consumable Name",
-                        @"val":@"Tread"
+                        @"title": @"consumableName",
+                        @"val":@"caterpillarTread",
+                        @"tag": @(0),
                     },
                     @{
-                        @"title": @"Last Replacement Time",
-                        @"val":@"yyyy-mm-dd hh:mm"
+                        @"title": @"lastReplacementTime",
+                        @"val":@"yyyy-MM-dd HH:mm",
+                        @"tag": @(1),
                     },
                     @{
-                        @"title": @"Component Replacement",
-                        @"val":@"Remaining: 0 hours"
+                        @"title": @"componentReplacement",
+                        @"val":@"",
+                        @"tag": @(2),
                     },
                 ],
                 

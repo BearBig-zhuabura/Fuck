@@ -21,7 +21,7 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.title = [[WPLanguageUtil sharedManager]localizedStringForKey:@"devices"];
+    self.navigationItem.title = [[WPLanguageUtil sharedManager]localizedStringForKey:@"accessories"];
     [self setSubView];
     [self getData];
 }
