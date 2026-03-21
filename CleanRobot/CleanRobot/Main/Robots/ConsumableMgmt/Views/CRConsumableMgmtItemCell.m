@@ -11,7 +11,7 @@
 @property(nonatomic, strong)UIImageView *itemImgv;
 @property(nonatomic, strong)UILabel *nameLabel;
 @property(nonatomic, strong)UILabel *leftLabel;
-@property(nonatomic, strong)UIProgressView *progressView;
+//@property(nonatomic, strong)UIProgressView *progressView;
 @property(nonatomic, strong)UIButton *expBtn;
 @property(nonatomic, strong)UIView *bView;
 @property(nonatomic, strong)NSIndexPath *indexPath;
@@ -53,7 +53,7 @@ static NSString * const kCellID = @"CRConsumableMgmtItemCell";
     UIView *topView = [[UIView alloc] initWithFrame:CGRectZero];
     [self.contentView addSubview:topView];
     [topView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.height.offset(96);
+        make.height.offset(80);
         make.left.top.right.equalTo(self.contentView);
     }];
     
@@ -63,7 +63,7 @@ static NSString * const kCellID = @"CRConsumableMgmtItemCell";
     [topView addSubview:self.itemImgv];
     [topView addSubview:self.nameLabel];
     [topView addSubview:self.leftLabel];
-    [topView addSubview:self.progressView];
+//    [topView addSubview:self.progressView];
     [topView addSubview:self.expBtn];
     
     [self.itemImgv mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -86,16 +86,16 @@ static NSString * const kCellID = @"CRConsumableMgmtItemCell";
     
     [self.leftLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.equalTo(self.nameLabel);
-        make.top.equalTo(self.nameLabel.mas_bottom);
+        make.top.equalTo(self.nameLabel.mas_bottom).offset(2);
         make.width.offset(180);
     }];
     
-    [self.progressView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.equalTo(self.nameLabel);
-        make.top.equalTo(self.leftLabel.mas_bottom).offset(4);
-        make.width.offset(180);
-        make.height.offset(5);
-    }];
+//    [self.progressView mas_makeConstraints:^(MASConstraintMaker *make) {
+//        make.left.equalTo(self.nameLabel);
+//        make.top.equalTo(self.leftLabel.mas_bottom).offset(4);
+//        make.width.offset(180);
+//        make.height.offset(5);
+//    }];
     
     [self.contentView addSubview:self.bView];
     [self.bView mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -187,19 +187,20 @@ static NSString * const kCellID = @"CRConsumableMgmtItemCell";
 #pragma mark - Public Methods
 + (CGFloat)cellHeight
 {
-    return 96;
+    return 80;
 }
 
 + (CGFloat)selectedCellHeight
 {
-    return 376;
+    return 360;
 }
 
 - (void)configCellWithIndexPath:(NSIndexPath*)indexPath data:(NSDictionary*)data selectTitle:(NSString *)selectTitle
 {
     self.indexPath = indexPath;
+    self.itemImgv.image = Image(data[@"icon"]?:@"robot1");
     self.nameLabel.text = data[@"title"];
-    self.leftLabel.text = [NSString stringWithFormat:@"%@%% left", data[@"left"]];
+    self.leftLabel.text = [NSString stringWithFormat:@"left:%@H", data[@"left"]];
     
     CGFloat left = [data[@"left"] floatValue];
     if (left < 20) {
@@ -207,7 +208,7 @@ static NSString * const kCellID = @"CRConsumableMgmtItemCell";
     }else{
         self.leftLabel.textColor = Color_Theme_131F27;
     }
-    self.progressView.progress = left/100;
+//    self.progressView.progress = left/100;
     self.expBtn.selected = [data[@"title"] isEqualToString:selectTitle];
     if (self.expBtn.selected) {
         self.bView.hidden = NO;
@@ -225,7 +226,7 @@ static NSString * const kCellID = @"CRConsumableMgmtItemCell";
 - (UIImageView*)itemImgv
 {
     if (!_itemImgv) {
-        _itemImgv = [[UIImageView alloc] initWithImage:Image(@"robot1")];
+        _itemImgv = [[UIImageView alloc] initWithFrame:CGRectZero];
     }
     return _itemImgv;
 }
@@ -247,15 +248,15 @@ static NSString * const kCellID = @"CRConsumableMgmtItemCell";
     return _leftLabel;
 }
 
-- (UIProgressView*)progressView
-{
-    if (!_progressView) {
-        _progressView = [[UIProgressView alloc] initWithFrame:CGRectZero];
-        _progressView.progressTintColor = Color_Theme_CFE9EF;
-        _progressView.trackTintColor = Color_Theme_131F27_10;
-    }
-    return _progressView;
-}
+//- (UIProgressView*)progressView
+//{
+//    if (!_progressView) {
+//        _progressView = [[UIProgressView alloc] initWithFrame:CGRectZero];
+//        _progressView.progressTintColor = Color_Theme_CFE9EF;
+//        _progressView.trackTintColor = Color_Theme_131F27_10;
+//    }
+//    return _progressView;
+//}
 
 - (UIView*)bView
 {

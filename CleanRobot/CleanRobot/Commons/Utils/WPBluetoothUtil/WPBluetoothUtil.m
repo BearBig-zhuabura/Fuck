@@ -153,10 +153,13 @@
     }
     _methods = methods;
     _resCallBack = result;
+    
     NSDictionary *params = @{
         @"payload": data,
     };
-    
+    if ([methods isEqualToString:@"heartbeat"]) {
+        params = data;
+    }
     WPLog(@"主动发送指令给设备，指令方法为：%@ \n发送原始数据为：%@", methods, params);
     
     NSJSONWritingOptions options = NSJSONWritingWithoutEscapingSlashes;
@@ -325,7 +328,7 @@
 - (void)centralManager:(CBCentralManager *)central didDisconnectPeripheral:(nonnull CBPeripheral *)peripheral error:(nullable NSError *)error
 {
     WPLog(@"已断开连接设备：%@,%@", peripheral.name, error);
-    [MBProgressHUD showTips:[[WPLanguageUtil sharedManager]localizedStringForKey:@"bluetoothDisconnected"]];
+//    [MBProgressHUD showTips:[[WPLanguageUtil sharedManager]localizedStringForKey:@"bluetoothDisconnected"]];
     _isConnectDeviceSuccess = NO;
     [self disConnnect];
     if ([self.delegate respondsToSelector:@selector(wpBluetoothUtilDelegateWithConnectDeviceSuccess:)]) {

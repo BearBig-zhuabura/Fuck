@@ -8,5 +8,5 @@
 #import "WPBaseViewController.h"
 
 @interface CRTaskRecordVC : WPBaseViewController
-
+@property (nonatomic, copy)NSString *deviceId;
 @end

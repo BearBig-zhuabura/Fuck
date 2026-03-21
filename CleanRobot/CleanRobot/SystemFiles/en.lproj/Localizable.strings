@@ -233,3 +233,5 @@
 
 "replacedTips" = "Replaced Tips";
 "replacedMessage" = "Confirm the replaced current consumables：";
+"opSuccess" = "Operation Successful";
+"opFail" = "Operation Failed";

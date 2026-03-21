@@ -171,6 +171,11 @@
     }
 }
 
+- (void)resetChargeValue
+{
+    _isChargeing = NO;
+}
+
 #pragma mark - Private Methods
 - (void)startHeartbeatAnimation
 {

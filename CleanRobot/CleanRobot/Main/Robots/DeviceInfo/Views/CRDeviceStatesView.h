@@ -13,6 +13,6 @@
 
 - (void)configViewWithData:(NSDictionary*)data;
 
-
+- (void)resetChargeValue;
 
 @end

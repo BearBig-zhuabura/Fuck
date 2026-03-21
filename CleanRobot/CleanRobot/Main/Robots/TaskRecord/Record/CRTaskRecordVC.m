@@ -10,6 +10,7 @@
 #import "CRDeviceWorkTimeAndAreaView.h"
 #import "CRCommonViews.h"
 #import "CRTaskRecordItemCell.h"
+#import "WPCommandUtil.h"
 @interface CRTaskRecordVC ()<UITableViewDelegate,UITableViewDataSource>
 
 @property(nonatomic, strong)CRDeviceWorkTimeAndAreaView *timeAndAreaView;
@@ -144,6 +145,13 @@ static NSInteger pageIndex = 1;
 - (void)getData
 {
     pageIndex = 1;
+    
+    [WPCommandUtil getCleanLogWithDeviceId:self.deviceId page:pageIndex result:^(NSDictionary * _Nonnull result) {
+        WPLog(@"收到了下发指令get_clean_log的返回数据：%@",result);
+        
+    }];
+    
+    
     [self.tableView.mj_header endRefreshing];
     [self.tableView reloadData];
 }

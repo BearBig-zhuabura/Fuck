@@ -137,7 +137,7 @@
         [self.navigationController pushViewController:vc animated:YES];
     }else if(tag == 1009) {
         CRConsumableMgmtVC *vc = [CRConsumableMgmtVC new];
-        vc.deviceId = self.model.deviceId;
+        vc.model = self.model;
         [self.navigationController pushViewController:vc animated:YES];
     }
 }
@@ -154,6 +154,7 @@
 - (void)taskRecordTap:(UITapGestureRecognizer*)sender
 {
     CRTaskRecordVC *vc = [CRTaskRecordVC new];
+    vc.deviceId = self.model.deviceId;
     [self.navigationController pushViewController:vc animated:YES];
 }
 

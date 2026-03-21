@@ -31,7 +31,7 @@
     if ([[WPBluetoothUtil sharedUtil] getBluetoothIsConnectSuccess]) {
         NSDictionary *payload = @{
             @"get_clean_pre": @{},
-            @"id": [NSDate current10BitTimeStamp]
+            @"id": @(110)
         };
         [[WPBluetoothUtil sharedUtil] sendToDeviceData:payload methods:@"get_clean_pre" result:^(NSDictionary *res) {
             if (result) {
@@ -41,7 +41,7 @@
     }else if([[WPMQTTClientUtil sharedClient] getMQTTIsConnectSuccess]){
         NSDictionary *payload = @{
             @"method": @"action",
-            @"id": [NSDate current10BitTimeStamp],
+            @"id": @(110),
             @"params": @{
                 @"siid": @(2),
                 @"aiid": @(4),
@@ -90,7 +90,7 @@
                 @"mode":@(mode),
                 @"clean_pre": @(cleanMode)
             },
-            @"id": [NSDate current10BitTimeStamp]
+            @"id": @(111)
         };
         [[WPBluetoothUtil sharedUtil] sendToDeviceData:payload methods:@"switch_mode" result:^(NSDictionary *res) {
             if (result) {
@@ -100,7 +100,7 @@
     }else if([[WPMQTTClientUtil sharedClient] getMQTTIsConnectSuccess]){
         NSDictionary *payload = @{
             @"method": @"action",
-            @"id": [NSDate current10BitTimeStamp],
+            @"id": @(111),
             @"params": @{
                 @"siid": @(2),
                 @"aiid": @(3),
@@ -184,7 +184,7 @@
     if ([[WPBluetoothUtil sharedUtil] getBluetoothIsConnectSuccess]) {
         NSDictionary *payload = @{
             @"get_waste": @{},
-            @"id": [NSDate current10BitTimeStamp],
+            @"id": @(112),
         };
         [[WPBluetoothUtil sharedUtil] sendToDeviceData:payload methods:@"get_waste" result:^(NSDictionary *res) {
             if (result) {
@@ -194,7 +194,7 @@
     }else if([[WPMQTTClientUtil sharedClient] getMQTTIsConnectSuccess]){
         NSDictionary *payload = @{
             @"method": @"action",
-            @"id": [NSDate current10BitTimeStamp],
+            @"id": @(112),
             @"params": @{
                 @"siid": @(5),
                 @"piid": @(2),

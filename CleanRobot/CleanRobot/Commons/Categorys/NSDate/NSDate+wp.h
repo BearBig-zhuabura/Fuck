@@ -30,6 +30,12 @@ NS_ASSUME_NONNULL_BEGIN
 /// @param format 自定义格式（如@"yyyy-MM-dd HH:mm"为24小时制）
 /// @return 格式化后的字符串，失败返回nil
 + (NSString *)timeStampToString:(NSTimeInterval)timeStamp format:(NSString *)format;
+
+///转换为时间戳
+/// @param dateStr 时间字符串
+/// @param format 自定义格式（如@"yyyy-MM-dd HH:mm"为24小时制）
+/// @return 时间戳
++ (NSNumber *)dateStringTo10BitTimeStamp:(NSString *)dateStr format:(NSString *)format;
 @end
 
 NS_ASSUME_NONNULL_END

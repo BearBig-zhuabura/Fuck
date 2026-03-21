@@ -171,7 +171,7 @@
     [CRUserApiManager doGetBindListByMartUserIDResult:^(NSArray * _Nonnull data, NSString * _Nonnull resultCode) {
         if ([resultCode isEqualToString:@"1"] && WPArrIsNotEmpty(data)) {
             NSArray *tempArr = [CRDeviceItemModel mj_objectArrayWithKeyValuesArray:data];
-            [self netDataToLocalDBWithData:tempArr];
+            [self updateDBWithData:tempArr];
             self.devicesEmptyView.hidden = YES;
             self.devicesView.hidden = NO;
         }else{
@@ -218,7 +218,7 @@
 
 #pragma mark - Private Methods
 ///将当前用户绑定的数据写入到本地数据库
-- (void)netDataToLocalDBWithData:(NSArray*)data
+- (void)updateDBWithData:(NSArray*)data
 {
     [self.mData removeAllObjects];
     
@@ -238,7 +238,7 @@
         device.notificationFlag = 0;
         device.status = 0;
         device.mode = 0;
-        device.cleanMode = 0;
+        device.cleanMode = 2;
         device.outletPoints = @"0,0";
         device.waitTime = @"";
         device.runTime = @"";

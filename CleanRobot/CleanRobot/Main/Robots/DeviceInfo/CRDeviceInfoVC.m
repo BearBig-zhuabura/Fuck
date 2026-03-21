@@ -31,6 +31,7 @@
     CBManagerState _state; //蓝牙状态
     NSTimer *_connetTimer; //连接定时器
     NSInteger _wifiRssiValue; //wifi强度 >0
+    BOOL _isAppear;
 }
 @property(nonatomic, strong)CRDeviceStatesView *statesView;
 @property(nonatomic, strong)UIButton *bluetoothBtn;
@@ -53,6 +54,7 @@
     [super viewDidLoad];
     self.navigationItem.title = self.model.deviceName;
     self.view.backgroundColor = Color_White;
+    _isAppear = YES;
     [self setNav];
     [self setSubView];
     [self initWPBluetoothUtil];
@@ -60,9 +62,16 @@
     [self getLatstData];
 }
 
+- (void)viewDidAppear:(BOOL)animated
+{
+    [super viewDidAppear:animated];
+    _isAppear = YES;
+}
+
 - (void)viewDidDisappear:(BOOL)animated
 {
     [super viewDidDisappear:animated];
+    _isAppear = NO;
     [self stopConnectTimer];
 }
 
@@ -174,10 +183,11 @@
 //    [self drawView];
     
     //滚动切换mode视图
+    NSArray *lastPre = @[@(self.model.mode), @(self.model.cleanMode)];
     [self setModeViewWithData: @{
             @"4": @(1),
             @"1": @(1),
-            @"6": @[@(0),@(1)],
+            @"6": lastPre,
             @"5": @(5),
             @"0": @(1),
             @"2": @(1),
@@ -190,6 +200,9 @@
 /// data 清洁偏好设置
 - (void)setModeViewWithData:(NSDictionary*)data
 {
+    if (!_isAppear) {
+        return;
+    }
     // 如果视图已经存在，先从父视图移除
     if (self.modeCardView) {
         [self.modeCardView removeFromSuperview];
@@ -278,9 +291,14 @@
     if (isSuccess) {
         [self stopConnectTimer];
         [self.statesView configViewWithModel:self.model];
+        [self.bluetoothBtn setImage:Image(@"bluetooth_connected") forState:UIControlStateNormal];
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            [self getDeviceCleanPreData];
+        });
     }else{
         [self.bluetoothBtn setImage:Image(@"bluetooth_disconnected") forState:UIControlStateNormal];
         [self reconnectBlurtooth];
+        [self.statesView resetChargeValue];
     }
 }
 
@@ -312,6 +330,11 @@
 {
     [WPCommandUtil switchModeWithDeviceId:self.model.deviceId mode: modeValue cleanMode:cleanModeValue result:^(NSDictionary * _Nonnull result) {
         WPLog(@"收到了下发指令switch_mode的返回数据：%@",result);
+        if ([result[@"code"] isEqual:@(0)]) {
+            self.model.mode = modeValue;
+            self.model.cleanMode = cleanModeValue;
+            [self updateDB];
+        }
     }];
 }
 
@@ -508,10 +531,16 @@
 ///点击了OTA升级，发送升级信息
 - (void)sendOTAUpdateData:(NSDictionary*)data
 {
-    
     [WPCommandUtil otaUpdateWithDeviceId:self.model.deviceId version:data[@"VersionName"] downLoadUrl:data[@"DownloadUrl"] md5Hash:data[@"Md5Hash"] result:^(NSDictionary * _Nonnull result) {
         WPLog(@"收到下发指令ota_upgrade的返回数据--->%@",result);
     }];
+}
+
+///更新本地数据库
+- (void)updateDB
+{
+    [[WPFMDBUtil sharedManager] recordLatestDeviceData:self.model];
+    [[WPFMDBUtil sharedManager] manualUpdateDeviceToDB];
 }
 
 #pragma mark - Setters

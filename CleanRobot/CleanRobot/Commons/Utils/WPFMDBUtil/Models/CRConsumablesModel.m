@@ -19,8 +19,8 @@
         @"consumablesSN": self.consumablesSN ?: @"",
         @"consumablesType": self.consumablesType ?: @"",
         @"status": @(self.status),
-        @"lastReplacementTime": self.lastReplacementTime ?: @"",
-        @"nextReplacementTime": self.nextReplacementTime ?: @"",
+        @"lastReplacementTime": @(self.lastReplacementTime),
+        @"component": @(self.component),
         @"updateTime": self.updateTime ?: @"",
     };
 }

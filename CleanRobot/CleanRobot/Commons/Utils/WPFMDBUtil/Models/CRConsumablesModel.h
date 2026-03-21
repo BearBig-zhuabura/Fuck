@@ -27,9 +27,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// 状态
 @property (nonatomic, assign) NSInteger status;
 /// 上次更换时间
-@property (nonatomic, copy) NSString *lastReplacementTime;
-/// 下次更换时间
-@property (nonatomic, copy) NSString *nextReplacementTime;
+@property (nonatomic, assign) NSInteger lastReplacementTime;
+/// 剩余耐久
+@property (nonatomic, assign) NSInteger component;
 /// 更新时间
 @property (nonatomic, copy) NSString *updateTime;
 

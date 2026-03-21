@@ -139,11 +139,10 @@ static NSString *const kTaskTableName = @"t_task";
     
     // 按版本号依次升级（事务保证升级原子性）
     [self.dbQueue inTransaction:^(FMDatabase *db, BOOL *rollback) {
-        // 版本升级示例（根据实际需求扩展）
-        // if (currentDBVersion < 2) {
-        //     [self upgradeDBFromV1ToV2:db rollback:rollback];
-        //     currentDBVersion = 2;
-        // }
+//         if (currentDBVersion < kCurrentDBVersion) {
+//             [self upgradeDBFromV1ToV2:db rollback:rollback];
+//             currentDBVersion = 2;
+//         }
         
         // 升级完成后，更新版本号
         if (!*rollback) {
@@ -166,7 +165,6 @@ static NSString *const kTaskTableName = @"t_task";
 /// 从版本1升级到2
 //- (void)upgradeDBFromV1ToV2:(FMDatabase *)db rollback:(BOOL *)rollback
 //{
-//    // 示例：给设备表新增字段
 //    NSString *alterSQL = [NSString stringWithFormat:@"ALTER TABLE %@ ADD COLUMN signalStrength INTEGER DEFAULT 0", kDeviceTableName];
 //    BOOL success = [db executeUpdate:alterSQL];
 //    if (!success) {
@@ -224,10 +222,11 @@ static NSString *const kTaskTableName = @"t_task";
         "deviceSN TEXT,"
         "consumablesName TEXT,"
         "consumablesSN TEXT,"
+        "consumablesImage TEXT,"
         "consumablesType TEXT,"
         "status INTEGER DEFAULT 0,"
-        "lastReplacementTime TEXT,"
-        "nextReplacementTime TEXT,"
+        "lastReplacementTime INTEGER DEFAULT 0,"
+        "component INTEGER DEFAULT 0,"
         "updateTime TEXT)", kConsumablesTableName];
         
         BOOL success = [db executeUpdate:createTableSQL];
@@ -246,6 +245,7 @@ static NSString *const kTaskTableName = @"t_task";
         "deviceId TEXT,"
         "deviceSN TEXT,"
         "accessoriesName TEXT,"
+        "accessoriesImage TEXT,"
         "accessoriesSN TEXT,"
         "accessoriesType TEXT,"
         "status INTEGER DEFAULT 0,"
@@ -567,7 +567,7 @@ static NSString *const kTaskTableName = @"t_task";
     [self.dbQueue inTransaction:^(FMDatabase *db, BOOL *rollback) {
         NSString *sql = [NSString stringWithFormat:@"REPLACE INTO %@ ("
         "consumablesSN, deviceId, deviceSN, consumablesName, consumablesImage, consumablesId, consumablesType, status,"
-        "lastReplacementTime, nextReplacementTime, updateTime) "
+        "lastReplacementTime, component, updateTime) "
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", kConsumablesTableName];
         
         NSDictionary *dict = [consumables toDictionary];
@@ -581,7 +581,7 @@ static NSString *const kTaskTableName = @"t_task";
                         dict[@"consumablesType"],
                         dict[@"status"],
                         dict[@"lastReplacementTime"],
-                        dict[@"nextReplacementTime"],
+                        dict[@"component"],
                         dict[@"updateTime"]];
         
         if (!success) {
@@ -609,8 +609,8 @@ static NSString *const kTaskTableName = @"t_task";
             model.consumablesSN = [rs stringForColumn:@"consumablesSN"];
             model.consumablesType = [rs stringForColumn:@"consumablesType"];
             model.status = [rs intForColumn:@"status"];
-            model.lastReplacementTime = [rs stringForColumn:@"lastReplacementTime"];
-            model.nextReplacementTime = [rs stringForColumn:@"nextReplacementTime"];
+            model.lastReplacementTime = [rs intForColumn:@"lastReplacementTime"];
+            model.component = [rs intForColumn:@"component"];
             model.updateTime = [rs stringForColumn:@"updateTime"];
         }
         [rs close];
@@ -636,8 +636,8 @@ static NSString *const kTaskTableName = @"t_task";
             model.consumablesSN = [rs stringForColumn:@"consumablesSN"];
             model.consumablesType = [rs stringForColumn:@"consumablesType"];
             model.status = [rs intForColumn:@"status"];
-            model.lastReplacementTime = [rs stringForColumn:@"lastReplacementTime"];
-            model.nextReplacementTime = [rs stringForColumn:@"nextReplacementTime"];
+            model.lastReplacementTime = [rs intForColumn:@"lastReplacementTime"];
+            model.component = [rs intForColumn:@"component"];
             model.updateTime = [rs stringForColumn:@"updateTime"];
             
             [list addObject:model];
