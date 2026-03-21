@@ -16,7 +16,11 @@ typedef void(^WPSendCommandCallBack)(NSDictionary *result);
 ///断开连接蓝牙
 + (void)disconnectBluetooth;
 
-///蓝牙获取设备清洁偏好获取
+///发送获取设备基本信息
+/// deviceId 设备id
++ (void)getDeviceBaseInfoWithDeviceId:(NSString*)deviceId result:(WPSendCommandCallBack)result;
+
+///发送获取设备清洁偏好指令
 /// deviceId 设备id
 + (void)getDeviceCleanPreWithDeviceId:(NSString*)deviceId result:(WPSendCommandCallBack)result;
 

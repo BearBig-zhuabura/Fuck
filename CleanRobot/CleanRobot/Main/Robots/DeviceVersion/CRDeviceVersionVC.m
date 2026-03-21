@@ -11,6 +11,7 @@
 #import "CRDeviceVersionItemModel.h"
 #import "WPMQTTClientUtil.h"
 #import "WPCommandUtil.h"
+#import "CRDeviceModel.h"
 @interface CRDeviceVersionVC ()<UITableViewDelegate,UITableViewDataSource>
 @property (nonatomic, strong) UITableView* tableView;
 @property (nonatomic, strong) NSMutableArray* mData;
@@ -87,50 +88,13 @@
 ///发送OTA升级数据
 - (void)sendOTADataWithModel:(CRDeviceVersionItemModel*)model
 {
-    [WPCommandUtil otaUpdateWithDeviceId:self.deviceId version:model.VersionName downLoadUrl:model.DownloadUrl md5Hash:model.Md5Hash result:^(NSDictionary * _Nonnull result) {
+    [WPCommandUtil otaUpdateWithDeviceId:self.model.deviceId version:model.VersionName downLoadUrl:model.DownloadUrl md5Hash:model.Md5Hash result:^(NSDictionary * _Nonnull result) {
         WPLog(@"收到下发指令ota_upgrade的返回数据--->%@",result);
+        if ([result[@"code"] isEqual:@(0) ]) {
+            self.model.hardwareVersion = model.VersionName;
+            [self updateDB];
+        }
     }];
-    
-//    if ([[WPBluetoothUtil sharedUtil] getBluetoothIsConnectSuccess]) {
-//        NSDictionary *payload = @{
-//            @"ota_upgrade": @{
-//                @"version": model.VersionName,
-//                @"download_url": model.DownloadUrl,
-//                @"md5_hash": model.Md5Hash,
-//                @"force_upgrade": @(false),
-//                @"user_confirm": @(true)
-//            },
-//            @"id": [NSDate current13BitTimeStamp],
-//        };
-//        [[WPBluetoothUtil sharedUtil] otaUpgradeWithData:payload res:^(NSDictionary * _Nonnull result) {
-//            WPLog(@"发送OTA升级数据--->%@",result);
-//        }];
-//    }else{
-//        ///发送MQTT指令
-//        if ([[WPMQTTClientUtil sharedClient] getMQTTIsConnectSuccess]) {
-//            NSDictionary *payload = @{
-//                @"method": @"action",
-//                @"id": [NSDate current13BitTimeStamp],
-//                @"params": @{
-//                    @"siid": @(1),
-//                    @"aiid": @(1),
-//                    @"in": @[
-//                        @{
-//                            @"ota_upgrade": @{
-//                                @"version": model.VersionName,
-//                                @"download_url": model.DownloadUrl,
-//                                @"md5_hash": model.Md5Hash,
-//                                @"force_upgrade": @(false)
-//                            }
-//                        }
-//                    ]
-//                }
-//            };
-//    
-//            [[WPMQTTClientUtil sharedClient] publishMessagePayload:payload toTopic:[NSString stringWithFormat:@"/ctrl/%@/",self.deviceId] qos:WPMQTTQoSLevelAtMostOnce];
-//        }
-//    }
-    
 }
 
 #pragma mark - Public Methods
@@ -145,6 +109,13 @@
         [self sendOTADataWithModel:model];
     }];
 }
+
+///更新本地数据库
+- (void)updateDB
+{
+    [[WPFMDBUtil sharedManager] manualUpdateDBDeviceData:self.model];
+}
+
 
 #pragma mark - Setters
 

@@ -6,7 +6,7 @@
 //
 
 #import "WPBaseViewController.h"
-
+@class CRDeviceModel;
 @interface CRDeviceVersionVC : WPBaseViewController
-@property(nonatomic, copy)NSString *deviceId;
+@property (nonatomic, strong)CRDeviceModel *model;
 @end

@@ -59,6 +59,7 @@ static NSString *const kTaskTableName = @"t_task";
     self = [super init];
     if (self) {
         _latestDeviceDatas = [NSMutableDictionary dictionary];
+        _unbindDeviceId = @"";
     }
     return self;
 }
@@ -371,7 +372,7 @@ static NSString *const kTaskTableName = @"t_task";
 - (void)recordLatestDeviceData:(CRDeviceModel *)device
 {
     if (!device || !device.deviceId.length) {
-        WPLog(@"设备SN为空，无法记录最新数据");
+        WPLog(@"设备ID为空，无法记录最新数据");
         return;
     }
     
@@ -379,6 +380,55 @@ static NSString *const kTaskTableName = @"t_task";
     @synchronized (self.latestDeviceDatas) {
         self.latestDeviceDatas[device.deviceId] = device;
     }
+}
+
+/// 立即数据库更新设备数据
+- (void)manualUpdateDBDeviceData:(CRDeviceModel *)device
+{
+    //去掉内存中的当前设备的待存储的数据
+    @synchronized (self.latestDeviceDatas) {
+        [self.latestDeviceDatas removeObjectForKey:device.deviceId];
+    }
+
+    [self.dbQueue inTransaction:^(FMDatabase *db, BOOL *rollback) {
+        NSString *sql = [NSString stringWithFormat:@"REPLACE INTO %@ "
+        "(deviceId, deviceName, deviceImage, deviceMacAddress, deviceSN, mqttUrl, wifiName, wifiRssi, "
+        "onlineStatus, battery, deviceType, notificationFlag, status, mode, cleanMode, outletPoints, "
+        "waitTime, runTime, runArea, hardwareVersion, version, userCode, updateTime) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", kDeviceTableName];
+
+        BOOL success = [db executeUpdate:sql,
+                        device.deviceId ?: @"",
+                        device.deviceName ?: @"",
+                        device.deviceImage ?: @"",
+                        device.deviceMacAddress ?: @"",
+                        device.deviceSN ?: @"",
+                        device.mqttUrl ?: @"",
+                        device.wifiName ?: @"",
+                        @(device.wifiRssi),
+                        @(device.onlineStatus),
+                        @(device.battery),
+                        @(device.deviceType),
+                        @(device.notificationFlag),
+                        @(device.status),
+                        @(device.mode),
+                        @(device.cleanMode),
+                        device.outletPoints ?: @"0,0",
+                        device.waitTime ?: @"",
+                        device.runTime ?: @"",
+                        @(device.runArea),
+                        device.hardwareVersion ?: @"",
+                        device.version ?: @"",
+                        device.userCode ?: @"",
+                        device.updateTime ?: [NSDate currentTimes]];
+
+        if (!success) {
+            WPLog(@"更新设备[%@]失败：%@", device.deviceId, [db lastError]);
+            *rollback = YES;
+        } else {
+            WPLog(@"更新设备[%@]事务执行成功", device.deviceId);
+        }
+    }];
 }
 
 /// 把内存中最新设备数据更新到数据库
@@ -396,7 +446,7 @@ static NSString *const kTaskTableName = @"t_task";
     // 批量更新到数据库（事务保证效率）
     [self.dbQueue inTransaction:^(FMDatabase *db, BOOL *rollback) {
         NSString *sql = [NSString stringWithFormat:@"REPLACE INTO %@ ("
-        "deviceSN, deviceName, deviceImage, deviceMacAddress, deviceId, mqttUrl, wifiName, wifiRssi,"
+        "deviceId, deviceName, deviceImage, deviceMacAddress, deviceSN, mqttUrl, wifiName, wifiRssi,"
         "onlineStatus, battery, deviceType, notificationFlag, status, mode, cleanMode, outletPoints,"
         "waitTime, runTime, runArea, hardwareVersion, version, userCode, updateTime) "
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", kDeviceTableName];
@@ -409,11 +459,11 @@ static NSString *const kTaskTableName = @"t_task";
             }
             NSDictionary *dict = [device toDictionary];
             BOOL success = [db executeUpdate:sql,
-                            dict[@"deviceSN"],
+                            dict[@"deviceId"],
                             dict[@"deviceName"],
                             dict[@"deviceImage"],
                             dict[@"deviceMacAddress"],
-                            dict[@"deviceId"],
+                            dict[@"deviceSN"],
                             dict[@"mqttUrl"],
                             dict[@"wifiName"],
                             dict[@"wifiRssi"],
@@ -480,6 +530,16 @@ static NSString *const kTaskTableName = @"t_task";
             device.version = [rs stringForColumn:@"version"];
             device.userCode = [rs stringForColumn:@"userCode"];
             device.updateTime = [rs stringForColumn:@"updateTime"];
+            
+            // 关键：如果内存里有最新数据，覆盖数据库读取的旧值
+            @synchronized (self.latestDeviceDatas) {
+                CRDeviceModel *latestDevice = self.latestDeviceDatas[device.deviceId];
+                if (latestDevice) {
+                    device.mode = latestDevice.mode;
+                    device.cleanMode = latestDevice.cleanMode;
+                    // 其他需要实时更新的字段也可以在这里覆盖
+                }
+            }
             
             [devices addObject:device];
         }
@@ -566,18 +626,18 @@ static NSString *const kTaskTableName = @"t_task";
     
     [self.dbQueue inTransaction:^(FMDatabase *db, BOOL *rollback) {
         NSString *sql = [NSString stringWithFormat:@"REPLACE INTO %@ ("
-        "consumablesSN, deviceId, deviceSN, consumablesName, consumablesImage, consumablesId, consumablesType, status,"
+        "consumablesId, deviceId, deviceSN, consumablesName, consumablesSN, consumablesImage, consumablesType, status,"
         "lastReplacementTime, component, updateTime) "
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", kConsumablesTableName];
         
         NSDictionary *dict = [consumables toDictionary];
         BOOL success = [db executeUpdate:sql,
-                        dict[@"consumablesSN"],
+                        dict[@"consumablesId"],
                         dict[@"deviceId"],
                         dict[@"deviceSN"],
                         dict[@"consumablesName"],
+                        dict[@"consumablesSN"],
                         dict[@"consumablesImage"],
-                        dict[@"consumablesId"],
                         dict[@"consumablesType"],
                         dict[@"status"],
                         dict[@"lastReplacementTime"],
@@ -672,17 +732,17 @@ static NSString *const kTaskTableName = @"t_task";
     
     [self.dbQueue inTransaction:^(FMDatabase *db, BOOL *rollback) {
         NSString *sql = [NSString stringWithFormat:@"REPLACE INTO %@ ("
-        "accessoriesSN, deviceId, deviceSN, accessoriesName, accessoriesImage, accessoriesId, accessoriesType, status, updateTime) "
+        "accessoriesId, deviceId, deviceSN, accessoriesName, accessoriesImage, accessoriesSN, accessoriesType, status, updateTime) "
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", kAccessoriesTableName];
         
         NSDictionary *dict = [accessories toDictionary];
         BOOL success = [db executeUpdate:sql,
-                        dict[@"accessoriesSN"],
+                        dict[@"accessoriesId"],
                         dict[@"deviceId"],
                         dict[@"deviceSN"],
                         dict[@"accessoriesName"],
                         dict[@"accessoriesImage"],
-                        dict[@"accessoriesId"],
+                        dict[@"accessoriesSN"],
                         dict[@"accessoriesType"],
                         dict[@"status"],
                         dict[@"updateTime"]];
@@ -833,7 +893,7 @@ static NSString *const kTaskTableName = @"t_task";
     
     NSMutableArray *list = [NSMutableArray array];
     [self.dbQueue inDatabase:^(FMDatabase *db) {
-        FMResultSet *rs = [db executeQuery:[NSString stringWithFormat:@"SELECT * FROM %@ WHERE deviceSN = ?", kTaskTableName], Id];
+        FMResultSet *rs = [db executeQuery:[NSString stringWithFormat:@"SELECT * FROM %@ WHERE deviceId = ?", kTaskTableName], Id];
         while ([rs next]) {
             CRTaskModel *model = [[CRTaskModel alloc] init];
             model.deviceName = [rs stringForColumn:@"deviceName"];

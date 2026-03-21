@@ -40,6 +40,7 @@
     [super viewDidLoad];
     self.navigationItem.title = [[WPLanguageUtil sharedManager]localizedStringForKey:@"more"];
     [self setSubView];
+    [self getDeviceInfo];
 }
 
 
@@ -105,7 +106,7 @@
 {
     CRModifyTextVC *vc = [CRModifyTextVC new];
     vc.titleKey = @"modifyProductName";
-    vc.text = @"";
+    vc.text = self.model.deviceName;
     vc.textTitle = @"Product Name";
     vc.textLength = 20;
     [self.navigationController pushViewController:vc animated:YES];
@@ -118,10 +119,10 @@
         CRRetrievalSetVC *vc = [CRRetrievalSetVC new];
         [self.navigationController pushViewController:vc animated:YES];
     }else if(tag == 1001) {
-        [MBProgressHUD showTips:@"开发中..."];
+        [MBProgressHUD showTips:[[WPLanguageUtil sharedManager] localizedStringForKey:@"developmentTips"]];
     }else if(tag == 1002) {
         CRModeInfoVC *vc = [CRModeInfoVC new];
-        vc.deviceId = self.model.deviceId;
+        vc.model = self.model;
         [self.navigationController pushViewController:vc animated:YES];
     }else if(tag == 1003) {
         CRDeviceBaseInfoVC *vc = [CRDeviceBaseInfoVC new];
@@ -145,7 +146,7 @@
 - (void)crDeviceItemsViewDelegate5Click:(NSInteger)tag
 {
     CRDeviceVersionVC *vc = [CRDeviceVersionVC new];
-    vc.deviceId = self.model.deviceId;
+    vc.model = self.model;
     [self.navigationController pushViewController:vc animated:YES];
 }
 
@@ -154,7 +155,7 @@
 - (void)taskRecordTap:(UITapGestureRecognizer*)sender
 {
     CRTaskRecordVC *vc = [CRTaskRecordVC new];
-    vc.deviceId = self.model.deviceId;
+    vc.model = self.model;
     [self.navigationController pushViewController:vc animated:YES];
 }
 
@@ -168,6 +169,17 @@
 }
 
 #pragma mark - Network Requests
+///获取设备信息
+- (void)getDeviceInfo
+{
+    [WPCommandUtil getDeviceBaseInfoWithDeviceId:self.model.deviceId result:^(NSDictionary * _Nonnull result) {
+        WPLog(@"收到了下发指令DEV的返回数据：%@",result);
+        if (result[@"DEV"]) {
+            [self updateDBWithData:result[@"DEV"]];
+        }
+    }];
+}
+
 - (void)unBindDevice
 {
     NSDictionary *params = @{@"did": [NSString stringWithFormat:@"%@",self.model.deviceId]};
@@ -186,6 +198,21 @@
 
 
 #pragma mark - Private Methods
+///更新本地数据库
+- (void)updateDBWithData:(NSDictionary*)data
+{
+    NSArray *macs = data[@"mac"]?:@[@"", @""];
+    NSString *mcu_ver = data[@"mcu_ver"]?:@"";
+    NSString *ver = data[@"ver"]?:@"";
+    
+    if (macs.count > 0) {
+        self.model.deviceMacAddress = macs[0];
+    }
+    self.model.hardwareVersion = ver;
+    self.model.version = mcu_ver;
+    [[WPFMDBUtil sharedManager] manualUpdateDBDeviceData:self.model];
+}
+
 /// 断开蓝牙的所有连接
 - (void)closeBluetooth
 {

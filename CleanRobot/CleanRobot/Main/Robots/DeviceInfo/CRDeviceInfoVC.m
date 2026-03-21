@@ -185,13 +185,13 @@
     //滚动切换mode视图
     NSArray *lastPre = @[@(self.model.mode), @(self.model.cleanMode)];
     [self setModeViewWithData: @{
-            @"4": @(1),
-            @"1": @(1),
-            @"6": lastPre,
-            @"5": @(5),
-            @"0": @(1),
-            @"2": @(1),
-            @"3": @(1),
+        @"4": self.model.mode == 4? @(self.model.cleanMode): @(1),
+        @"1": self.model.mode == 1? @(self.model.cleanMode): @(1),
+        @"6": lastPre,
+        @"5": self.model.mode == 5? @(self.model.cleanMode): @(5),
+        @"0": self.model.mode == 0? @(self.model.cleanMode): @(1),
+        @"2": self.model.mode == 2? @(self.model.cleanMode): @(1),
+        @"3": self.model.mode == 3? @(self.model.cleanMode): @(1),
         }
     ];
 }
@@ -404,7 +404,20 @@
     };
     [CRUserApiManager doGetLatestWithParameters:params result:^(NSDictionary * data, NSString * resultCode) {
         if ([resultCode isEqualToString:@"1"]) {
-            [self showOTALatestData:data];
+            NSInteger hardwareVersion = 0;
+            NSInteger latestVersion = 0;
+            if (WPStrIsNotEmpty(self.model.hardwareVersion)) {
+                hardwareVersion = [self.model.hardwareVersion integerValue];
+            }
+            
+            if (WPStrIsNotEmpty(data[@"VersionName"])) {
+                latestVersion = [data[@"VersionName"] integerValue];
+            }
+            
+            if (latestVersion > hardwareVersion) {
+                [self showOTALatestData:data];
+            }
+           
         }
     }];
 }
@@ -533,14 +546,17 @@
 {
     [WPCommandUtil otaUpdateWithDeviceId:self.model.deviceId version:data[@"VersionName"] downLoadUrl:data[@"DownloadUrl"] md5Hash:data[@"Md5Hash"] result:^(NSDictionary * _Nonnull result) {
         WPLog(@"收到下发指令ota_upgrade的返回数据--->%@",result);
+        if ([result[@"code"] isEqual:@(0) ]) {
+            self.model.hardwareVersion = data[@"VersionName"];
+            [self updateDB];
+        }
     }];
 }
 
 ///更新本地数据库
 - (void)updateDB
 {
-    [[WPFMDBUtil sharedManager] recordLatestDeviceData:self.model];
-    [[WPFMDBUtil sharedManager] manualUpdateDeviceToDB];
+    [[WPFMDBUtil sharedManager] manualUpdateDBDeviceData:self.model];
 }
 
 #pragma mark - Setters

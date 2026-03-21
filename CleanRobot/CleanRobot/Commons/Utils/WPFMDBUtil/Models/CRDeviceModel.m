@@ -10,23 +10,19 @@
 @implementation CRDeviceModel
 - (NSDictionary *)toDictionary
 {
-//    NSDateFormatter *formatter = [[NSDateFormatter alloc] init];
-//    formatter.dateFormat = @"yyyy-MM-dd HH:mm:ss";
-//    NSString *updateTime = self.updateTime ?: [formatter stringFromDate:[NSDate date]];
-    
     return @{
+        @"deviceId": self.deviceId ?: @"",
         @"deviceName": self.deviceName ?: @"",
         @"deviceImage": self.deviceImage ?: @"",
-        @"deviceSN": self.deviceSN ?: @"",
         @"deviceMacAddress": self.deviceMacAddress ?: @"",
-        @"deviceId": self.deviceId ?: @"",
+        @"deviceSN": self.deviceSN ?: @"",
         @"mqttUrl":self.mqttUrl ?:@"",
         @"wifiName": self.wifiName ?:@"",
         @"wifiRssi": @(self.wifiRssi),
         @"onlineStatus":@(self.onlineStatus),
+        @"battery": @(self.battery),
         @"deviceType": @(self.deviceType),
         @"notificationFlag":@(self.notificationFlag),
-        @"battery": @(self.battery),
         @"status": @(self.status),
         @"mode": @(self.mode),
         @"cleanMode":@(self.cleanMode),

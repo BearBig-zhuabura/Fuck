@@ -9,6 +9,7 @@
 #import "CRModeInfoItemCell.h"
 #import "WPMQTTClientUtil.h"
 #import "WPCommandUtil.h"
+#import "CRDeviceModel.h"
 @interface CRModeInfoVC ()<UITableViewDelegate,UITableViewDataSource,CRModeInfoItemCellDelegate>
 {
     NSInteger _modeValue;
@@ -124,8 +125,13 @@
 #pragma mark - Event Response
 - (void)saveClick
 {
-    [WPCommandUtil switchModeWithDeviceId:self.deviceId mode:_modeValue cleanMode:_cleanModeValue result:^(NSDictionary * _Nonnull result) {
+    [WPCommandUtil switchModeWithDeviceId:self.model.deviceId mode:_modeValue cleanMode:_cleanModeValue result:^(NSDictionary * _Nonnull result) {
         WPLog(@"收到了下发指令switch_mode的返回数据：%@",result);
+        if ([result[@"code"] isEqual:@(0)]) {
+            self.model.mode = self->_modeValue;
+            self.model.cleanMode = self->_cleanModeValue;
+            [self updateDB];
+        }
     }];
 }
 
@@ -133,7 +139,7 @@
 ///获取设备清洁偏好
 - (void)getDeviceCleanPreData
 {
-    [WPCommandUtil getDeviceCleanPreWithDeviceId:self.deviceId result:^(NSDictionary *result) {
+    [WPCommandUtil getDeviceCleanPreWithDeviceId:self.model.deviceId result:^(NSDictionary *result) {
         WPLog(@"收到了下发指令get_clean_pre的返回数据：%@",result);
         [self setModeWithData: result];
     }];
@@ -194,7 +200,11 @@
 
 
 #pragma mark - Private Methods
-
+///更新本地数据库
+- (void)updateDB
+{
+    [[WPFMDBUtil sharedManager] manualUpdateDBDeviceData:self.model];
+}
 
 #pragma mark - Setters
 

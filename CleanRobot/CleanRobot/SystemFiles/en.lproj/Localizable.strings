@@ -235,3 +235,5 @@
 "replacedMessage" = "Confirm the replaced current consumables：";
 "opSuccess" = "Operation Successful";
 "opFail" = "Operation Failed";
+
+"developmentTips" = "Under development...";

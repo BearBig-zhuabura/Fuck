@@ -25,7 +25,46 @@
     }
 }
 
-///蓝牙获取设备清洁偏好获取
+///获取设备基本信息
++ (void)getDeviceBaseInfoWithDeviceId:(NSString*)deviceId result:(WPSendCommandCallBack)result
+{
+    if ([[WPBluetoothUtil sharedUtil] getBluetoothIsConnectSuccess]) {
+        NSDictionary *payload = @{
+            @"DEV": @{},
+            @"id": [NSDate current10BitTimeStamp]
+        };
+        [[WPBluetoothUtil sharedUtil] sendToDeviceData:payload methods:@"DEV" result:^(NSDictionary *res) {
+            if (result) {
+                result(res);
+            }
+        }];
+    }else if([[WPMQTTClientUtil sharedClient] getMQTTIsConnectSuccess]){
+        NSDictionary *payload = @{
+            @"method": @"action",
+            @"id": [NSDate current10BitTimeStamp],
+            @"params": @{
+                @"siid": @(5),
+                @"aiid": @(1),
+                @"in": @[
+                    @{
+                        @"DEV": @{}
+                    }
+                ]
+            }
+        };
+        NSString *topic = [NSString stringWithFormat:@"/ctrl/%@/",deviceId];
+        [[WPMQTTClientUtil sharedClient] publishMessagePayload:payload toTopic:topic qos:WPMQTTQoSLevelAtMostOnce methods:@"DEV" result:^(NSDictionary *res) {
+            NSArray *results = res[@"result"];
+            if (result) {
+                result(results.firstObject);
+            }
+        }];
+    }else{
+        WPLog(@"mqtt和蓝牙均为连接");
+    }
+}
+
+///获取设备清洁偏好获取
 + (void)getDeviceCleanPreWithDeviceId:(NSString*)deviceId result:(WPSendCommandCallBack)result
 {
     if ([[WPBluetoothUtil sharedUtil] getBluetoothIsConnectSuccess]) {

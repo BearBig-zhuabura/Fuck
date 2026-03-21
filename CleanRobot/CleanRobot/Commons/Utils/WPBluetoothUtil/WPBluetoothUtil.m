@@ -477,18 +477,26 @@ didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
             
             WPLog(@"✅ 提取主动发送指令：（%@）设备返回有效JSON：%@", _methods, modeRes);
             if (modeRes) {
-                if ([modeRes[@"code"] isEqual:@(0)]) {
+                if ([_methods isEqualToString:@"DEV"]) {
                     if (_resCallBack) {
                         _resCallBack(modeRes);
                         _resCallBack = nil;
                     }
                 }else{
-                    if (WPStrIsNotEmpty(modeRes[@"message"])) {
-                        [MBProgressHUD showTips: modeRes[@"message"]];
+                    if ([modeRes[@"code"] isEqual:@(0)]) {
+                        if (_resCallBack) {
+                            _resCallBack(modeRes);
+                            _resCallBack = nil;
+                        }
                     }else{
-                        [MBProgressHUD showTips: [[WPLanguageUtil sharedManager]localizedStringForKey:@"requestFailed"]];
+                        if (WPStrIsNotEmpty(modeRes[@"message"])) {
+                            [MBProgressHUD showTips: modeRes[@"message"]];
+                        }else{
+                            [MBProgressHUD showTips: [[WPLanguageUtil sharedManager]localizedStringForKey:@"requestFailed"]];
+                        }
                     }
                 }
+                
             }else{
                 [MBProgressHUD showTips: [[WPLanguageUtil sharedManager]localizedStringForKey:@"requestFailed"]];
             }

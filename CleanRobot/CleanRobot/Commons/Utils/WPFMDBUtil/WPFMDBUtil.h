@@ -25,6 +25,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// 记录最新设备数据
 - (void)recordLatestDeviceData:(CRDeviceModel *)device;
 
+/// 立即数据库更新
+- (void)manualUpdateDBDeviceData:(CRDeviceModel *)device;
+
 /// 手动触发一次数据库更新
 - (void)manualUpdateDeviceToDB;
 
