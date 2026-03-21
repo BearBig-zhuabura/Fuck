@@ -213,7 +213,7 @@
 				CODE_SIGN_ENTITLEMENTS = CleanRobot/CleanRobot.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 100104;
+				CURRENT_PROJECT_VERSION = 100105;
 				DEVELOPMENT_TEAM = 5YJP6U389Z;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_PREFIX_HEADER = CleanRobot/Configs/Prefix/CRPrefixHeader.pch;
@@ -264,7 +264,7 @@
 				CODE_SIGN_ENTITLEMENTS = CleanRobot/CleanRobot.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 100104;
+				CURRENT_PROJECT_VERSION = 100105;
 				DEVELOPMENT_TEAM = 5YJP6U389Z;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_PREFIX_HEADER = CleanRobot/Configs/Prefix/CRPrefixHeader.pch;
