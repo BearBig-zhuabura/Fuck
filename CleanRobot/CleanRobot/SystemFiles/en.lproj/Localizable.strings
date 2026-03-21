@@ -28,6 +28,7 @@
 "consumableMgmt" = "Consumable Mgmt";
 "deviceInfomation" = "Device Infomation";
 "firmwareUpdate" = "Firmware Update";
+"firmwareVersion" = "Firmware Version:";
 "otaUpdate" = "OTA Update";
 "retrievalSet" =  "Retrieval Set";
 
@@ -200,7 +201,7 @@
 
 "newVersionFound" = "New version found";
 "updateContent" = "Update Content:";
-
+"productName" = "Product Name";
 
 //接口请求
 "requestFailed" = "Request failed";

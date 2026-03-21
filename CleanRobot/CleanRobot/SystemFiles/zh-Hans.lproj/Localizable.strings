@@ -28,6 +28,7 @@
 "consumableMgmt" = "耗材管理";
 "deviceInfomation" = "设备信息";
 "firmwareUpdate" = "固件更新";
+"firmwareVersion" = "固件版本：";
 "otaUpdate" = "OTA更新";
 "retrievalSet" =  "检索集";
 
@@ -195,7 +196,7 @@
 
 "newVersionFound" = "发现新版本";
 "updateContent" = "更新内容：";
-
+"productName" = "产品名称";
 
 //接口请求
 "requestFailed" = "请求失败";

@@ -87,6 +87,7 @@
 - (void)configViewWithModel:(CRDeviceModel *)model
 {
     self.nameLabel.text = model.deviceName;
+    self.versionLabel.text = [NSString stringWithFormat:@"%@%@",[[WPLanguageUtil sharedManager] localizedStringForKey:@"firmwareVersion"], model.hardwareVersion];
 }
 
 #pragma mark - Private Methods
@@ -115,7 +116,7 @@
 - (UILabel*)versionLabel
 {
     if (!_versionLabel) {
-        _versionLabel = [CRCommonViews createTitleLabelWithText:@"Firmware Version: V1.0" textColor:Color_Theme_131F27_40    textFont:PoppinsFontRegular(FontSize14)];
+        _versionLabel = [CRCommonViews createTitleLabelWithText:[[WPLanguageUtil sharedManager] localizedStringForKey:@"firmwareVersion"] textColor:Color_Theme_131F27_40 textFont:PoppinsFontRegular(FontSize14)];
     }
     return _versionLabel;
 }

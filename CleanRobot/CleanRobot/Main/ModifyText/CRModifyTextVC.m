@@ -101,6 +101,7 @@
 {
     if (!_inputText) {
         _inputText = [[UITextField alloc] initWithFrame:CGRectZero];
+        _inputText.text = self.text;
         _inputText.delegate = self;
         _inputText.textColor = Color_Theme_131F27;
         _inputText.font = PoppinsFontRegular(FontSize16);

@@ -107,7 +107,7 @@
     CRModifyTextVC *vc = [CRModifyTextVC new];
     vc.titleKey = @"modifyProductName";
     vc.text = self.model.deviceName;
-    vc.textTitle = @"Product Name";
+    vc.textTitle = [[WPLanguageUtil sharedManager] localizedStringForKey:@"productName"];
     vc.textLength = 20;
     [self.navigationController pushViewController:vc animated:YES];
 }
