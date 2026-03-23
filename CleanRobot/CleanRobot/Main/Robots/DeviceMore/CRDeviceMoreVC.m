@@ -189,7 +189,9 @@
             [self closeMQTT];
             [self deleteDevice];
             [MBProgressHUD showTips: [[WPLanguageUtil sharedManager]localizedStringForKey:@"unBind"]];
-            [self.navigationController popToRootViewControllerAnimated:YES];
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                [self.navigationController popToRootViewControllerAnimated:YES];
+            });
         }
     }];
 }

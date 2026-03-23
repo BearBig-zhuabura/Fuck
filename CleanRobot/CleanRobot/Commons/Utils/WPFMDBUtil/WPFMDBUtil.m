@@ -596,6 +596,11 @@ static NSString *const kTaskTableName = @"t_task";
     
     _unbindDeviceId = Id;
     
+    //去掉内存中的当前设备的待存储的数据
+    @synchronized (self.latestDeviceDatas) {
+        [self.latestDeviceDatas removeObjectForKey:Id];
+    }
+    
     [self.dbQueue inDatabase:^(FMDatabase *db) {
         BOOL success = [db executeUpdate:[NSString stringWithFormat:@"DELETE FROM %@ WHERE deviceId = ?", kDeviceTableName], Id];
         if (!success) {
