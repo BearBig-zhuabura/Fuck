@@ -54,9 +54,14 @@
         };
         NSString *topic = [NSString stringWithFormat:@"/ctrl/%@/",deviceId];
         [[WPMQTTClientUtil sharedClient] publishMessagePayload:payload toTopic:topic qos:WPMQTTQoSLevelAtMostOnce methods:@"DEV" result:^(NSDictionary *res) {
-            NSArray *results = res[@"result"];
-            if (result) {
-                result(results.firstObject);
+            NSDictionary *response = res[@"result"];
+            NSArray *outres = response[@"out"]?:@[];
+            if (outres.count > 0) {
+                NSDictionary *item = outres.firstObject;
+                NSDictionary *value = item[@"value"];
+                if (result) {
+                    result(value);
+                }
             }
         }];
     }else{
@@ -95,8 +100,10 @@
         [[WPMQTTClientUtil sharedClient] publishMessagePayload:payload toTopic:topic qos:WPMQTTQoSLevelAtMostOnce methods:@"get_clean_pre" result:^(NSDictionary *res) {
             NSDictionary *response = res[@"result"];
             NSArray *outres = response[@"out"];
-            if (result) {
-                result(outres.firstObject);
+            if (outres.count > 0) {
+                if (result) {
+                    result(outres.firstObject);
+                }
             }
         }];
     }else{
@@ -105,7 +112,7 @@
 }
 
 ///蓝牙获取地图信息
-+ (void)getMapDataWithResult:(WPSendCommandCallBack)result
++ (void)getMapDataWithDeviceId:(NSString*)deviceId result:(WPSendCommandCallBack)result
 {
     if ([[WPBluetoothUtil sharedUtil] getBluetoothIsConnectSuccess]) {
         NSDictionary *payload = @{
@@ -117,6 +124,34 @@
                 result(res);
             }
         }];
+    }else if([[WPMQTTClientUtil sharedClient] getMQTTIsConnectSuccess]){
+        NSDictionary *payload = @{
+            @"method": @"action",
+            @"id": @(110),
+            @"params": @{
+                @"siid": @(4),
+                @"aiid": @(2),
+                @"in": @[
+                    @{
+                        @"get_map": @{}
+                    }
+                ]
+            }
+        };
+        NSString *topic = [NSString stringWithFormat:@"/ctrl/%@/",deviceId];
+        [[WPMQTTClientUtil sharedClient] publishMessagePayload:payload toTopic:topic qos:WPMQTTQoSLevelAtMostOnce methods:@"get_map" result:^(NSDictionary *res) {
+            NSDictionary *response = res[@"result"];
+            NSArray *outres = response[@"out"];
+            if (outres.count > 0) {
+                NSDictionary *item = outres.firstObject;
+                NSDictionary *data = item[@"data"];
+                if (result) {
+                    result(data);
+                }
+            }
+        }];
+    }else{
+        WPLog(@"mqtt和蓝牙均为连接");
     }
 }
 
@@ -157,8 +192,10 @@
         [[WPMQTTClientUtil sharedClient] publishMessagePayload:payload toTopic:topic qos:WPMQTTQoSLevelAtMostOnce methods:@"switch_mode" result:^(NSDictionary *res) {
             NSDictionary *response = res[@"result"];
             NSArray *outres = response[@"out"];
-            if (result) {
-                result(outres.firstObject);
+            if (outres.count > 0) {
+                if (result) {
+                    result(outres.firstObject);
+                }
             }
         }];
     }else{
@@ -208,8 +245,10 @@
         [[WPMQTTClientUtil sharedClient] publishMessagePayload:payload toTopic:topic qos:WPMQTTQoSLevelAtMostOnce methods:@"ota_upgrade" result:^(NSDictionary *res) {
             NSDictionary *response = res[@"result"];
             NSArray *outres = response[@"out"];
-            if (result) {
-                result(outres.firstObject);
+            if (outres.count > 0) {
+                if (result) {
+                    result(outres.firstObject);
+                }
             }
         }];
     }else{
@@ -247,9 +286,11 @@
         NSString *topic = [NSString stringWithFormat:@"/ctrl/%@/",deviceId];
         [[WPMQTTClientUtil sharedClient] publishMessagePayload:payload toTopic:topic qos:WPMQTTQoSLevelAtMostOnce methods:@"get_waste" result:^(NSDictionary *res) {
             NSDictionary *response = res[@"result"];
-            NSDictionary *value = response[@"value"];
-            if (result) {
-                result(value);
+            NSArray *outres = response[@"out"];
+            if (outres.count > 0) {
+                if (result) {
+                    result(outres.firstObject);
+                }
             }
         }];
     }else{
@@ -292,9 +333,11 @@
         NSString *topic = [NSString stringWithFormat:@"/ctrl/%@/",deviceId];
         [[WPMQTTClientUtil sharedClient] publishMessagePayload:payload toTopic:topic qos:WPMQTTQoSLevelAtMostOnce methods:@"reset_brush" result:^(NSDictionary *res) {
             NSDictionary *response = res[@"result"];
-            NSDictionary *outres = response[@"out"];
-            if (result) {
-                result(outres);
+            NSArray *outres = response[@"out"];
+            if (outres.count > 0) {
+                if (result) {
+                    result(outres.firstObject);
+                }
             }
         }];
     }else{
@@ -336,9 +379,11 @@
         NSString *topic = [NSString stringWithFormat:@"/ctrl/%@/",deviceId];
         [[WPMQTTClientUtil sharedClient] publishMessagePayload:payload toTopic:topic qos:WPMQTTQoSLevelAtMostOnce methods:@"reset_filter" result:^(NSDictionary *res) {
             NSDictionary *response = res[@"result"];
-            NSDictionary *outres = response[@"out"];
-            if (result) {
-                result(outres);
+            NSArray *outres = response[@"out"];
+            if (outres.count > 0) {
+                if (result) {
+                    result(outres.firstObject);
+                }
             }
         }];
     }else{
@@ -380,9 +425,11 @@
         NSString *topic = [NSString stringWithFormat:@"/ctrl/%@/",deviceId];
         [[WPMQTTClientUtil sharedClient] publishMessagePayload:payload toTopic:topic qos:WPMQTTQoSLevelAtMostOnce methods:@"reset_tread" result:^(NSDictionary *res) {
             NSDictionary *response = res[@"result"];
-            NSDictionary *outres = response[@"out"];
-            if (result) {
-                result(outres);
+            NSArray *outres = response[@"out"];
+            if (outres.count > 0) {
+                if (result) {
+                    result(outres.firstObject);
+                }
             }
         }];
     }else{

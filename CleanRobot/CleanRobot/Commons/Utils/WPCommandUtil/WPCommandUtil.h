@@ -24,8 +24,8 @@ typedef void(^WPSendCommandCallBack)(NSDictionary *result);
 /// deviceId 设备id
 + (void)getDeviceCleanPreWithDeviceId:(NSString*)deviceId result:(WPSendCommandCallBack)result;
 
-///蓝牙获取地图信息
-+ (void)getMapDataWithResult:(WPSendCommandCallBack)result;
+///发送蓝牙获取地图信息指令
++ (void)getMapDataWithDeviceId:(NSString*)deviceId result:(WPSendCommandCallBack)result;
 
 ///发送切换清洁模式指令
 /// deviceId 设备id

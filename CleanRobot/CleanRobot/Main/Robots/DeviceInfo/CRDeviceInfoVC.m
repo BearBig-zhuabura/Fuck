@@ -434,7 +434,7 @@
 ///获取当前地图数据
 - (void)getMapData
 {
-    [WPCommandUtil getMapDataWithResult:^(NSDictionary * _Nonnull result) {
+    [WPCommandUtil getMapDataWithDeviceId: self.model.deviceId result:^(NSDictionary * _Nonnull result) {
         WPLog(@"收到了下发指令get_map的返回数据：%@",result);
     }];
 }

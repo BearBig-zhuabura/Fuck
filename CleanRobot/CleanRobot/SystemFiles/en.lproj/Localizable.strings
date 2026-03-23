@@ -237,10 +237,19 @@
 "connectionFailedDesc" = "Please verify that you have entered the correct Wi-Fi password";
 
 "connectingToDevice" = "Connecting to device...";
+"connectingToDeviceFail" = "Failed to connect device";
+
 "connectingToNetwork" = "Connecting to network...";
+"handshakeFailure" = "Handshake failure";
+
 "connectingToWifi" = "Connecting to wifi...";
+"connectingToWifiFail" = "WiFi configuration failed";
+
 "connectSuccess" = "Connect Successfully";
 "bindDevice" = "Bind device...";
+"bindFail" = "Failed to bind the device";
+"beenBond" = "The device has been bound";
+
 
 "enterTheNewHomeWi-FiInformation" = "Enter the new home Wi-Fi information, then tap “confirm” to apply the changes";
 "supportsOnly2.4" = "Supports only 2.4GHz Wi-Fi";

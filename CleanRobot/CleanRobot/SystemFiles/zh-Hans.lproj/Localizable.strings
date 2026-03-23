@@ -232,10 +232,15 @@
 "connectionFailedDesc" = "请验证您是否输入了正确的Wi-Fi密码";
 
 "connectingToDevice" = "正在连接设备...";
+"connectingToDeviceFail" = "连接设备失败";
 "connectingToNetwork" = "正在连接网络...";
+"handshakeFailure" = "握手失败";
 "connectingToWifi" = "正在连接WiFi...";
+"connectingToWifiFail" = "WiFi配置失败";
 "connectSuccess" = "连接成功";
 "bindDevice" = "正在绑定设备...";
+"bindFail" = "绑定设备失败";
+"beenBond" = "是被已被绑定";
 
 "bound" = "设备已绑定。请确认";
 "update" = "更新";

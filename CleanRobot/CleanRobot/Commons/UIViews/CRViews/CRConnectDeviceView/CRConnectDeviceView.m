@@ -130,7 +130,7 @@
 - (UILabel*)titleLabel
 {
     if (!_titleLabel) {
-        _titleLabel = [CRCommonViews createTitleLabelWithText:[[WPLanguageUtil sharedManager]localizedStringForKey:@"connectionFailed"] textColor:Color_Theme_FF4433 textFont:PoppinsFontRegular(FontSize16)];
+        _titleLabel = [CRCommonViews createTitleLabelWithText:@"0%" textColor:Color_Theme_FF4433 textFont:PoppinsFontRegular(FontSize16)];
         _titleLabel.textAlignment = NSTextAlignmentCenter;
     }
     return _titleLabel;
@@ -139,7 +139,7 @@
 - (UILabel*)descLabel
 {
     if (!_descLabel) {
-        _descLabel = [CRCommonViews createDescLabelWithText:@"" textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize14)];
+        _descLabel = [CRCommonViews createDescLabelWithText:[[WPLanguageUtil sharedManager] localizedStringForKey:@"connectingToDevice"] textColor:Color_Theme_131F27 textFont:PoppinsFontRegular(FontSize14)];
         _descLabel.textAlignment = NSTextAlignmentCenter;
     }
     return _descLabel;
